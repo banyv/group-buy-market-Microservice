@@ -1,0 +1,18 @@
+25-11-16.16:24:33.153 [main            ] INFO  OrderServiceTest       - Starting OrderServiceTest using Java 1.8.0_462 on 王秦 with PID 24212 (started by Administrator in E:\xfg-code\s-pay-mall-ddd\s-pay-mall-ddd-app)
+25-11-16.16:24:33.155 [main            ] INFO  OrderServiceTest       - The following 1 profile is active: "dev"
+25-11-16.16:24:37.029 [main            ] INFO  OrderServiceTest       - Started OrderServiceTest in 4.617 seconds (JVM running for 6.199)
+25-11-16.16:24:37.366 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+25-11-16.16:24:37.724 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+25-11-16.16:24:38.031 [main            ] INFO  OrderServiceTest       - 请求参数:{"productId":"10001","userId":"xiaofuge"}
+25-11-16.16:24:38.034 [main            ] INFO  OrderServiceTest       - 测试结果:{"orderId":"91843219084061","payUrl":"暂无"}
+25-11-16.16:24:38.048 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+25-11-16.16:24:38.068 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+25-11-16.19:12:26.737 [main            ] INFO  OrderServiceTest       - Starting OrderServiceTest using Java 1.8.0_462 on 王秦 with PID 16472 (started by Administrator in E:\xfg-code\s-pay-mall-ddd\s-pay-mall-ddd-app)
+25-11-16.19:12:26.738 [main            ] INFO  OrderServiceTest       - The following 1 profile is active: "dev"
+25-11-16.19:12:29.431 [main            ] INFO  OrderServiceTest       - Started OrderServiceTest in 3.42 seconds (JVM running for 4.939)
+25-11-16.19:12:29.778 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+25-11-16.19:12:30.173 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+25-11-16.19:12:30.439 [main            ] INFO  OrderServiceTest       - 请求参数:{"productId":"10001","userId":"xiaofuge"}
+25-11-16.19:12:30.443 [main            ] INFO  OrderServiceTest       - 测试结果:{"orderId":"64780236943678","payUrl":"暂无"}
+25-11-16.19:12:30.457 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+25-11-16.19:12:30.479 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
