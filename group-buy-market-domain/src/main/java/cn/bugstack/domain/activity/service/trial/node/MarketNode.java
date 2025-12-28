@@ -41,6 +41,11 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
     @Resource
     private Map<String, IDiscountCalculateService> discountCalculateServiceMap;
 
+    @Resource
+    private TagNode tagNode;
+
+
+
     @Override
     protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
         // 异步查询活动配置
@@ -101,7 +106,10 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
         ){
             return errorNode;
         }
-        return endNode;
+
+
+
+        return tagNode;
     }
 
 }
