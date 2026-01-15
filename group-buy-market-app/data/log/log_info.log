@@ -308,3 +308,67 @@ cn.bugstack.types.exception.AppException: null
 26-01-15.20:47:47.619 [main            ] INFO  OutTradeNoRuleFilter   - 不存在的外部交易单号或用户已退单，不需要做支付订单结算:xfg03 outTradeNo:820710034982
 26-01-15.20:47:47.642 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-01-15.20:47:47.647 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-01-15.20:51:43.712 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on 王秦 with PID 21008 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-01-15.20:51:43.715 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-01-15.20:51:44.968 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-15.20:51:44.974 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-15.20:51:45.022 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 29 ms. Found 0 Redis repository interfaces.
+26-01-15.20:51:46.451 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-15.20:51:46.951 [redisson-netty-1-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:51:46.964 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:51:49.234 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-15.20:51:49.294 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 6.235 seconds (JVM running for 7.379)
+26-01-15.20:51:49.327 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg03 outTradeNo:820710034982
+26-01-15.20:51:49.328 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg03 outTradeNo:820710034982
+26-01-15.20:51:49.344 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg03 outTradeNo:820710034982
+26-01-15.20:51:49.365 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-15.20:51:49.685 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-15.20:51:49.723 [main            ] INFO  OutTradeNoRuleFilter   - 不存在的外部交易单号或用户已退单，不需要做支付订单结算:xfg03 outTradeNo:820710034982
+26-01-15.20:51:49.743 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-15.20:51:49.747 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-01-15.20:52:23.741 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on 王秦 with PID 9908 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-01-15.20:52:23.743 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-01-15.20:52:24.811 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-15.20:52:24.818 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-15.20:52:24.865 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 28 ms. Found 0 Redis repository interfaces.
+26-01-15.20:52:26.283 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-15.20:52:26.810 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:52:26.825 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:52:29.060 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-15.20:52:29.119 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 6.032 seconds (JVM running for 7.162)
+26-01-15.20:52:29.350 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg05 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","outTradeNo":"460908291391","source":"s01","userId":"xfg05"}
+26-01-15.20:52:29.353 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg05 outTradeNo:460908291391
+26-01-15.20:52:29.385 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-15.20:52:29.700 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-15.20:52:29.741 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-01-15.20:52:29.758 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg05 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-01-15.20:52:29.758 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-01-15.20:52:29.775 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-01-15.20:52:29.777 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg05 activityId:100123 goodsId:9890001
+26-01-15.20:52:29.778 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg05 activityId:100123
+26-01-15.20:52:29.782 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg05 activityId:100123
+26-01-15.20:52:29.807 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg05 marketPayOrderEntity:{"deductionPrice":10.00,"orderId":"301955648943","tradeOrderStatusEnumVO":"CREATE"}
+26-01-15.20:52:29.813 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","outTradeNo":"460908291391","source":"s01","userId":"xfg05"} res:{"code":"0000","data":{"deductionPrice":10.00,"orderId":"301955648943","tradeOrderStatus":0},"info":"成功"}
+26-01-15.20:52:29.831 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-15.20:52:29.841 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-01-15.20:53:12.677 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on 王秦 with PID 19460 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-01-15.20:53:12.679 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-01-15.20:53:13.841 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-15.20:53:13.847 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-15.20:53:13.907 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 34 ms. Found 0 Redis repository interfaces.
+26-01-15.20:53:15.315 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-15.20:53:15.835 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:53:15.850 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-15.20:53:18.214 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-15.20:53:18.296 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 6.24 seconds (JVM running for 7.241)
+26-01-15.20:53:18.340 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg05 outTradeNo:460908291391
+26-01-15.20:53:18.342 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg05 outTradeNo:460908291391
+26-01-15.20:53:18.360 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg05 outTradeNo:460908291391
+26-01-15.20:53:18.383 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-15.20:53:18.761 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-15.20:53:18.822 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg05 outTradeNo:460908291391
+26-01-15.20:53:18.825 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg05 outTradeNo:460908291391
+26-01-15.20:53:19.060 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"460908291391","outTradeTime":"2026-01-15 20:53:18.34","source":"s01","userId":"xfg05"}
+26-01-15.20:53:19.064 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"460908291391","source":"s01","teamId":"71539911","userId":"xfg05"}
+26-01-15.20:53:19.079 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-15.20:53:19.094 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
