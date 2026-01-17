@@ -27,6 +27,14 @@ public class DCCService {
     private String cutRange;
 
     @DCCValue("scBlacklist:s02c02")
+
+
+
+
+
+
+
+
     private String scBlacklist;
 
     public boolean isDowngradeSwitch() {
