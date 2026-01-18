@@ -17,7 +17,7 @@ public class TradePaySuccessEntity {
     private String source;
     private String channel;
     private String userId;
-    private String OutTradeNo;
-    private Date OutTradeTime;
+    private String outTradeNo;
+    private Date outTradeTime;
 
 }
