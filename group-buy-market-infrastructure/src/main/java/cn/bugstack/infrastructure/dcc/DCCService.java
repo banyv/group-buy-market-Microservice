@@ -26,16 +26,12 @@ public class DCCService {
     @DCCValue("cutRange:100")
     private String cutRange;
 
+    /**
+     * 黑名单名单，冒号后为默认值。
+     * 这里同时也显式赋值默认值，防止注解注入失败时为 null 导致空指针异常。
+     */
     @DCCValue("scBlacklist:s02c02")
-
-
-
-
-
-
-
-
-    private String scBlacklist;
+    private String scBlacklist = "s02c02";
 
     public boolean isDowngradeSwitch() {
         return "1".equals(downgradeSwitch);
@@ -60,6 +56,9 @@ public class DCCService {
      * 判断黑名单拦截渠道，true 拦截、false 放行
      */
     public boolean isSCBlackIntercept(String source, String channel) {
+        // 双重保险：虽然给了默认值，但为了健壮性，这里最好也判空
+        if (null == scBlacklist) return false;
+
         List<String> list = Arrays.asList(scBlacklist.split(Constants.SPLIT));
         return list.contains(source + channel);
     }
