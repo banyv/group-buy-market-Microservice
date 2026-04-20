@@ -1,0 +1,459 @@
+26-01-17.17:04:37.537 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on 王秦 with PID 20048 (E:\pintuanjiaoyi\group-buy-market\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market)
+26-01-17.17:04:37.539 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-01-17.17:04:38.407 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-17.17:04:38.409 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-17.17:04:38.439 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 18 ms. Found 0 Redis repository interfaces.
+26-01-17.17:04:38.871 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-01-17.17:04:38.878 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-01-17.17:04:38.878 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-01-17.17:04:38.878 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-01-17.17:04:38.968 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-01-17.17:04:38.968 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1387 ms
+26-01-17.17:04:39.286 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-17.17:04:39.727 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:04:39.738 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:04:40.773 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-17.17:04:40.800 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-01-17.17:04:40.817 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-01-17.17:04:40.831 [main            ] INFO  Application            - Started Application in 3.785 seconds (JVM running for 4.701)
+26-01-17.17:04:41.420 [RMI TCP Connection(2)-192.168.88.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-01-17.17:04:41.420 [RMI TCP Connection(2)-192.168.88.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-01-17.17:04:41.420 [RMI TCP Connection(3)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-17.17:04:41.422 [RMI TCP Connection(2)-192.168.88.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-01-17.17:04:41.772 [RMI TCP Connection(3)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-17.17:04:45.000 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:04:45.100 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:05:00.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:05:00.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:05:15.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:05:15.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:05:30.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:05:30.013 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:05:45.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:05:45.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:06:00.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:06:00.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:06:15.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:06:15.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:06:30.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:06:30.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:06:45.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:06:45.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:07:00.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:07:00.013 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:07:15.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:07:15.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:07:30.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:07:30.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:07:45.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:07:45.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:08:00.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:08:00.011 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:08:15.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:08:15.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:08:30.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:08:30.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:08:45.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:08:45.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:09:00.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:09:00.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:09:15.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:09:15.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:09:30.017 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:09:30.019 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:09:45.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:09:45.006 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:10:00.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:10:00.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:10:15.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:10:15.003 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:10:30.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:10:30.005 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:10:45.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:10:45.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:11:00.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:11:00.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:11:13.862 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:11:15.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:11:15.066 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:11:15.083 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:11:30.004 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:11:30.021 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:11:30.025 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:11:45.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:11:45.025 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:11:45.029 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:12:00.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:12:00.022 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:12:00.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:12:15.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:12:15.028 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:12:15.034 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:12:25.173 [http-nio-8080-exec-8] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:12:28.892 [http-nio-8080-exec-10] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:12:30.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:12:30.027 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:12:30.030 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:12:30.797 [http-nio-8080-exec-1] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:12:45.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:12:45.027 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:12:45.031 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:13:00.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:13:00.031 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:13:00.036 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:13:15.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:13:15.027 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:13:15.030 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:13:22.802 [http-nio-8080-exec-5] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:13:23.451 [http-nio-8080-exec-6] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:13:27.656 [http-nio-8080-exec-7] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:13:28.100 [http-nio-8080-exec-8] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:13:30.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:13:30.024 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:13:30.024 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:13:38.893 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:13:44.874 [http-nio-8080-exec-1] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{}
+26-01-17.17:13:45.021 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:13:45.048 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:13:45.048 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:14:00.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:14:00.015 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:14:00.019 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:14:15.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:14:15.018 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:14:15.023 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:14:30.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:14:30.024 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:14:30.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:14:30.526 [http-nio-8080-exec-7] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{}
+26-01-17.17:14:45.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:14:45.031 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:14:45.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:14:48.135 [http-nio-8080-exec-10] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:14:49.862 [http-nio-8080-exec-9] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNo":[],"teamId":""}
+26-01-17.17:15:00.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:15:00.023 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:15:00.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:15:15.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:15:15.021 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:15:15.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:15:30.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:15:30.011 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:15:30.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:15:45.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:15:45.031 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:15:45.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:16:00.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:16:00.032 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:16:00.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:16:15.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:16:15.011 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:16:15.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:16:30.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:16:30.011 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:16:30.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:16:45.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:16:45.021 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:16:45.025 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:17:00.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:17:00.019 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:17:00.023 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:17:09.313 [http-nio-8080-exec-2] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{}
+26-01-17.17:17:15.004 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:17:15.020 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:17:15.024 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:17:30.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:17:30.010 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:17:30.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:17:45.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:17:45.026 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:17:45.029 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:18:00.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:18:00.019 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:18:00.023 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:18:15.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:18:15.023 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:18:15.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:18:30.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:18:30.025 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:18:30.028 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:18:45.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:18:45.026 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:18:45.031 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:19:00.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:19:00.028 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:19:00.032 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:19:15.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:19:15.016 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:19:15.021 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:19:30.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:19:30.012 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:19:30.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:19:45.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:19:45.023 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:19:45.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:20:00.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:20:00.016 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:20:00.021 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:20:15.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:20:15.018 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:20:15.023 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:20:30.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:20:30.022 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:20:30.025 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:20:45.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:20:45.045 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:20:45.048 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:21:00.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:21:00.019 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:21:00.023 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:21:15.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:21:15.029 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:21:15.032 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:21:30.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:21:30.027 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:21:30.031 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:21:45.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:21:45.020 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:21:45.024 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:22:00.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:22:00.012 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:00.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-01-17.17:22:02.222 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:15.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:22:15.029 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:15.035 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:15.039 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:22:30.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:22:30.017 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:30.023 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:30.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:22:45.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:22:45.030 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:45.035 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:22:45.039 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:22:56.520 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:00.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:23:00.030 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:00.037 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:00.040 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:23:15.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:23:15.022 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:15.027 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:15.030 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:23:30.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:23:30.028 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:30.032 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:30.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:23:45.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:23:45.026 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:45.031 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:23:45.033 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:24:00.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:24:00.028 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:00.032 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:00.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:24:15.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:24:15.030 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:15.034 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:15.036 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:24:30.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:24:30.032 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:30.035 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:30.038 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:24:45.007 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:24:45.010 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:45.013 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:24:45.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:25:00.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:25:00.017 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:00.021 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:00.025 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:25:15.004 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:25:15.019 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:15.025 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:15.027 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:25:30.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:25:30.010 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:30.015 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:30.018 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:25:45.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:25:45.026 [http-nio-8080-exec-6] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:45.033 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:25:45.036 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:26:00.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:26:00.029 [http-nio-8080-exec-8] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:00.033 [http-nio-8080-exec-10] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:00.035 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:26:15.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:26:15.019 [http-nio-8080-exec-9] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:15.023 [http-nio-8080-exec-1] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:15.026 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:26:30.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:26:30.026 [http-nio-8080-exec-2] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:30.029 [http-nio-8080-exec-3] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:30.034 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:26:45.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:26:45.012 [http-nio-8080-exec-4] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:45.017 [http-nio-8080-exec-5] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+26-01-17.17:26:45.021 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":2,"errorCount":0}
+26-01-17.17:26:48.727 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-17.17:26:48.738 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-01-17.17:27:51.331 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on 王秦 with PID 7864 (E:\pintuanjiaoyi\group-buy-market\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market)
+26-01-17.17:27:51.334 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-01-17.17:27:52.332 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-17.17:27:52.335 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-17.17:27:52.368 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 19 ms. Found 0 Redis repository interfaces.
+26-01-17.17:27:52.798 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-01-17.17:27:52.804 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-01-17.17:27:52.804 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-01-17.17:27:52.804 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-01-17.17:27:52.891 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-01-17.17:27:52.891 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1509 ms
+26-01-17.17:27:53.255 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-17.17:27:53.762 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:27:53.775 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:27:55.009 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-17.17:27:55.039 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-01-17.17:27:55.049 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-01-17.17:27:55.064 [main            ] INFO  Application            - Started Application in 4.335 seconds (JVM running for 5.283)
+26-01-17.17:27:55.404 [RMI TCP Connection(1)-192.168.88.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-01-17.17:27:55.404 [RMI TCP Connection(1)-192.168.88.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-01-17.17:27:55.406 [RMI TCP Connection(1)-192.168.88.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-01-17.17:27:55.953 [RMI TCP Connection(4)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-17.17:27:56.266 [RMI TCP Connection(4)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-17.17:28:00.004 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:28:00.262 [http-nio-8080-exec-1] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":"21767644"}
+26-01-17.17:28:00.296 [http-nio-8080-exec-2] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":"39992597"}
+26-01-17.17:28:00.304 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":2,"waitCount":2,"errorCount":0}
+26-01-17.17:28:15.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:28:15.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:28:30.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:28:30.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:28:45.016 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:28:45.018 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:29:00.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:29:00.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:29:15.010 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:29:15.011 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:29:30.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:29:30.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:29:45.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:29:45.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:30:00.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:30:00.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:30:15.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:30:15.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:30:30.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:30:30.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:30:45.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:30:45.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:31:00.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:31:00.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:31:03.687 [http-nio-8080-exec-4] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":"47863108"}
+26-01-17.17:31:15.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:31:15.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:31:20.998 [http-nio-8080-exec-6] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":""}
+26-01-17.17:31:25.915 [http-nio-8080-exec-7] WARN  DefaultHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' not supported]
+26-01-17.17:31:30.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:31:30.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:31:35.634 [http-nio-8080-exec-8] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":""}
+26-01-17.17:31:45.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:31:45.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:32:00.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:32:00.003 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:32:06.884 [http-nio-8080-exec-9] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"teamId":""}
+26-01-17.17:32:15.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:32:15.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:32:30.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:32:30.002 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:32:45.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:32:45.005 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:33:00.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:33:00.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:33:15.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:33:15.017 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:33:30.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:33:30.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:33:45.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:33:45.011 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:34:00.011 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:34:00.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:34:15.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:34:15.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:34:30.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:34:30.002 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:34:45.004 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:34:45.005 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:35:00.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:35:00.012 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:35:15.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:35:15.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:35:30.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:35:30.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:35:45.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:35:45.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:36:00.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:36:00.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:36:15.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:36:15.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:36:30.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:36:30.016 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:36:45.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:36:45.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:37:00.019 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:37:00.024 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:37:15.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:37:15.002 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:37:19.482 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-17.17:37:19.493 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-01-17.17:37:27.914 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on 王秦 with PID 15124 (E:\pintuanjiaoyi\group-buy-market\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market)
+26-01-17.17:37:27.918 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-01-17.17:37:28.912 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-01-17.17:37:28.915 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-01-17.17:37:28.952 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 19 ms. Found 0 Redis repository interfaces.
+26-01-17.17:37:29.435 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-01-17.17:37:29.442 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-01-17.17:37:29.442 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-01-17.17:37:29.442 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-01-17.17:37:29.536 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-01-17.17:37:29.536 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1557 ms
+26-01-17.17:37:29.859 [main            ] INFO  Version                - Redisson 3.26.0
+26-01-17.17:37:30.302 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:37:30.312 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-01-17.17:37:31.373 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-01-17.17:37:31.402 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-01-17.17:37:31.411 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-01-17.17:37:31.426 [main            ] INFO  Application            - Started Application in 4.034 seconds (JVM running for 4.93)
+26-01-17.17:37:31.568 [RMI TCP Connection(1)-192.168.88.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-01-17.17:37:31.568 [RMI TCP Connection(1)-192.168.88.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-01-17.17:37:31.569 [RMI TCP Connection(1)-192.168.88.1] INFO  DispatcherServlet      - Completed initialization in 1 ms
+26-01-17.17:37:32.079 [RMI TCP Connection(4)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-01-17.17:37:32.455 [RMI TCP Connection(4)-192.168.88.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-01-17.17:37:45.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:37:45.101 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:38:00.014 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:38:00.017 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:38:15.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:38:15.005 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:38:30.013 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:38:30.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:38:45.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:38:45.017 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:39:00.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:39:00.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:39:15.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:39:15.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:39:30.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:39:30.003 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:39:45.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:39:45.010 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:40:00.003 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:40:00.005 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:40:15.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:40:15.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:40:29.686 [http-nio-8080-exec-1] INFO  TestApiClientController - 模拟测试第三方服务接收并拼团回调{"outTradeNoList":["970976749141","466294163753","365289154371"],"teamId":"11591764"}
+26-01-17.17:40:30.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-01-17.17:40:30.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-01-17.17:40:38.798 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-01-17.17:40:38.809 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.

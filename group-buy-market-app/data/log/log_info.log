@@ -1,0 +1,122 @@
+26-04-20.20:54:21.790 [main            ] INFO  ApiTest                - Starting ApiTest using Java 1.8.0_462 on wangqin with PID 19372 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-04-20.20:54:21.791 [main            ] INFO  ApiTest                - The following 1 profile is active: "dev"
+26-04-20.20:54:23.180 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-20.20:54:23.186 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-20.20:54:23.255 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 40 ms. Found 0 Redis repository interfaces.
+26-04-20.20:54:24.834 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-20.20:54:25.315 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.20:54:25.335 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.20:54:29.440 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-20.20:54:29.604 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-20.20:54:29.892 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#677cb96e:0/SimpleConnection@16f4a3c0 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 6792]
+26-04-20.20:54:30.360 [main            ] INFO  ApiTest                - Started ApiTest in 9.051 seconds (JVM running for 10.397)
+26-04-20.20:54:30.798 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-20.20:54:30.845 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-20.20:54:30.884 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-20.20:54:30.926 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-20.20:54:30.971 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-20.20:54:45.008 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:54:45.040 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-04-20.20:54:45.329 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-04-20.20:54:45.598 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:55:00.012 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:55:00.014 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:55:15.002 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:55:15.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:55:30.005 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:55:30.007 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:55:45.016 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:55:45.017 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:56:00.006 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:56:00.008 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:56:15.001 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:56:15.004 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:56:30.009 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:56:30.009 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:56:45.015 [scheduling-1    ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知任务
+26-04-20.20:56:45.015 [scheduling-1    ] INFO  GroupBuyNotifyJob      - 定时任务，回调通知拼团完成任务 result:{"retryCount":0,"successCount":0,"waitCount":0,"errorCount":0}
+26-04-20.20:56:47.645 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-20.20:56:48.218 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-20.20:56:48.221 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-20.20:56:48.325 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-04-20.20:56:48.345 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-04-20.20:57:13.501 [main            ] INFO  ApiTest                - Starting ApiTest using Java 1.8.0_462 on wangqin with PID 15596 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-04-20.20:57:13.503 [main            ] INFO  ApiTest                - The following 1 profile is active: "dev"
+26-04-20.20:57:17.137 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-20.20:57:17.143 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-20.20:57:17.206 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 36 ms. Found 0 Redis repository interfaces.
+26-04-20.20:57:18.732 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-20.20:57:19.201 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.20:57:19.218 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.20:57:23.085 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-20.20:57:23.224 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-20.20:57:23.568 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#32a8ca06:0/SimpleConnection@4a58e0e9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10262]
+26-04-20.20:57:24.215 [main            ] INFO  ApiTest                - Started ApiTest in 11.531 seconds (JVM running for 12.96)
+26-04-20.20:57:24.659 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-20.20:57:25.530 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-20.20:57:27.504 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-20.20:57:27.544 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-20.20:57:27.588 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-20.21:02:47.830 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-20.21:02:47.875 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-20.21:02:47.878 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-20.21:02:56.230 [main            ] INFO  ApiTest                - Starting ApiTest using Java 1.8.0_462 on wangqin with PID 6316 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-04-20.21:02:56.232 [main            ] INFO  ApiTest                - The following 1 profile is active: "dev"
+26-04-20.21:02:59.256 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-20.21:02:59.261 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-20.21:02:59.321 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 33 ms. Found 0 Redis repository interfaces.
+26-04-20.21:03:00.684 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-20.21:03:01.255 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:03:01.278 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:03:07.045 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-20.21:03:07.170 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-20.21:03:07.484 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#4a9b3956:0/SimpleConnection@1b317e7d [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3729]
+26-04-20.21:03:07.942 [main            ] INFO  ApiTest                - Started ApiTest in 12.479 seconds (JVM running for 14.057)
+26-04-20.21:03:08.299 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-20.21:03:08.350 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-20.21:03:08.395 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-20.21:03:08.442 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-20.21:03:08.485 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-20.21:07:48.280 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-20.21:07:48.474 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-20.21:07:48.477 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-20.21:14:41.835 [main            ] INFO  ApiTest                - Starting ApiTest using Java 1.8.0_462 on wangqin with PID 25088 (started by Administrator in E:\pintuanjiaoyi\group-buy-market\group-buy-market-app)
+26-04-20.21:14:41.836 [main            ] INFO  ApiTest                - The following 1 profile is active: "dev"
+26-04-20.21:14:43.106 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-20.21:14:43.111 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-20.21:14:43.190 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 48 ms. Found 0 Redis repository interfaces.
+26-04-20.21:14:44.701 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-20.21:14:45.130 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:14:45.150 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:14:48.216 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-20.21:14:48.305 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-20.21:14:48.549 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#d108406:0/SimpleConnection@283bb8b7 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 6715]
+26-04-20.21:14:48.919 [main            ] INFO  ApiTest                - Started ApiTest in 7.761 seconds (JVM running for 9.028)
+26-04-20.21:14:49.287 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-20.21:14:49.333 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-20.21:14:49.370 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-20.21:14:49.406 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-20.21:14:49.445 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-20.21:15:27.222 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-20.21:15:27.832 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-20.21:15:27.836 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-20.21:19:57.491 [main            ] INFO  ApiTest                - Starting ApiTest using Java 1.8.0_462 on wangqin with PID 6444 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-04-20.21:19:57.492 [main            ] INFO  ApiTest                - The following 1 profile is active: "dev"
+26-04-20.21:19:58.683 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-20.21:19:58.687 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-20.21:19:58.739 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 28 ms. Found 0 Redis repository interfaces.
+26-04-20.21:20:00.089 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-20.21:20:00.565 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:20:00.582 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-20.21:20:03.576 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-20.21:20:03.663 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-20.21:20:03.920 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7c901203:0/SimpleConnection@68454ed5 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 6765]
+26-04-20.21:20:04.309 [main            ] INFO  ApiTest                - Started ApiTest in 7.48 seconds (JVM running for 8.962)
+26-04-20.21:20:04.682 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-20.21:20:04.721 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-20.21:20:04.760 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-20.21:20:04.801 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-20.21:20:04.835 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-20.21:20:23.335 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-20.21:20:24.000 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-20.21:20:24.003 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped

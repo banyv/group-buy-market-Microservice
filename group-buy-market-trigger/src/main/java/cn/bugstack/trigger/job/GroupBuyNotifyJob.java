@@ -16,7 +16,8 @@ public class GroupBuyNotifyJob {
     @Resource
     private ITradeSettlementOrderService tradeSettlementOrderService;
 
-    @Scheduled(cron = "0/15 * * * * ?")
+//    @Scheduled(cron = "0/15 * * * * ?")
+    @Scheduled(cron = "0 0 8 * * ?")
     public void exec(){
         try {
 
