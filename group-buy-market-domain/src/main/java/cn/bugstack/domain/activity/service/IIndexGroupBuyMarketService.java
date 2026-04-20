@@ -14,6 +14,8 @@ import java.util.List;
  */
 public interface IIndexGroupBuyMarketService {
 
+
+    //计算活动和价格
     TrialBalanceEntity indexMarketTrial(MarketProductEntity marketProductEntity) throws Exception;
 
     /**

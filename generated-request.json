@@ -1,0 +1,57 @@
+{
+  "collection" : {
+    "info" : {
+      "name" : "Generated Requests",
+      "schema" : "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item" : [ {
+      "name" : "group_buy_notify",
+      "request" : {
+        "method" : "POST",
+        "header" : [ ],
+        "url" : {
+          "raw" : "http://localhost:8080/apigroup_buy_notify",
+          "host" : [ "http://localhost:8080" ],
+          "path" : [ "/api", "group_buy_notify" ],
+          "query" : [ {
+            "key" : "notifyRequestDTO",
+            "value" : ""
+          } ]
+        }
+      },
+      "response" : [ ]
+    }, {
+      "name" : "group_buy_notify",
+      "request" : {
+        "method" : "POST",
+        "header" : [ ],
+        "url" : {
+          "raw" : "http://localhost:8080/apigroup_buy_notify",
+          "host" : [ "http://localhost:8080" ],
+          "path" : [ "/api", "group_buy_notify" ],
+          "query" : [ {
+            "key" : "notifyRequestDTO",
+            "value" : ""
+          } ]
+        }
+      },
+      "response" : [ ]
+    }, {
+      "name" : "group_buy_notify",
+      "request" : {
+        "method" : "POST",
+        "header" : [ ],
+        "url" : {
+          "raw" : "http://localhost:8080/apigroup_buy_notify",
+          "host" : [ "http://localhost:8080" ],
+          "path" : [ "/api", "group_buy_notify" ],
+          "query" : [ {
+            "key" : "notifyRequestDTO",
+            "value" : ""
+          } ]
+        }
+      },
+      "response" : [ ]
+    } ]
+  }
+}
