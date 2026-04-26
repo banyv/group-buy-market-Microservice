@@ -1,0 +1,93 @@
+server:
+  port: 8080
+
+# 线程池配置
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+# 数据库配置；启动时配置数据库资源信息
+spring:
+  datasource:
+    username: root
+    password: 20001015
+    url: jdbc:mysql://127.0.0.1:3306/s-pay-mall?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  hikari:
+    pool-name: Retail_HikariCP
+    minimum-idle: 15 #最小空闲连接数量
+    idle-timeout: 180000 #空闲连接存活最大时间，默认600000（10分钟）
+    maximum-pool-size: 25 #连接池最大连接数，默认是10
+    auto-commit: true  #此属性控制从池返回的连接的默认自动提交行为,默认值：true
+    max-lifetime: 1800000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
+    connection-timeout: 30000 #数据库连接超时时间,默认30秒，即30000
+    connection-test-query: SELECT 1
+  type: com.zaxxer.hikari.HikariDataSource
+
+
+  # RabbitMQ
+  rabbitmq:
+    addresses: 36.133.45.36
+    port: 5672
+    username: admin
+    password: admin
+    listener:
+      simple:
+        prefetch: 1 # 每次投递n个消息，消费完在投递n个
+    template:
+      delivery-mode: persistent # 确保全局默认设置为持久化（可选）
+    # 消息配置
+    config:
+      consumer:
+        # 消费 topic 主题，team_success
+        topic_team_success:
+          # 绑定交换机 - 消息提供者的交换机
+          exchange: group_buy_market_exchange
+          # 消息主题
+          routing_key: topic.team_success
+          # 消费队列 - 每个系统有自己的消费队列
+          queue: s_pay_mall_queue_2_topic_team_success
+
+
+
+
+
+# MyBatis 配置【如需使用记得打开】
+mybatis:
+  mapper-locations: classpath:/mybatis/mapper/*.xml
+  config-location:  classpath:/mybatis/config/mybatis-config.xml
+
+
+# 支付宝支付 - 沙箱 https://opendocs.alipay.com/common/02kkv7
+alipay:
+  enabled: true
+  app_id: 9021000157642474
+  merchant_private_key: MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCdjpJtqXEW8eMi0j4ZIwnHvS7tnsmwVSGXOyR0QZpxI+KNvjo8qAG49p5eqF/CJxsftqxoP6QeHGcgFbkN4aCYerH9CUgvUm5TsB79OO5VIFnlQG2mSfsQEdc6h72VuKyDIvVBGk+zB0GTxFvag6pNvRn28Pf/cJoD60C9X0h+E30BRP4XgffJV9PX2tyDVeOAPMTSu7u6vjWYdVfBp6HpUrBo9g9w4qdRTz4imhDPwu4ppz28tJZPpls86F9aXR88/gKYMy295Ea+bz5/Ly7VeT6Gq++v8EXkzKoxlYO68qA3DRFvWcmzuCLm/eQEcVNQ0X0pd3elK0eieiUcnbgfAgMBAAECggEAcKh6QVlwGLT68XIdnwGzw5Odk6D/nEszCpzqcwpZsV60Zx/HKooDOUt2cD66wewOc/29h4lCA5nRj1qZCLj1iTHqRQE3EUdCxipf7jagDFRmkwsfnFC36YSoPhzDTeRPzjDX5yY2KNAebtdvym5s/sshXrZszcSpC/ZSQ1Z3UlXjhqkj53cC+QUMRRUG2EfQazUSiHaH+MorgXLdhdwBTUQWNFqqkVDLA6o+ZjCc+nAKsdHE6KO2AJi2fHLqfKLTDNXsa9W0TguNvkOcnH5yHBFADhICgOfZCOR+95O2kEcDmk6o32SuM+qFsfhUwItf+tzC+mn58mdplRzP9Gt8sQKBgQDR2DVtIntsvu6jdhUmTu9SjO7mLQ+Pr98NAkvhBZRDSb57Iv1egW0UQm65C7ib9T/fKvfgn3YWY2mNnBTn4XBLgKz960T0eU2sdDmGuKB4jxhPlp0J7/Bvce/Qc1ogOhTn/vdHzmVf32e3YUfO5b49lxVmY0hOIf7ive//axZfxwKBgQDANi9GkfG4rDJNDmqxlNLnZtZ2LnFnkK+vCwuodGHdt762feyA8uS9D3MA44MqLhWTFxG0PEEGih0Au77OXP8pmrbDu6ymphYrZ1NT7Edn9eQMnymJhlHIUUHRXjNFG4T8Pf6eQgnFNIHtcgAwa0XyxxOiQ7kxY05Ugwuf5hMU6QKBgGY/QEEOBS/GlMbHGaUR3yDNFPbIzAVKP5e6H7jkHArxWsPrF6O90qWFfSfjIy+yv02BRUiIymQ8Skk63SDjQvE3IJOU2IN6u7Mk6obPXTmBF+pny9r0s6XJ0X0zR53eTyN/o4O0eMbPN10uJGwWm6ys+jtqcufHPsfCnrdIuZ0vAoGAa7cx4TNyqhJeEg7NPf1v/9wCvbIjPW249riS7PFj0vPg/bYt7smv5D+fLFVTsTSoRIj+E+pcaoTF4h5UvKMjH7ajS6eGBtI2xFYgPXzBO4JyLZyYk4hhlofrAaDvzH+ylAVOBnRts0VMtrtXXcsQJRDpcNrREttbD0NtJUuzT9kCgYEAhl+vzsqV/xyIWxgaYGfbXrrBf7yfF+Aa5kAQBTeXUwzy7sV2+jL5Yb7dPybLTWWW2Xo0JOR9WedgjQVPo7+e+VO31PLYMR7v/hooG80kbmS0FwYzlkc4onZo9TbBBe3CJRUM9ANF2hClthiRA6VmR00Ut+fv2pV/zkS7caLYB38=
+  alipay_public_key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnTRnmrn74ajsSzbprBcGh71gmN1JF5lu5dEWWOlHRrO/T4i+ymgWNZiwSfaaEZnVTI1exoJJDqP9sd0qKnO5z7E1CxKzvHCw3XYI2zrSf78wmIDp2ltoFDxFI8SU2OV2fAuwKklKR/PWETYwedBp3XTxbZhs8LdG0gvkoTkYN3ynhVaBJV70psewSp3ip5BomrTbNLTDLQmWN84/3zoc3szkzn22slLajSr3mFyKuhsqr4QwjXGcyRSOmCMTLX1MUYgORM45iNW25ba5qc1kpLDA+E1o/eCwJkZHeQ96fv0o7r7yJCAPpEyYpmJpFVi1fatXhBNCAexkUemRYQ7BCwIDAQAB
+  notify_url: http://wangqin.natapp1.cc/api/v1/alipay/alipay_notify_url
+  return_url: https://gaga.plus
+  gatewayUrl: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+
+
+# 微信公众号对接
+weixin:
+  config:
+    originalid: gh_5fb931aa5334
+    token: b8b6
+    appid: wx81de91fd1dabcee1
+    app-secret: 1fbde30fd9825ab6b18e38b918a44949
+    template_id: uU2cnm8RKW9ZgZG8wEhu70Mil6W5TOC-CSan9acUUjw
+
+
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
