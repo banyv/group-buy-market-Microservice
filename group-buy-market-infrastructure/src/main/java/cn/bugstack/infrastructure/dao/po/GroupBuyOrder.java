@@ -43,11 +43,13 @@ public class GroupBuyOrder {
     private Integer lockCount;
     /** 状态（0-拼单中、1-完成、2-失败） */
     private Integer status;
-    //拼团开始时间-参与拼团时间
+    /** 拼团开始时间 - 参与拼团时间 */
     private Date validStartTime;
-    //拼团结束时间-拼团有效时长
+    /** 拼团结束时间 - 拼团有效时长 */
     private Date validEndTime;
-    //回调通知地址
+    /** 回调类型 HTTP、MQ */
+    private String notifyType;
+    /** 回调通知（HTTP 方式回调，地址不可为空） */
     private String notifyUrl;
     /** 创建时间 */
     private Date createTime;

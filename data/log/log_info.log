@@ -695,3 +695,306 @@ Caused by: java.net.SocketTimeoutException: Read timed out
 26-04-20.21:20:24.247 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-04-20.21:20:24.324 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-04-20.21:20:24.338 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-04-26.12:28:32.415 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 18376 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:28:32.418 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:28:33.097 [main            ] WARN  ClassPathMapperScanner - No MyBatis mapper was found in '[cn.bugstack]' package. Please check your configuration.
+26-04-26.12:28:33.401 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-04-26.12:28:33.409 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-04-26.12:28:33.409 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:28:33.410 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:28:33.497 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:28:33.497 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1033 ms
+26-04-26.12:28:33.920 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-04-26.12:28:33.975 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-04-26.12:28:33.984 [main            ] INFO  Application            - Started Application in 2.173 seconds (JVM running for 3.075)
+26-04-26.12:31:10.252 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 5584 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:31:10.255 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:31:11.175 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-04-26.12:31:11.181 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-04-26.12:31:11.182 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:31:11.182 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:31:11.262 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:31:11.262 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 956 ms
+26-04-26.12:31:11.782 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-04-26.12:31:11.796 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-04-26.12:31:11.803 [main            ] INFO  Application            - Started Application in 2.073 seconds (JVM running for 2.821)
+26-04-26.12:31:50.492 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 5600 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:31:50.495 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:31:51.654 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-04-26.12:31:51.661 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-04-26.12:31:51.662 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:31:51.662 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:31:51.745 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:31:51.746 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1201 ms
+26-04-26.12:31:52.310 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-04-26.12:31:52.326 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-04-26.12:31:52.334 [main            ] INFO  Application            - Started Application in 2.484 seconds (JVM running for 3.319)
+26-04-26.12:32:58.020 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 9736 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:32:58.023 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:32:59.025 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-04-26.12:32:59.027 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-04-26.12:32:59.066 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 20 ms. Found 0 Redis repository interfaces.
+26-04-26.12:32:59.527 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-04-26.12:32:59.533 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-04-26.12:32:59.534 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:32:59.534 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:32:59.665 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:32:59.666 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1584 ms
+26-04-26.12:32:59.999 [main            ] INFO  Version                - Redisson 3.26.0
+26-04-26.12:33:00.382 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-26.12:33:00.393 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-04-26.12:33:01.938 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-04-26.12:33:02.019 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-04-26.12:33:02.028 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-04-26.12:33:02.030 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-26.12:33:02.667 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#b5ac0c1:0/SimpleConnection@4eb63dc8 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 2326]
+26-04-26.12:33:04.061 [main            ] INFO  Application            - Started Application in 6.76 seconds (JVM running for 7.619)
+26-04-26.12:33:04.628 [RMI TCP Connection(2)-172.26.192.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-04-26.12:33:04.628 [RMI TCP Connection(2)-172.26.192.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-04-26.12:33:04.629 [RMI TCP Connection(2)-172.26.192.1] INFO  DispatcherServlet      - Completed initialization in 1 ms
+26-04-26.12:33:04.678 [RMI TCP Connection(1)-172.26.192.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-04-26.12:33:04.913 [RMI TCP Connection(1)-172.26.192.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-04-26.12:33:12.882 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-26.12:33:13.203 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-26.12:33:13.367 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-26.12:33:13.554 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-04-26.12:33:13.573 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-04-26.12:41:35.655 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 12524 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:41:35.658 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:41:37.158 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-04-26.12:41:37.166 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-04-26.12:41:37.166 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:41:37.166 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:41:37.262 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:41:37.262 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1544 ms
+26-04-26.12:41:37.784 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'teamSuccessTopicListener' defined in file [E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-trigger\target\classes\cn\bugstack\trigger\listener\TeamSuccessTopicListener.class]: Initialization of bean failed; nested exception is java.lang.IllegalArgumentException: Could not resolve placeholder 'spring.rabbitmq.config.producer.topic_team_success.queue' in value "${spring.rabbitmq.config.producer.topic_team_success.queue}"
+26-04-26.12:41:37.786 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-04-26.12:41:37.794 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-04-26.12:41:37.815 [main            ] ERROR SpringApplication      - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'teamSuccessTopicListener' defined in file [E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-trigger\target\classes\cn\bugstack\trigger\listener\TeamSuccessTopicListener.class]: Initialization of bean failed; nested exception is java.lang.IllegalArgumentException: Could not resolve placeholder 'spring.rabbitmq.config.producer.topic_team_success.queue' in value "${spring.rabbitmq.config.producer.topic_team_success.queue}"
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:628)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:208)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:955)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:920)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:583)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:147)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:731)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:408)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:307)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1303)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1292)
+	at cn.bugstack.Application.main(Application.java:14)
+Caused by: java.lang.IllegalArgumentException: Could not resolve placeholder 'spring.rabbitmq.config.producer.topic_team_success.queue' in value "${spring.rabbitmq.config.producer.topic_team_success.queue}"
+	at org.springframework.util.PropertyPlaceholderHelper.parseStringValue(PropertyPlaceholderHelper.java:180)
+	at org.springframework.util.PropertyPlaceholderHelper.replacePlaceholders(PropertyPlaceholderHelper.java:126)
+	at org.springframework.core.env.AbstractPropertyResolver.doResolvePlaceholders(AbstractPropertyResolver.java:239)
+	at org.springframework.core.env.AbstractPropertyResolver.resolveRequiredPlaceholders(AbstractPropertyResolver.java:210)
+	at org.springframework.context.support.PropertySourcesPlaceholderConfigurer.lambda$processProperties$0(PropertySourcesPlaceholderConfigurer.java:191)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.resolveEmbeddedValue(AbstractBeanFactory.java:936)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.resolve(RabbitListenerAnnotationBeanPostProcessor.java:978)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.resolveExpression(RabbitListenerAnnotationBeanPostProcessor.java:965)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.declareQueue(RabbitListenerAnnotationBeanPostProcessor.java:748)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.registerBeansForDeclaration(RabbitListenerAnnotationBeanPostProcessor.java:738)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.resolveQueues(RabbitListenerAnnotationBeanPostProcessor.java:681)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.processListener(RabbitListenerAnnotationBeanPostProcessor.java:428)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.processAmqpListener(RabbitListenerAnnotationBeanPostProcessor.java:386)
+	at org.springframework.amqp.rabbit.annotation.RabbitListenerAnnotationBeanPostProcessor.postProcessAfterInitialization(RabbitListenerAnnotationBeanPostProcessor.java:316)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.applyBeanPostProcessorsAfterInitialization(AbstractAutowireCapableBeanFactory.java:455)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1808)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:620)
+	... 15 common frames omitted
+26-04-26.12:48:59.894 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 21464 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:48:59.898 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:49:01.343 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-04-26.12:49:01.350 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-04-26.12:49:01.350 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:49:01.351 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:49:01.445 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:49:01.445 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1483 ms
+26-04-26.12:49:02.399 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-04-26.12:49:02.414 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-04-26.12:49:02.416 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [192.168.1.109:5672]
+26-04-26.12:49:23.461 [main            ] INFO  SimpleMessageListenerContainer - Broker not available; cannot force queue declarations during start: java.net.ConnectException: Connection timed out: connect
+26-04-26.12:49:23.467 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  CachingConnectionFactory - Attempting to connect to: [192.168.1.109:5672]
+26-04-26.12:49:44.515 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] ERROR SimpleMessageListenerContainer - Failed to check/redeclare auto-delete queue(s).
+org.springframework.amqp.AmqpConnectException: java.net.ConnectException: Connection timed out: connect
+	at org.springframework.amqp.rabbit.support.RabbitExceptionTranslator.convertRabbitAccessException(RabbitExceptionTranslator.java:61)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.createBareConnection(AbstractConnectionFactory.java:603)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.createConnection(CachingConnectionFactory.java:725)
+	at org.springframework.amqp.rabbit.connection.ConnectionFactoryUtils.createConnection(ConnectionFactoryUtils.java:252)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.doExecute(RabbitTemplate.java:2210)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.execute(RabbitTemplate.java:2183)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.execute(RabbitTemplate.java:2163)
+	at org.springframework.amqp.rabbit.core.RabbitAdmin.getQueueInfo(RabbitAdmin.java:463)
+	at org.springframework.amqp.rabbit.core.RabbitAdmin.getQueueProperties(RabbitAdmin.java:447)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.attemptDeclarations(AbstractMessageListenerContainer.java:1942)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.redeclareElementsIfNecessary(AbstractMessageListenerContainer.java:1915)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.initialize(SimpleMessageListenerContainer.java:1384)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.run(SimpleMessageListenerContainer.java:1230)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.ConnectException: Connection timed out: connect
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.rabbitmq.client.impl.SocketFrameHandlerFactory.create(SocketFrameHandlerFactory.java:60)
+	at com.rabbitmq.client.ConnectionFactory.newConnection(ConnectionFactory.java:1223)
+	at com.rabbitmq.client.ConnectionFactory.newConnection(ConnectionFactory.java:1173)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connectAddresses(AbstractConnectionFactory.java:641)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connect(AbstractConnectionFactory.java:616)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.createBareConnection(AbstractConnectionFactory.java:566)
+	... 12 common frames omitted
+26-04-26.12:49:44.517 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  CachingConnectionFactory - Attempting to connect to: [192.168.1.109:5672]
+26-04-26.12:50:05.559 [main            ] INFO  Application            - Started Application in 66.407 seconds (JVM running for 67.296)
+26-04-26.12:50:06.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:06.010 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-04-26.12:50:06.254 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-04-26.12:50:09.014 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:10.737 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] WARN  SimpleMessageListenerContainer - Consumer raised exception, processing can restart if the connection factory supports it. Exception summary: org.springframework.amqp.AmqpConnectException: java.net.ConnectException: Connection timed out: connect
+26-04-26.12:50:10.739 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  SimpleMessageListenerContainer - Restarting Consumer@2c9a6717: tags=[[]], channel=null, acknowledgeMode=AUTO local queue size=0
+26-04-26.12:50:10.740 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  CachingConnectionFactory - Attempting to connect to: [192.168.1.109:5672]
+26-04-26.12:50:12.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:15.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:18.016 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:21.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:24.018 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:27.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:30.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:50:31.391 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-3] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-26.12:50:31.391 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-3] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-26.12:50:31.577 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-26.12:50:31.768 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] ERROR SimpleMessageListenerContainer - Failed to check/redeclare auto-delete queue(s).
+26-04-26.12:50:31.769 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-04-26.12:50:31.784 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-04-26.12:53:40.608 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 21084 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-04-26.12:53:40.612 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-04-26.12:53:41.624 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-04-26.12:53:41.631 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-04-26.12:53:41.631 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-04-26.12:53:41.631 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-04-26.12:53:41.720 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-04-26.12:53:41.720 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1054 ms
+26-04-26.12:53:42.618 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-04-26.12:53:42.633 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-04-26.12:53:42.635 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-04-26.12:53:42.852 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#67cefd84:0/SimpleConnection@798256c5 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 14354]
+26-04-26.12:53:43.268 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231234
+26-04-26.12:53:43.273 [main            ] INFO  Application            - Started Application in 3.224 seconds (JVM running for 3.981)
+26-04-26.12:53:43.313 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231235
+26-04-26.12:53:43.363 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231236
+26-04-26.12:53:43.419 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231237
+26-04-26.12:53:43.467 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:订单结算：ORD-20231238
+26-04-26.12:53:45.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:53:45.025 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-04-26.12:53:45.181 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-04-26.12:53:48.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:53:51.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:53:54.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:53:57.015 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:00.004 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:03.002 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:06.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:09.023 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:12.006 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:15.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:18.015 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:21.016 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:24.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:27.004 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:30.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:33.013 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:36.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:39.017 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:42.017 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:45.015 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:48.016 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:51.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:54.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:54:57.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:00.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:03.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:06.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:09.016 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:12.015 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:15.004 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:18.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:21.002 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:24.011 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:27.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:30.011 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:33.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:36.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:39.014 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:42.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:45.013 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:48.002 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:51.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:54.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:55:57.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:00.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:03.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:06.011 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:09.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:12.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:15.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:18.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:21.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:24.006 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:27.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:30.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:33.011 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:36.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:39.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:42.006 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:45.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:48.006 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:51.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:54.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:56:57.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:00.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:03.017 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:06.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:09.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:12.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:15.018 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:18.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:21.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:24.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:27.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:30.001 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:33.002 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:36.015 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:39.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:42.001 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:45.016 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:48.013 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:51.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:54.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:57:57.014 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:00.013 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:03.002 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:06.010 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:09.006 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:12.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:15.013 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:18.001 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:21.008 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:24.012 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:27.011 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:30.009 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:33.003 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-04-26.12:58:34.632 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-04-26.12:58:35.545 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-04-26.12:58:35.727 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-04-26.12:58:35.805 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-04-26.12:58:35.824 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.

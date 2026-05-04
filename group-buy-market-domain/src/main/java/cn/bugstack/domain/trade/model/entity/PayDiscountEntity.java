@@ -1,6 +1,6 @@
 package cn.bugstack.domain.trade.model.entity;
 
-
+import cn.bugstack.domain.trade.model.valobj.NotifyConfigVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,6 +8,11 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * @author Fuzhengwei bugstack.cn @小傅哥
+ * @description 拼团，支付优惠实体对象
+ * @create 2025-01-05 16:46
+ */
 @Data
 @Builder
 @AllArgsConstructor
@@ -26,13 +31,11 @@ public class PayDiscountEntity {
     private BigDecimal originalPrice;
     /** 折扣金额 */
     private BigDecimal deductionPrice;
-
+    /** 支付金额 */
     private BigDecimal payPrice;
-
     /** 外部交易单号-确保外部调用唯一幂等 */
     private String outTradeNo;
-    /** 回调通知地址 */
-    private String notifyUrl;
-
+    /** 回调配置 */
+    private NotifyConfigVO notifyConfigVO;
 
 }
