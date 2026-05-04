@@ -115,6 +115,7 @@ public class TradeSettlementOrderService implements ITradeSettlementOrderService
         for (NotifyTaskEntity notifyTask : notifyTaskEntityList) {
             // 回调处理 success 成功，error 失败
             String response = port.groupBuyNotify(notifyTask);
+            log.info("拼团回调通知结果 teamId:{} response:{}", notifyTask.getTeamId(), response);
 
             // 更新状态判断&变更数据库表回调任务状态
             if (NotifyTaskHTTPEnumVO.SUCCESS.getCode().equals(response)) {

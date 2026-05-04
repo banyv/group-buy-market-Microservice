@@ -1,6 +1,5 @@
 package cn.bugstack.domain.order.model.entity;
 
-
 import cn.bugstack.domain.order.model.valobj.OrderStatusVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,6 +15,8 @@ import java.util.Date;
 @NoArgsConstructor
 public class OrderEntity {
 
+    // 用户ID
+    private String userId;
     private String productId;
     private String productName;
     private String orderId;
@@ -23,7 +24,11 @@ public class OrderEntity {
     private BigDecimal totalAmount;
     private OrderStatusVO orderStatusVO;
     private String payUrl;
-
-
+    // 营销类型；0无营销、1拼团营销
+    private Integer marketType;
+    // 营销金额；优惠金额
+    private BigDecimal marketDeductionAmount;
+    // 支付金额
+    private BigDecimal payAmount;
 
 }

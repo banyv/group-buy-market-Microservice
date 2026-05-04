@@ -695,3 +695,440 @@ Caused by: java.net.SocketTimeoutException: Read timed out
 26-04-20.21:20:24.247 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-04-20.21:20:24.324 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-04-20.21:20:24.338 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.14:02:16.951 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 20324 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.14:02:16.954 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.14:02:18.277 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.14:02:18.289 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.14:02:18.289 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.14:02:18.289 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.14:02:18.437 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.14:02:18.437 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1441 ms
+26-05-04.14:02:19.161 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'goodsService': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@javax.annotation.Resource(shareable=true, lookup=, name=, description=, authenticationType=CONTAINER, type=class java.lang.Object, mappedName=)}
+26-05-04.14:02:19.165 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.14:02:19.179 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.14:02:19.208 [main            ] ERROR LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+A component required a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' in your configuration.
+
+26-05-04.14:02:50.353 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 24224 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.14:02:50.356 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.14:02:51.514 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.14:02:51.522 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.14:02:51.523 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.14:02:51.523 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.14:02:51.622 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.14:02:51.622 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1198 ms
+26-05-04.14:02:52.119 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'goodsService': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@javax.annotation.Resource(shareable=true, lookup=, name=, description=, authenticationType=CONTAINER, type=class java.lang.Object, mappedName=)}
+26-05-04.14:02:52.122 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.14:02:52.133 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.14:02:52.157 [main            ] ERROR LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+A component required a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' in your configuration.
+
+26-05-04.14:06:08.370 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 7380 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.14:06:08.373 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.14:06:09.467 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.14:06:09.474 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.14:06:09.475 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.14:06:09.475 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.14:06:09.569 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.14:06:09.569 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1146 ms
+26-05-04.14:06:10.029 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'goodsService': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@javax.annotation.Resource(shareable=true, lookup=, name=, description=, authenticationType=CONTAINER, type=class java.lang.Object, mappedName=)}
+26-05-04.14:06:10.031 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.14:06:10.040 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.14:06:10.057 [main            ] ERROR LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+A component required a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'cn.bugstack.domain.goods.adapter.repository.IGoodsRepository' in your configuration.
+
+26-05-04.14:08:26.433 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 23156 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.14:08:26.436 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.14:08:27.608 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.14:08:27.614 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.14:08:27.615 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.14:08:27.615 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.14:08:27.708 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.14:08:27.708 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1216 ms
+26-05-04.14:08:28.643 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.14:08:28.659 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.14:08:28.660 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.14:08:29.413 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1491344a:0/SimpleConnection@650c405c [delegate=amqp://admin@36.133.45.36:5672/, localPort= 12830]
+26-05-04.14:08:30.562 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:{"teamId":"67306611","outTradeNoList":["096808979349"]}
+26-05-04.14:08:30.567 [main            ] INFO  Application            - Started Application in 4.745 seconds (JVM running for 5.517)
+26-05-04.14:08:33.005 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-05-04.14:08:33.022 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.14:08:33.265 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.14:08:33.454 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.14:08:33.635 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.14:08:33.810 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.14:08:33.866 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.14:08:33.881 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.15:36:13.664 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 24024 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.15:36:13.667 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.15:36:14.819 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.15:36:14.827 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.15:36:14.828 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.15:36:14.828 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.15:36:14.929 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.15:36:14.929 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1216 ms
+26-05-04.15:36:15.972 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.15:36:15.988 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.15:36:15.989 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.15:36:16.231 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#44924587:0/SimpleConnection@5c9934da [delegate=amqp://admin@36.133.45.36:5672/, localPort= 11376]
+26-05-04.15:36:16.637 [main            ] INFO  Application            - Started Application in 3.631 seconds (JVM running for 4.482)
+26-05-04.15:40:00.004 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.15:40:00.023 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.15:40:00.180 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.15:40:00.207 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.15:43:58.217 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.15:43:59.093 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.15:44:00.176 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:44:00.217 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.15:44:00.234 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.15:49:17.777 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 14064 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.15:49:17.780 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.15:49:18.895 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.15:49:18.901 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.15:49:18.902 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.15:49:18.902 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.15:49:18.996 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.15:49:18.996 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1164 ms
+26-05-04.15:49:19.942 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.15:49:19.959 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.15:49:19.961 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.15:49:20.157 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#44924587:0/SimpleConnection@5c9934da [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3836]
+26-05-04.15:49:20.525 [main            ] INFO  Application            - Started Application in 3.307 seconds (JVM running for 4.094)
+26-05-04.15:50:00.001 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.15:50:00.031 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.15:50:00.237 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.15:50:00.269 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.15:51:19.978 [http-nio-8080-exec-1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-05-04.15:51:19.978 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-05-04.15:51:19.978 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Completed initialization in 0 ms
+26-05-04.15:53:20.398 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.15:53:20.467 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.15:53:20.644 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:53:20.728 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.15:53:20.748 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.15:59:20.373 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 21556 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.15:59:20.380 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.15:59:21.886 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.15:59:21.894 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.15:59:21.894 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.15:59:21.894 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.15:59:21.991 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.15:59:21.991 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1530 ms
+26-05-04.15:59:22.200 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'aliPayController': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'orderService' defined in file [E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-domain\target\classes\cn\bugstack\domain\order\service\OrderService.class]: Unsatisfied dependency expressed through constructor parameter 0; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'orderRepository': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'eventBusListener' defined in class path resource [cn/bugstack/config/GuavaConfig.class]: Unsatisfied dependency expressed through method 'eventBusListener' parameter 0; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'orderPaySuccessListener': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'cn.bugstack.domain.goods.service.IGoodsService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@javax.annotation.Resource(shareable=true, lookup=, name=, description=, authenticationType=CONTAINER, type=class java.lang.Object, mappedName=)}
+26-05-04.15:59:22.203 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.15:59:22.210 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.15:59:22.263 [main            ] ERROR LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of method eventBusListener in cn.bugstack.config.GuavaConfig required a bean of type 'cn.bugstack.domain.goods.service.IGoodsService' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'cn.bugstack.domain.goods.service.IGoodsService' in your configuration.
+
+26-05-04.15:59:46.769 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 16872 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.15:59:46.772 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.15:59:47.925 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.15:59:47.931 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.15:59:47.932 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.15:59:47.932 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.15:59:48.023 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.15:59:48.023 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1196 ms
+26-05-04.15:59:48.251 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'aliPayController': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'orderService' defined in file [E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-domain\target\classes\cn\bugstack\domain\order\service\OrderService.class]: Unsatisfied dependency expressed through constructor parameter 0; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'orderRepository': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'eventBusListener' defined in class path resource [cn/bugstack/config/GuavaConfig.class]: Unsatisfied dependency expressed through method 'eventBusListener' parameter 0; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'orderPaySuccessListener': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'cn.bugstack.domain.goods.service.IGoodsService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@javax.annotation.Resource(shareable=true, lookup=, name=, description=, authenticationType=CONTAINER, type=class java.lang.Object, mappedName=)}
+26-05-04.15:59:48.253 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.15:59:48.261 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.15:59:48.311 [main            ] ERROR LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of method eventBusListener in cn.bugstack.config.GuavaConfig required a bean of type 'cn.bugstack.domain.goods.service.IGoodsService' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'cn.bugstack.domain.goods.service.IGoodsService' in your configuration.
+
+26-05-04.16:06:18.612 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 19036 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.16:06:18.615 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.16:06:19.704 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.16:06:19.710 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.16:06:19.711 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.16:06:19.711 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.16:06:19.801 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.16:06:19.801 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1131 ms
+26-05-04.16:06:20.827 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.16:06:20.842 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.16:06:20.843 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:06:21.068 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#73010765:0/SimpleConnection@58658f63 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8348]
+26-05-04.16:06:23.086 [main            ] INFO  Application            - Started Application in 5.031 seconds (JVM running for 5.823)
+26-05-04.16:07:47.557 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:07:47.600 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:07:47.645 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:07:47.852 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:07:48.020 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:07:48.021 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:07:52.877 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 21228 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.16:07:52.882 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.16:07:54.095 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.16:07:54.102 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.16:07:54.102 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.16:07:54.102 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.16:07:54.199 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.16:07:54.199 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1246 ms
+26-05-04.16:07:55.097 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.16:07:55.112 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.16:07:55.113 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:07:55.343 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#73010765:0/SimpleConnection@58658f63 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9984]
+26-05-04.16:07:56.074 [main            ] INFO  Application            - Started Application in 3.885 seconds (JVM running for 4.708)
+26-05-04.16:08:49.131 [http-nio-8080-exec-1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-05-04.16:08:49.131 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-05-04.16:08:49.132 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Completed initialization in 1 ms
+26-05-04.16:10:00.007 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.16:10:00.049 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:10:00.239 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:10:00.271 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.16:18:22.165 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:18:22.204 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:18:22.565 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:18:22.629 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:18:22.789 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:18:22.789 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:18:22.856 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:18:22.870 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:44:13.238 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 10912 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.16:44:13.242 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.16:44:14.495 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.16:44:14.501 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.16:44:14.501 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.16:44:14.501 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.16:44:14.595 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.16:44:14.596 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1304 ms
+26-05-04.16:44:14.634 [main            ] WARN  AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'retrofit2Config': Injection of autowired dependencies failed; nested exception is java.lang.IllegalArgumentException: Could not resolve placeholder 'app.config.group-buy-market.api-url' in value "${app.config.group-buy-market.api-url}"
+26-05-04.16:44:14.636 [main            ] INFO  StandardService        - Stopping service [Tomcat]
+26-05-04.16:44:14.646 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.16:44:14.667 [main            ] ERROR SpringApplication      - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'retrofit2Config': Injection of autowired dependencies failed; nested exception is java.lang.IllegalArgumentException: Could not resolve placeholder 'app.config.group-buy-market.api-url' in value "${app.config.group-buy-market.api-url}"
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.postProcessProperties(AutowiredAnnotationBeanPostProcessor.java:405)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1431)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:619)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:208)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:955)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:920)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:583)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:147)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:731)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:408)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:307)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1303)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1292)
+	at cn.bugstack.Application.main(Application.java:14)
+Caused by: java.lang.IllegalArgumentException: Could not resolve placeholder 'app.config.group-buy-market.api-url' in value "${app.config.group-buy-market.api-url}"
+	at org.springframework.util.PropertyPlaceholderHelper.parseStringValue(PropertyPlaceholderHelper.java:180)
+	at org.springframework.util.PropertyPlaceholderHelper.replacePlaceholders(PropertyPlaceholderHelper.java:126)
+	at org.springframework.core.env.AbstractPropertyResolver.doResolvePlaceholders(AbstractPropertyResolver.java:239)
+	at org.springframework.core.env.AbstractPropertyResolver.resolveRequiredPlaceholders(AbstractPropertyResolver.java:210)
+	at org.springframework.context.support.PropertySourcesPlaceholderConfigurer.lambda$processProperties$0(PropertySourcesPlaceholderConfigurer.java:191)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.resolveEmbeddedValue(AbstractBeanFactory.java:936)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1332)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1311)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:657)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.inject(AutowiredAnnotationBeanPostProcessor.java:640)
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:119)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.postProcessProperties(AutowiredAnnotationBeanPostProcessor.java:399)
+	... 17 common frames omitted
+26-05-04.16:47:39.400 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 2524 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.16:47:39.402 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.16:47:40.448 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.16:47:40.454 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.16:47:40.454 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.16:47:40.454 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.16:47:40.547 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.16:47:40.547 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1092 ms
+26-05-04.16:47:41.464 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.16:47:41.479 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.16:47:41.480 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:47:41.723 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#11a8042c:0/SimpleConnection@4a92c6a9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9536]
+26-05-04.16:47:42.595 [main            ] INFO  Application            - Started Application in 3.735 seconds (JVM running for 4.517)
+26-05-04.16:48:52.407 [http-nio-8080-exec-1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-05-04.16:48:52.407 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-05-04.16:48:52.408 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Completed initialization in 1 ms
+26-05-04.16:50:00.007 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.16:50:00.026 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:50:00.184 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:50:00.212 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.16:56:15.381 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:56:15.424 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:56:15.501 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:56:15.893 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:56:16.129 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:56:16.129 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:56:16.202 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:56:16.223 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:56:21.613 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 21888 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.16:56:21.616 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.16:56:23.392 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.16:56:23.402 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.16:56:23.402 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.16:56:23.402 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.16:56:23.513 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.16:56:23.513 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1841 ms
+26-05-04.16:56:24.843 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.16:56:24.859 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.16:56:24.859 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:56:25.031 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#11a8042c:0/SimpleConnection@4a92c6a9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8484]
+26-05-04.16:56:25.715 [main            ] INFO  Application            - Started Application in 4.829 seconds (JVM running for 5.728)
+26-05-04.16:57:38.320 [http-nio-8080-exec-1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-05-04.16:57:38.321 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-05-04.16:57:38.322 [http-nio-8080-exec-1] INFO  DispatcherServlet      - Completed initialization in 1 ms
+26-05-04.17:00:00.007 [scheduling-1    ] INFO  NoPayNotifyOrderJob    - 任务；检测未接收到或未正确处理的支付回调通知
+26-05-04.17:00:00.030 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:00:00.186 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:00:00.219 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.17:00:00.221 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.17:09:08.522 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:09:08.573 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:09:08.992 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:09:09.026 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:09:09.181 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:09:09.181 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:09:09.255 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:09:09.277 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:09:45.072 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 22700 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.17:09:45.076 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.17:09:46.309 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.17:09:46.315 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.17:09:46.316 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.17:09:46.316 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.17:09:46.407 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.17:09:46.407 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1275 ms
+26-05-04.17:09:47.343 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.17:09:47.357 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.17:09:47.359 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:09:47.567 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#11a8042c:0/SimpleConnection@4a92c6a9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 14705]
+26-05-04.17:09:48.185 [main            ] INFO  Application            - Started Application in 3.627 seconds (JVM running for 4.543)
+26-05-04.17:10:00.009 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.17:10:00.027 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:10:00.220 [scheduling-1    ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:10:00.246 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.17:20:00.016 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 任务；超时30分钟订单关闭
+26-05-04.17:20:00.017 [scheduling-1    ] INFO  TimeoutCloseOrderJob   - 定时任务，超时30分钟订单关闭，暂无超时未支付订单 orderIds is null
+26-05-04.17:20:05.106 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:20:05.144 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:20:05.624 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:20:05.723 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:20:05.894 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:20:05.894 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:20:05.966 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:20:05.983 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:32:21.186 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 23152 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.17:32:21.189 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.17:32:22.311 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.17:32:22.318 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.17:32:22.318 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.17:32:22.318 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.17:32:22.412 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.17:32:22.412 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1164 ms
+26-05-04.17:32:23.355 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.17:32:23.370 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.17:32:23.372 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:32:23.586 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#11a8042c:0/SimpleConnection@4a92c6a9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4111]
+26-05-04.17:32:24.411 [main            ] INFO  Application            - Started Application in 3.776 seconds (JVM running for 4.54)
+26-05-04.17:33:36.263 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  TeamSuccessTopicListener - 拼团回调，组队完成，结算开始 {"outTradeNoList":["041357963530"],"teamId":"20583782"}
+26-05-04.17:33:36.288 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:33:36.453 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:37:20.129 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:37:20.177 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:37:20.280 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:37:20.938 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:37:21.092 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:37:21.092 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:37:21.190 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:37:21.206 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:37:29.470 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 24500 (E:\pintuanjiaoyi\group-buy-market-Microservice\s-pay-mall-ddd\s-pay-mall-ddd-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-05-04.17:37:29.474 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-05-04.17:37:30.599 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8080 (http)
+26-05-04.17:37:30.605 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8080"]
+26-05-04.17:37:30.606 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-05-04.17:37:30.606 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-05-04.17:37:30.773 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-05-04.17:37:30.773 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1250 ms
+26-05-04.17:37:31.999 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8080"]
+26-05-04.17:37:32.014 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8080 (http) with context path ''
+26-05-04.17:37:32.016 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:37:32.286 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#11a8042c:0/SimpleConnection@4a92c6a9 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 13420]
+26-05-04.17:37:33.236 [main            ] INFO  Application            - Started Application in 4.314 seconds (JVM running for 5.212)
+26-05-04.17:38:25.890 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  TeamSuccessTopicListener - 拼团回调，组队完成，结算开始 {"outTradeNoList":["192377191798"],"teamId":"94987169"}
+26-05-04.17:38:25.913 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:38:26.067 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:38:26.223 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  OrderPaySuccessListener - 收到支付成功消息 {"tradeNo":"192377191798"}
+26-05-04.17:38:26.224 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  OrderPaySuccessListener - 模拟发货（如；发货、充值、开户员、返利），单号:192377191798
+26-05-04.17:38:53.090 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:38:53.135 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:38:53.384 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:38:53.489 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:38:53.646 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:38:53.646 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:38:53.782 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:38:53.799 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.

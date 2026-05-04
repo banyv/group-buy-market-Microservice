@@ -3,12 +3,14 @@ package cn.bugstack.domain.order.service;
 import cn.bugstack.domain.order.model.entity.PayOrderEntity;
 import cn.bugstack.domain.order.model.entity.ShopCartEntity;
 
+import java.util.Date;
 import java.util.List;
 
 public interface IOrderService {
-    PayOrderEntity createOrder(ShopCartEntity shopCartEntity)throws Exception;
 
-    void changeOrderPaySuccess(String orderId);
+    PayOrderEntity createOrder(ShopCartEntity shopCartEntity) throws Exception;
+
+    void changeOrderPaySuccess(String orderId, Date orderTime);
 
     List<String> queryNoPayNotifyOrder();
 
@@ -16,7 +18,6 @@ public interface IOrderService {
 
     boolean changeOrderClose(String orderId);
 
-
-
+    void changeOrderMarketSettlement(List<String> outTradeNoList);
 
 }

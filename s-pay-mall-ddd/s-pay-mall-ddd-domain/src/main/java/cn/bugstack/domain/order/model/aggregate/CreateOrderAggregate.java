@@ -22,7 +22,7 @@ public class CreateOrderAggregate {
     private OrderEntity orderEntity;
 
 
-    public static OrderEntity buildOrderEntity(String productId,String productName){
+    public static OrderEntity buildOrderEntity(String productId, String productName, Integer code){
         return OrderEntity.builder()
                 .productId(productId)
                 .productName(productName)

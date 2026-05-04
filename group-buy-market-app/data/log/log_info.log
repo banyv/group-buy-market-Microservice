@@ -120,3 +120,1030 @@
 26-04-20.21:20:23.335 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
 26-04-20.21:20:24.000 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
 26-04-20.21:20:24.003 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:38:00.303 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 10828 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.15:38:00.304 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.15:38:02.006 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.15:38:02.012 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.15:38:02.077 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 34 ms. Found 0 Redis repository interfaces.
+26-05-04.15:38:04.102 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.15:38:15.820 [main            ] WARN  GenericWebApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'DCCController': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'redissonClient' defined in class path resource [cn/bugstack/config/RedisClientConfig.class]: Bean instantiation via factory method failed; nested exception is org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+26-05-04.15:38:15.839 [main            ] INFO  ConditionEvaluationReportLoggingListener - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+26-05-04.15:38:15.879 [main            ] ERROR SpringApplication      - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'DCCController': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'redissonClient' defined in class path resource [cn/bugstack/config/RedisClientConfig.class]: Bean instantiation via factory method failed; nested exception is org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.postProcessProperties(CommonAnnotationBeanPostProcessor.java:332)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1431)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:619)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:208)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:955)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:920)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:583)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:731)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:408)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:307)
+	at org.springframework.boot.test.context.SpringBootContextLoader.loadContext(SpringBootContextLoader.java:136)
+	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContextInternal(DefaultCacheAwareContextLoaderDelegate.java:141)
+	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContext(DefaultCacheAwareContextLoaderDelegate.java:90)
+	at org.springframework.test.context.support.DefaultTestContext.getApplicationContext(DefaultTestContext.java:124)
+	at org.springframework.test.context.web.ServletTestExecutionListener.setUpRequestContextIfNecessary(ServletTestExecutionListener.java:190)
+	at org.springframework.test.context.web.ServletTestExecutionListener.prepareTestInstance(ServletTestExecutionListener.java:132)
+	at org.springframework.test.context.TestContextManager.prepareTestInstance(TestContextManager.java:248)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.createTest(SpringJUnit4ClassRunner.java:227)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner$1.runReflectiveCall(SpringJUnit4ClassRunner.java:289)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.methodBlock(SpringJUnit4ClassRunner.java:291)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:246)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'redissonClient' defined in class path resource [cn/bugstack/config/RedisClientConfig.class]: Bean instantiation via factory method failed; nested exception is org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:658)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:638)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1352)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1195)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:582)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:213)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.resolveBeanByName(AbstractAutowireCapableBeanFactory.java:479)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.autowireResource(CommonAnnotationBeanPostProcessor.java:550)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.getResource(CommonAnnotationBeanPostProcessor.java:520)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor$ResourceElement.getResourceToInject(CommonAnnotationBeanPostProcessor.java:673)
+	at org.springframework.beans.factory.annotation.InjectionMetadata$InjectedElement.inject(InjectionMetadata.java:228)
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:119)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.postProcessProperties(CommonAnnotationBeanPostProcessor.java:329)
+	... 43 common frames omitted
+Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:185)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:653)
+	... 59 common frames omitted
+Caused by: org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.redisson.connection.MasterSlaveConnectionManager.doConnect(MasterSlaveConnectionManager.java:229)
+	at org.redisson.connection.MasterSlaveConnectionManager.connect(MasterSlaveConnectionManager.java:196)
+	at org.redisson.config.ConfigSupport.createConnectionManager(ConfigSupport.java:220)
+	at org.redisson.Redisson.<init>(Redisson.java:71)
+	at org.redisson.Redisson.create(Redisson.java:116)
+	at cn.bugstack.config.RedisClientConfig.redissonClient(RedisClientConfig.java:51)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c.CGLIB$redissonClient$0(<generated>)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c$$FastClassBySpringCGLIB$$ba3609dc.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invokeSuper(MethodProxy.java:244)
+	at org.springframework.context.annotation.ConfigurationClassEnhancer$BeanMethodInterceptor.intercept(ConfigurationClassEnhancer.java:331)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c.redissonClient(<generated>)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:154)
+	... 60 common frames omitted
+Caused by: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:357)
+	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:1928)
+	at org.redisson.connection.MasterSlaveConnectionManager.doConnect(MasterSlaveConnectionManager.java:225)
+	... 75 common frames omitted
+Caused by: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.redisson.connection.ConnectionsHolder.lambda$createConnection$1(ConnectionsHolder.java:183)
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:774)
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:750)
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:488)
+	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:1990)
+	at org.redisson.connection.ConnectionsHolder.promiseFailure(ConnectionsHolder.java:218)
+	at org.redisson.connection.ConnectionsHolder.lambda$createConnection$4(ConnectionsHolder.java:204)
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:774)
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:750)
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:488)
+	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:1990)
+	at org.redisson.client.RedisClient$1$2.run(RedisClient.java:308)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:174)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute$$$capture(AbstractEventExecutor.java:167)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:470)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.util.concurrent.CompletionException: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: no further information: 127.0.0.1/127.0.0.1:6379
+	at java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:326)
+	at java.util.concurrent.CompletableFuture.completeRelay(CompletableFuture.java:338)
+	at java.util.concurrent.CompletableFuture.uniRelay(CompletableFuture.java:925)
+	at java.util.concurrent.CompletableFuture$UniRelay.tryFire(CompletableFuture.java:913)
+	... 12 common frames omitted
+Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: no further information: 127.0.0.1/127.0.0.1:6379
+Caused by: java.net.ConnectException: Connection refused: no further information
+	at sun.nio.ch.SocketChannelImpl.checkConnect(Native Method)
+	at sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:716)
+	at io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:337)
+	at io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:334)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:776)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(Thread.java:750)
+26-05-04.15:38:15.883 [main            ] ERROR TestContextManager     - Caught exception while allowing TestExecutionListener [org.springframework.test.context.web.ServletTestExecutionListener@10aa41f2] to prepare test instance [cn.bugstack.test.trigger.MarketTradeControllerTest@edb83f8]
+java.lang.IllegalStateException: Failed to load ApplicationContext
+	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContext(DefaultCacheAwareContextLoaderDelegate.java:98)
+	at org.springframework.test.context.support.DefaultTestContext.getApplicationContext(DefaultTestContext.java:124)
+	at org.springframework.test.context.web.ServletTestExecutionListener.setUpRequestContextIfNecessary(ServletTestExecutionListener.java:190)
+	at org.springframework.test.context.web.ServletTestExecutionListener.prepareTestInstance(ServletTestExecutionListener.java:132)
+	at org.springframework.test.context.TestContextManager.prepareTestInstance(TestContextManager.java:248)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.createTest(SpringJUnit4ClassRunner.java:227)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner$1.runReflectiveCall(SpringJUnit4ClassRunner.java:289)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.methodBlock(SpringJUnit4ClassRunner.java:291)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:246)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'DCCController': Injection of resource dependencies failed; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'redissonClient' defined in class path resource [cn/bugstack/config/RedisClientConfig.class]: Bean instantiation via factory method failed; nested exception is org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.postProcessProperties(CommonAnnotationBeanPostProcessor.java:332)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1431)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:619)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:208)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:955)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:920)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:583)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:731)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:408)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:307)
+	at org.springframework.boot.test.context.SpringBootContextLoader.loadContext(SpringBootContextLoader.java:136)
+	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContextInternal(DefaultCacheAwareContextLoaderDelegate.java:141)
+	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContext(DefaultCacheAwareContextLoaderDelegate.java:90)
+	... 27 common frames omitted
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'redissonClient' defined in class path resource [cn/bugstack/config/RedisClientConfig.class]: Bean instantiation via factory method failed; nested exception is org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:658)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:638)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1352)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1195)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:582)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:542)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:335)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:234)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:213)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.resolveBeanByName(AbstractAutowireCapableBeanFactory.java:479)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.autowireResource(CommonAnnotationBeanPostProcessor.java:550)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.getResource(CommonAnnotationBeanPostProcessor.java:520)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor$ResourceElement.getResourceToInject(CommonAnnotationBeanPostProcessor.java:673)
+	at org.springframework.beans.factory.annotation.InjectionMetadata$InjectedElement.inject(InjectionMetadata.java:228)
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:119)
+	at org.springframework.context.annotation.CommonAnnotationBeanPostProcessor.postProcessProperties(CommonAnnotationBeanPostProcessor.java:329)
+	... 43 common frames omitted
+Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.redisson.api.RedissonClient]: Factory method 'redissonClient' threw exception; nested exception is org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:185)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:653)
+	... 59 common frames omitted
+Caused by: org.redisson.client.RedisConnectionException: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.redisson.connection.MasterSlaveConnectionManager.doConnect(MasterSlaveConnectionManager.java:229)
+	at org.redisson.connection.MasterSlaveConnectionManager.connect(MasterSlaveConnectionManager.java:196)
+	at org.redisson.config.ConfigSupport.createConnectionManager(ConfigSupport.java:220)
+	at org.redisson.Redisson.<init>(Redisson.java:71)
+	at org.redisson.Redisson.create(Redisson.java:116)
+	at cn.bugstack.config.RedisClientConfig.redissonClient(RedisClientConfig.java:51)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c.CGLIB$redissonClient$0(<generated>)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c$$FastClassBySpringCGLIB$$ba3609dc.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invokeSuper(MethodProxy.java:244)
+	at org.springframework.context.annotation.ConfigurationClassEnhancer$BeanMethodInterceptor.intercept(ConfigurationClassEnhancer.java:331)
+	at cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$c221957c.redissonClient(<generated>)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:154)
+	... 60 common frames omitted
+Caused by: java.util.concurrent.ExecutionException: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:357)
+	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:1928)
+	at org.redisson.connection.MasterSlaveConnectionManager.doConnect(MasterSlaveConnectionManager.java:225)
+	... 75 common frames omitted
+Caused by: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: 127.0.0.1/127.0.0.1:6379
+	at org.redisson.connection.ConnectionsHolder.lambda$createConnection$1(ConnectionsHolder.java:183)
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:774)
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:750)
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:488)
+	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:1990)
+	at org.redisson.connection.ConnectionsHolder.promiseFailure(ConnectionsHolder.java:218)
+	at org.redisson.connection.ConnectionsHolder.lambda$createConnection$4(ConnectionsHolder.java:204)
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:774)
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:750)
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:488)
+	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:1990)
+	at org.redisson.client.RedisClient$1$2.run(RedisClient.java:308)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:174)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute$$$capture(AbstractEventExecutor.java:167)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:470)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.util.concurrent.CompletionException: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: no further information: 127.0.0.1/127.0.0.1:6379
+	at java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:326)
+	at java.util.concurrent.CompletableFuture.completeRelay(CompletableFuture.java:338)
+	at java.util.concurrent.CompletableFuture.uniRelay(CompletableFuture.java:925)
+	at java.util.concurrent.CompletableFuture$UniRelay.tryFire(CompletableFuture.java:913)
+	... 12 common frames omitted
+Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: no further information: 127.0.0.1/127.0.0.1:6379
+Caused by: java.net.ConnectException: Connection refused: no further information
+	at sun.nio.ch.SocketChannelImpl.checkConnect(Native Method)
+	at sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:716)
+	at io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:337)
+	at io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:334)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:776)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(Thread.java:750)
+26-05-04.15:38:43.311 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 12500 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.15:38:43.313 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.15:38:44.576 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.15:38:44.581 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.15:38:44.639 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 36 ms. Found 0 Redis repository interfaces.
+26-05-04.15:38:46.128 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.15:38:46.562 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:38:46.580 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:38:49.800 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.15:38:49.888 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.15:38:50.158 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7da77305:0/SimpleConnection@77f529a6 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10688]
+26-05-04.15:38:50.564 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.979 seconds (JVM running for 9.179)
+26-05-04.15:38:50.836 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg01 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"520423812135","source":"s01","userId":"xfg01"}
+26-05-04.15:38:50.841 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg01 outTradeNo:520423812135
+26-05-04.15:38:50.876 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.15:38:51.159 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.15:38:51.229 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:38:51.299 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.15:38:51.299 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:38:51.300 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:38:51.305 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg01 activityId:100123 goodsId:9890001
+26-05-04.15:38:51.306 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg01 activityId:100123
+26-05-04.15:38:51.311 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg01 activityId:100123
+26-05-04.15:38:51.430 [main            ] ERROR MarketTradeController  - 营销交易锁单服务失败:xfg01 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"520423812135","source":"s01","userId":"xfg01"}
+org.springframework.dao.DataIntegrityViolationException: 
+### Error updating database.  Cause: java.sql.SQLException: Field 'pay_price' doesn't have a default value
+### The error may exist in file [E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes\mybatis\mapper\group_buy_order_list_mapper.xml]
+### The error may involve cn.bugstack.infrastructure.dao.IGroupBuyOrderListDao.insert-Inline
+### The error occurred while setting parameters
+### SQL: insert into group_buy_order_list(             user_id, team_id, order_id, activity_id, start_time,             end_time, goods_id, source, channel, original_price,             deduction_price, status, out_trade_no, biz_id, create_time, update_time         )         values(                   ?, ?, ?, ?, ?,                   ?, ?, ?, ?, ?,                   ?, ?, ?, ?, now(), now()               )
+### Cause: java.sql.SQLException: Field 'pay_price' doesn't have a default value
+; Field 'pay_price' doesn't have a default value; nested exception is java.sql.SQLException: Field 'pay_price' doesn't have a default value
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:251)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:70)
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:91)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:441)
+	at com.sun.proxy.$Proxy140.insert(Unknown Source)
+	at org.mybatis.spring.SqlSessionTemplate.insert(SqlSessionTemplate.java:272)
+	at org.apache.ibatis.binding.MapperMethod.execute(MapperMethod.java:62)
+	at org.apache.ibatis.binding.MapperProxy$PlainMethodInvoker.invoke(MapperProxy.java:152)
+	at org.apache.ibatis.binding.MapperProxy.invoke(MapperProxy.java:85)
+	at com.sun.proxy.$Proxy146.insert(Unknown Source)
+	at cn.bugstack.infrastructure.adapter.repository.TradeRepository.lockMarketPayOrder(TradeRepository.java:138)
+	at cn.bugstack.infrastructure.adapter.repository.TradeRepository$$FastClassBySpringCGLIB$$385a4bbd.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:137)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:388)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at cn.bugstack.infrastructure.adapter.repository.TradeRepository$$EnhancerBySpringCGLIB$$b6fc3f76.lockMarketPayOrder(<generated>)
+	at cn.bugstack.domain.trade.service.lock.TradeLockOrderService.lockMarketPayOrder(TradeLockOrderService.java:65)
+	at cn.bugstack.trigger.http.MarketTradeController.lockMarketPayOrder(MarketTradeController.java:121)
+	at cn.bugstack.test.trigger.MarketTradeControllerTest.test_lockMarketPayOrder(MarketTradeControllerTest.java:45)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestExecutionCallbacks.evaluate(RunBeforeTestExecutionCallbacks.java:74)
+	at org.springframework.test.context.junit4.statements.RunAfterTestExecutionCallbacks.evaluate(RunAfterTestExecutionCallbacks.java:84)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestMethodCallbacks.evaluate(RunBeforeTestMethodCallbacks.java:75)
+	at org.springframework.test.context.junit4.statements.RunAfterTestMethodCallbacks.evaluate(RunAfterTestMethodCallbacks.java:86)
+	at org.springframework.test.context.junit4.statements.SpringRepeat.evaluate(SpringRepeat.java:84)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:251)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+Caused by: java.sql.SQLException: Field 'pay_price' doesn't have a default value
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:129)
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:97)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:953)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.execute(ClientPreparedStatement.java:370)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.execute(ProxyPreparedStatement.java:44)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.execute(HikariProxyPreparedStatement.java)
+	at org.apache.ibatis.executor.statement.PreparedStatementHandler.update(PreparedStatementHandler.java:47)
+	at org.apache.ibatis.executor.statement.RoutingStatementHandler.update(RoutingStatementHandler.java:74)
+	at org.apache.ibatis.executor.SimpleExecutor.doUpdate(SimpleExecutor.java:50)
+	at org.apache.ibatis.executor.BaseExecutor.update(BaseExecutor.java:117)
+	at org.apache.ibatis.executor.CachingExecutor.update(CachingExecutor.java:76)
+	at org.apache.ibatis.session.defaults.DefaultSqlSession.update(DefaultSqlSession.java:197)
+	at org.apache.ibatis.session.defaults.DefaultSqlSession.insert(DefaultSqlSession.java:184)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:427)
+	... 58 common frames omitted
+26-05-04.15:38:51.436 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"520423812135","source":"s01","userId":"xfg01"} res:{"code":"0001","info":"未知失败"}
+26-05-04.15:38:51.500 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.15:38:51.604 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.15:38:51.607 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:38:51.652 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.15:38:51.679 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.15:49:32.936 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 11424 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.15:49:32.938 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.15:49:34.174 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.15:49:34.178 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.15:49:34.243 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 40 ms. Found 0 Redis repository interfaces.
+26-05-04.15:49:35.815 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.15:49:36.264 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:49:36.283 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:49:39.330 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.15:49:39.411 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.15:49:39.686 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7a1ddbf1:0/SimpleConnection@6516181f [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3950]
+26-05-04.15:49:40.049 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.807 seconds (JVM running for 9.072)
+26-05-04.15:49:40.273 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg01 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"030695489609","source":"s01","userId":"xfg01"}
+26-05-04.15:49:40.277 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg01 outTradeNo:030695489609
+26-05-04.15:49:40.312 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.15:49:40.569 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.15:49:40.622 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:49:40.645 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.15:49:40.645 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:49:40.646 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-05-04.15:49:40.649 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg01 activityId:100123 goodsId:9890001
+26-05-04.15:49:40.650 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg01 activityId:100123
+26-05-04.15:49:40.655 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg01 activityId:100123
+26-05-04.15:49:40.688 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg01 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"538836002152","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.15:49:40.695 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"030695489609","source":"s01","userId":"xfg01"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"538836002152","tradeOrderStatus":0},"info":"成功"}
+26-05-04.15:49:40.749 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.15:49:41.108 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.15:49:41.111 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:49:41.157 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.15:49:41.175 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.15:51:11.223 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 21312 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.15:51:11.225 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.15:51:12.685 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.15:51:12.690 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.15:51:12.768 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 44 ms. Found 0 Redis repository interfaces.
+26-05-04.15:51:14.569 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.15:51:14.998 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:51:15.018 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.15:51:18.223 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.15:51:18.325 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.15:51:18.584 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1d3a03fe:0/SimpleConnection@3b8b5b40 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 7164]
+26-05-04.15:51:19.002 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 8.789 seconds (JVM running for 10.145)
+26-05-04.15:51:19.038 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg01 outTradeNo:030695489609
+26-05-04.15:51:19.038 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg01 outTradeNo:030695489609
+26-05-04.15:51:19.063 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg01 outTradeNo:030695489609
+26-05-04.15:51:19.086 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.15:51:19.431 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.15:51:19.483 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg01 outTradeNo:030695489609
+26-05-04.15:51:19.487 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg01 outTradeNo:030695489609
+26-05-04.15:51:19.745 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:03791091
+26-05-04.15:51:20.082 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.15:51:20.101 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"030695489609","outTradeTime":"2026-05-04 15:51:19.038","source":"s01","userId":"xfg01"}
+26-05-04.15:51:20.104 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"030695489609","source":"s01","teamId":"03791091","userId":"xfg01"}
+26-05-04.15:51:20.166 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.15:51:21.067 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.15:51:21.070 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.15:51:21.115 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.15:51:21.131 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:06:45.601 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 21700 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:06:45.602 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.16:06:47.815 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:06:47.820 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:06:47.880 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 33 ms. Found 0 Redis repository interfaces.
+26-05-04.16:06:49.715 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:06:50.188 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:06:50.209 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:06:53.511 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:06:53.599 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:06:53.870 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#e72fb04:0/SimpleConnection@4db16677 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8472]
+26-05-04.16:06:54.346 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 9.409 seconds (JVM running for 10.877)
+26-05-04.16:06:54.580 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg09 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"898035227441","source":"s01","userId":"xfg09"}
+26-05-04.16:06:54.584 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg09 outTradeNo:898035227441
+26-05-04.16:06:54.613 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:06:54.871 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:06:54.919 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg09 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg09"}
+26-05-04.16:06:54.944 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg09 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.16:06:54.945 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg09 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg09"}
+26-05-04.16:06:54.946 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg09 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg09"}
+26-05-04.16:06:54.949 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg09 activityId:100123 goodsId:9890001
+26-05-04.16:06:54.951 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg09 activityId:100123
+26-05-04.16:06:54.956 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg09 activityId:100123
+26-05-04.16:06:54.989 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg09 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"052394561309","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.16:06:54.997 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"898035227441","source":"s01","userId":"xfg09"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"052394561309","tradeOrderStatus":0},"info":"成功"}
+26-05-04.16:06:55.087 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:06:55.366 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:06:55.370 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:06:55.412 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:06:55.429 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:07:19.101 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 22232 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:07:19.103 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:07:20.304 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:07:20.309 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:07:20.363 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 32 ms. Found 0 Redis repository interfaces.
+26-05-04.16:07:21.969 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:07:22.391 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:07:22.409 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:07:25.467 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:07:25.560 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:07:25.796 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1d3a03fe:0/SimpleConnection@64f6dd19 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9935]
+26-05-04.16:07:26.165 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.715 seconds (JVM running for 8.896)
+26-05-04.16:07:26.211 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg01 outTradeNo:898035227441
+26-05-04.16:07:26.211 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg01 outTradeNo:898035227441
+26-05-04.16:07:26.234 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg01 outTradeNo:898035227441
+26-05-04.16:07:26.254 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:07:26.533 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:07:26.590 [main            ] INFO  OutTradeNoRuleFilter   - 不存在的外部交易单号或用户已退单，不需要做支付订单结算:xfg01 outTradeNo:898035227441
+26-05-04.16:07:26.687 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:07:27.192 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:07:27.195 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:07:27.241 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:07:27.259 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:08:41.490 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 20896 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:08:41.492 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:08:42.675 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:08:42.678 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:08:42.722 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 27 ms. Found 0 Redis repository interfaces.
+26-05-04.16:08:44.222 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:08:44.640 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:08:44.669 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:08:47.701 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:08:47.819 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:08:48.060 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#f48a080:0/SimpleConnection@3b8b5b40 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10097]
+26-05-04.16:08:48.427 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.647 seconds (JVM running for 8.946)
+26-05-04.16:08:48.462 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg09 outTradeNo:898035227441
+26-05-04.16:08:48.463 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg09 outTradeNo:898035227441
+26-05-04.16:08:48.480 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg09 outTradeNo:898035227441
+26-05-04.16:08:48.499 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:08:48.755 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:08:48.801 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg09 outTradeNo:898035227441
+26-05-04.16:08:48.805 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg09 outTradeNo:898035227441
+26-05-04.16:08:49.007 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:00798144
+26-05-04.16:08:49.237 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.16:08:49.256 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"898035227441","outTradeTime":"2026-05-04 16:08:48.462","source":"s01","userId":"xfg09"}
+26-05-04.16:08:49.260 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"898035227441","source":"s01","teamId":"00798144","userId":"xfg09"}
+26-05-04.16:08:49.349 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:08:49.456 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:08:49.459 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:08:49.509 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:08:49.526 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:09:14.359 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 3996 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:09:14.361 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.16:09:15.508 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:09:15.511 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:09:15.554 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 26 ms. Found 0 Redis repository interfaces.
+26-05-04.16:09:17.146 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:09:17.569 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:09:17.598 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:09:20.847 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:09:20.952 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:09:21.246 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7da77305:0/SimpleConnection@77f529a6 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10219]
+26-05-04.16:09:21.677 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.913 seconds (JVM running for 9.132)
+26-05-04.16:09:21.928 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg10 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"779458523069","source":"s01","userId":"xfg10"}
+26-05-04.16:09:21.934 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg10 outTradeNo:779458523069
+26-05-04.16:09:21.967 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:09:22.209 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:09:22.252 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg10 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg10"}
+26-05-04.16:09:22.272 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg10 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.16:09:22.273 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg10 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg10"}
+26-05-04.16:09:22.274 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg10 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg10"}
+26-05-04.16:09:22.278 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg10 activityId:100123 goodsId:9890001
+26-05-04.16:09:22.279 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg10 activityId:100123
+26-05-04.16:09:22.283 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg10 activityId:100123
+26-05-04.16:09:22.310 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg10 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"785407909990","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.16:09:22.315 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"779458523069","source":"s01","userId":"xfg10"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"785407909990","tradeOrderStatus":0},"info":"成功"}
+26-05-04.16:09:22.386 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:09:22.731 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:09:22.734 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:09:22.802 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:09:22.820 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:09:46.244 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 12988 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:09:46.247 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:09:47.465 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:09:47.469 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:09:47.518 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 31 ms. Found 0 Redis repository interfaces.
+26-05-04.16:09:48.965 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:09:49.387 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:09:49.414 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:09:52.437 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:09:52.521 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:09:52.796 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1d3a03fe:0/SimpleConnection@64f6dd19 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10342]
+26-05-04.16:09:53.151 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.671 seconds (JVM running for 9.174)
+26-05-04.16:09:53.183 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg10 outTradeNo:779458523069
+26-05-04.16:09:53.184 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg10 outTradeNo:779458523069
+26-05-04.16:09:53.202 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg10 outTradeNo:779458523069
+26-05-04.16:09:53.228 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:09:53.531 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:09:53.588 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg10 outTradeNo:779458523069
+26-05-04.16:09:53.592 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg10 outTradeNo:779458523069
+26-05-04.16:09:53.831 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:43339492
+26-05-04.16:09:53.938 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.16:09:53.956 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"779458523069","outTradeTime":"2026-05-04 16:09:53.183","source":"s01","userId":"xfg10"}
+26-05-04.16:09:53.960 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"779458523069","source":"s01","teamId":"43339492","userId":"xfg10"}
+26-05-04.16:09:54.043 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:09:54.173 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:09:54.176 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:09:54.221 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:09:54.239 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:10:32.587 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 22952 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:10:32.589 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.16:10:33.763 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:10:33.767 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:10:33.818 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 27 ms. Found 0 Redis repository interfaces.
+26-05-04.16:10:35.349 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:10:35.806 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:10:35.843 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:10:39.045 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:10:39.142 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:10:39.461 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7a1ddbf1:0/SimpleConnection@6516181f [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10480]
+26-05-04.16:10:39.814 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.86 seconds (JVM running for 8.984)
+26-05-04.16:10:40.039 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg11 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"693652509990","source":"s01","userId":"xfg11"}
+26-05-04.16:10:40.043 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg11 outTradeNo:693652509990
+26-05-04.16:10:40.080 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:10:40.357 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:10:40.399 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg11 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg11"}
+26-05-04.16:10:40.420 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg11 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.16:10:40.421 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg11 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg11"}
+26-05-04.16:10:40.423 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg11 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg11"}
+26-05-04.16:10:40.427 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg11 activityId:100123 goodsId:9890001
+26-05-04.16:10:40.428 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg11 activityId:100123
+26-05-04.16:10:40.434 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg11 activityId:100123
+26-05-04.16:10:40.466 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg11 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"280009181783","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.16:10:40.472 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"693652509990","source":"s01","userId":"xfg11"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"280009181783","tradeOrderStatus":0},"info":"成功"}
+26-05-04.16:10:40.561 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:10:40.881 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:10:40.884 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:10:40.929 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:10:40.951 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:11:16.971 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 20884 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:11:16.973 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:11:18.212 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:11:18.216 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:11:18.270 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 27 ms. Found 0 Redis repository interfaces.
+26-05-04.16:11:19.859 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:11:20.318 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:11:20.336 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:11:23.362 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:11:23.450 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:11:23.720 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1d3a03fe:0/SimpleConnection@64f6dd19 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10610]
+26-05-04.16:11:24.085 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.864 seconds (JVM running for 9.207)
+26-05-04.16:11:24.119 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg11 outTradeNo:693652509990
+26-05-04.16:11:24.120 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg11 outTradeNo:693652509990
+26-05-04.16:11:24.141 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg11 outTradeNo:693652509990
+26-05-04.16:11:24.162 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:11:24.436 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:11:24.486 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg11 outTradeNo:693652509990
+26-05-04.16:11:24.490 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg11 outTradeNo:693652509990
+26-05-04.16:11:24.704 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:34849398
+26-05-04.16:11:24.808 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.16:11:24.827 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"693652509990","outTradeTime":"2026-05-04 16:11:24.119","source":"s01","userId":"xfg11"}
+26-05-04.16:11:24.830 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"693652509990","source":"s01","teamId":"34849398","userId":"xfg11"}
+26-05-04.16:11:24.889 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:11:25.129 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:11:25.133 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:11:25.187 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:11:25.205 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:48:11.267 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 22584 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:48:11.269 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.16:48:12.557 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:48:12.562 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:48:12.620 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 32 ms. Found 0 Redis repository interfaces.
+26-05-04.16:48:14.195 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:48:14.635 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:48:14.654 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:48:18.009 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:48:18.124 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:48:18.428 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#6141647f:0/SimpleConnection@40cb95c1 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9672]
+26-05-04.16:48:18.812 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 8.207 seconds (JVM running for 9.429)
+26-05-04.16:48:19.068 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg12 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"514508112654","source":"s01","userId":"xfg12"}
+26-05-04.16:48:19.072 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg12 outTradeNo:514508112654
+26-05-04.16:48:19.106 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:48:19.377 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:48:19.422 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg12 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg12"}
+26-05-04.16:48:19.444 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg12 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.16:48:19.444 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg12 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg12"}
+26-05-04.16:48:19.446 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg12 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg12"}
+26-05-04.16:48:19.451 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg12 activityId:100123 goodsId:9890001
+26-05-04.16:48:19.452 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg12 activityId:100123
+26-05-04.16:48:19.456 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg12 activityId:100123
+26-05-04.16:48:19.483 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg12 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"294855289226","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.16:48:19.488 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"514508112654","source":"s01","userId":"xfg12"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"294855289226","tradeOrderStatus":0},"info":"成功"}
+26-05-04.16:48:19.550 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:48:19.865 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:48:19.869 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:48:19.925 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:48:19.945 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:48:44.461 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 21368 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:48:44.464 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:48:45.673 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:48:45.677 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:48:45.733 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 36 ms. Found 0 Redis repository interfaces.
+26-05-04.16:48:47.271 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:48:47.709 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:48:47.728 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:48:50.800 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:48:50.899 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:48:51.164 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#2211b44f:0/SimpleConnection@3b8b5b40 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9878]
+26-05-04.16:48:51.591 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.786 seconds (JVM running for 8.944)
+26-05-04.16:48:51.628 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg12 outTradeNo:514508112654
+26-05-04.16:48:51.629 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg12 outTradeNo:514508112654
+26-05-04.16:48:51.653 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg12 outTradeNo:514508112654
+26-05-04.16:48:51.674 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:48:52.038 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:48:52.081 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg12 outTradeNo:514508112654
+26-05-04.16:48:52.084 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg12 outTradeNo:514508112654
+26-05-04.16:48:52.294 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:11396673
+26-05-04.16:48:52.515 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.16:48:52.537 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"514508112654","outTradeTime":"2026-05-04 16:48:51.628","source":"s01","userId":"xfg12"}
+26-05-04.16:48:52.541 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"514508112654","source":"s01","teamId":"11396673","userId":"xfg12"}
+26-05-04.16:48:52.606 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:48:52.647 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:48:52.651 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:48:52.704 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:48:52.720 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:56:54.469 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 4092 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:56:54.470 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.16:56:55.607 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:56:55.611 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:56:55.659 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 31 ms. Found 0 Redis repository interfaces.
+26-05-04.16:56:57.183 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:56:57.604 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:56:57.624 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:57:00.725 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:57:00.835 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:57:01.088 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#3a6556b6:0/SimpleConnection@7d47b021 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8654]
+26-05-04.16:57:01.580 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.76 seconds (JVM running for 9.031)
+26-05-04.16:57:01.854 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg13 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"585603446033","source":"s01","userId":"xfg13"}
+26-05-04.16:57:01.858 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg13 outTradeNo:585603446033
+26-05-04.16:57:01.888 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:57:02.241 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:57:02.289 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg13 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg13"}
+26-05-04.16:57:02.311 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg13 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.16:57:02.312 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg13 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg13"}
+26-05-04.16:57:02.313 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg13 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg13"}
+26-05-04.16:57:02.316 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg13 activityId:100123 goodsId:9890001
+26-05-04.16:57:02.317 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg13 activityId:100123
+26-05-04.16:57:02.322 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg13 activityId:100123
+26-05-04.16:57:02.351 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg13 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"499527611016","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.16:57:02.358 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyUrl":"http://127.0.0.1:8080/api/v1/test/group_buy_notify","outTradeNo":"585603446033","source":"s01","userId":"xfg13"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"499527611016","tradeOrderStatus":0},"info":"成功"}
+26-05-04.16:57:02.415 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:57:02.641 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:57:02.644 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:57:02.703 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:57:02.724 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.16:57:30.517 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 10520 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.16:57:30.518 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.16:57:31.719 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.16:57:31.722 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.16:57:31.769 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 28 ms. Found 0 Redis repository interfaces.
+26-05-04.16:57:33.351 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.16:57:33.789 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:57:33.804 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.16:57:36.832 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.16:57:36.920 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.16:57:37.187 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#4a336377:0/SimpleConnection@2e1ad7de [delegate=amqp://admin@36.133.45.36:5672/, localPort= 13841]
+26-05-04.16:57:37.594 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.762 seconds (JVM running for 8.961)
+26-05-04.16:57:37.626 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg13 outTradeNo:585603446033
+26-05-04.16:57:37.627 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg13 outTradeNo:585603446033
+26-05-04.16:57:37.647 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg13 outTradeNo:585603446033
+26-05-04.16:57:37.670 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.16:57:37.946 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.16:57:37.988 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg13 outTradeNo:585603446033
+26-05-04.16:57:37.992 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg13 outTradeNo:585603446033
+26-05-04.16:57:38.180 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:95644066
+26-05-04.16:57:38.224 [main            ] INFO  TradePort              - 拼团回调通知-HTTP url:http://127.0.0.1:8080/api/v1/test/group_buy_notify payload:{"teamId":"95644066","outTradeNoList":["585603446033"]}
+26-05-04.16:57:38.417 [main            ] INFO  TradeSettlementOrderService - 拼团回调通知结果 teamId:95644066 response:{"timestamp":"2026-05-04T08:57:38.352+00:00","status":404,"error":"Not Found","path":"/api/v1/test/group_buy_notify"}
+26-05-04.16:57:38.428 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-05-04.16:57:38.446 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"585603446033","outTradeTime":"2026-05-04 16:57:37.626","source":"s01","userId":"xfg13"}
+26-05-04.16:57:38.449 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"585603446033","source":"s01","teamId":"95644066","userId":"xfg13"}
+26-05-04.16:57:38.537 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.16:57:38.640 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.16:57:38.644 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.16:57:38.691 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.16:57:38.711 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:19:07.826 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 22648 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:19:07.828 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.17:19:09.069 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:19:09.074 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:19:09.125 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 31 ms. Found 0 Redis repository interfaces.
+26-05-04.17:19:10.301 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:19:10.723 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:19:10.740 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:19:13.723 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:19:13.809 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:19:14.055 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#5d1a859c:0/SimpleConnection@65015a49 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4619]
+26-05-04.17:19:14.498 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.324 seconds (JVM running for 8.453)
+26-05-04.17:19:14.919 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg03 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyType":"MQ"},"outTradeNo":"864081185084","source":"s01","userId":"xfg03"}
+26-05-04.17:19:14.923 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg03 outTradeNo:864081185084
+26-05-04.17:19:14.954 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:19:15.281 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:19:15.328 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:19:15.373 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg03 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.17:19:15.373 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:19:15.375 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:19:15.382 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg03 activityId:100123 goodsId:9890001
+26-05-04.17:19:15.384 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg03 activityId:100123
+26-05-04.17:19:15.389 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg03 activityId:100123
+26-05-04.17:19:15.427 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg03 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"539124020750","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.17:19:15.434 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyType":"MQ"},"outTradeNo":"864081185084","source":"s01","userId":"xfg03"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"539124020750","tradeOrderStatus":0},"info":"成功"}
+26-05-04.17:19:15.534 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:19:15.586 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:19:15.589 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:19:15.635 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:19:15.650 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:19:38.380 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 24416 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:19:38.383 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.17:19:39.558 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:19:39.562 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:19:39.610 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 28 ms. Found 0 Redis repository interfaces.
+26-05-04.17:19:40.761 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:19:41.194 [redisson-netty-1-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:19:41.214 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:19:44.246 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:19:44.342 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:19:44.597 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#5d1a859c:0/SimpleConnection@44e08a7a [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4733]
+26-05-04.17:19:45.012 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.384 seconds (JVM running for 8.718)
+26-05-04.17:19:45.239 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg03 outTradeNo:864081185084
+26-05-04.17:19:45.240 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg03 outTradeNo:864081185084
+26-05-04.17:19:45.249 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg03 outTradeNo:864081185084
+26-05-04.17:19:45.271 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:19:45.512 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:19:45.560 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg03 outTradeNo:864081185084
+26-05-04.17:19:45.564 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg03 outTradeNo:864081185084
+26-05-04.17:19:45.760 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:46468086
+26-05-04.17:19:45.804 [main            ] INFO  TradeSettlementOrderService - 拼团回调通知结果 teamId:46468086 response:success
+26-05-04.17:19:45.818 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-05-04.17:19:45.837 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"864081185084","outTradeTime":"2026-05-04 17:19:45.239","source":"s01","userId":"xfg03"}
+26-05-04.17:19:45.841 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"864081185084","source":"s01","teamId":"46468086","userId":"xfg03"}
+26-05-04.17:20:05.120 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:20:05.230 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:20:05.233 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:20:05.288 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:20:05.307 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:32:41.265 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 24420 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:32:41.267 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.17:32:42.951 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:32:42.956 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:32:43.013 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 35 ms. Found 0 Redis repository interfaces.
+26-05-04.17:32:44.518 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:32:44.962 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:32:44.980 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:32:47.950 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:32:48.072 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:32:48.346 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#4e3283f6:0/SimpleConnection@60ab895f [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4238]
+26-05-04.17:32:48.743 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 8.277 seconds (JVM running for 9.665)
+26-05-04.17:32:48.807 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:32:49.234 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg03 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"697985146010","source":"s01","userId":"xfg03"}
+26-05-04.17:32:49.240 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg03 outTradeNo:697985146010
+26-05-04.17:32:49.277 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:32:49.589 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:32:49.636 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:32:49.661 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg03 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.17:32:49.661 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:32:49.663 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg03 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg03"}
+26-05-04.17:32:49.668 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg03 activityId:100123 goodsId:9890001
+26-05-04.17:32:49.669 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg03 activityId:100123
+26-05-04.17:32:49.675 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg03 activityId:100123
+26-05-04.17:32:49.679 [main            ] INFO  UserTakeLimitRuleFilter - 用户参与次数校验，已达可参与上限 activityId:100123
+26-05-04.17:32:49.684 [main            ] ERROR MarketTradeController  - 营销交易锁单业务异常:xfg03 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"697985146010","source":"s01","userId":"xfg03"}
+cn.bugstack.types.exception.AppException: null
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:39)
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:21)
+	at cn.bugstack.types.design.framework.link.model2.chain.BusinessLinkedList.apply(BusinessLinkedList.java:21)
+	at cn.bugstack.domain.trade.service.lock.TradeLockOrderService.lockMarketPayOrder(TradeLockOrderService.java:47)
+	at cn.bugstack.trigger.http.MarketTradeController.lockMarketPayOrder(MarketTradeController.java:132)
+	at cn.bugstack.test.trigger.MarketTradeControllerTest.test_lockMarketPayOrder_mq(MarketTradeControllerTest.java:43)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestExecutionCallbacks.evaluate(RunBeforeTestExecutionCallbacks.java:74)
+	at org.springframework.test.context.junit4.statements.RunAfterTestExecutionCallbacks.evaluate(RunAfterTestExecutionCallbacks.java:84)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestMethodCallbacks.evaluate(RunBeforeTestMethodCallbacks.java:75)
+	at org.springframework.test.context.junit4.statements.RunAfterTestMethodCallbacks.evaluate(RunAfterTestMethodCallbacks.java:86)
+	at org.springframework.test.context.junit4.statements.SpringRepeat.evaluate(SpringRepeat.java:84)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:251)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+26-05-04.17:32:49.688 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"697985146010","source":"s01","userId":"xfg03"} res:{"code":"E0103","info":"当前用户参与此拼团次数已达上限"}
+26-05-04.17:32:49.787 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:32:49.792 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:32:49.845 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:32:49.860 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:32:57.066 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 14064 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:32:57.068 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.17:32:58.431 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:32:58.438 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:32:58.511 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 43 ms. Found 0 Redis repository interfaces.
+26-05-04.17:32:59.815 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:33:00.280 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:33:00.294 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:33:03.427 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:33:03.518 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:33:03.734 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#5d1a859c:0/SimpleConnection@65015a49 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4465]
+26-05-04.17:33:04.139 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.809 seconds (JVM running for 9.071)
+26-05-04.17:33:04.552 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg04 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"041357963530","source":"s01","userId":"xfg04"}
+26-05-04.17:33:04.558 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg04 outTradeNo:041357963530
+26-05-04.17:33:04.603 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:33:04.865 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:33:04.912 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg04 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg04"}
+26-05-04.17:33:04.942 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg04 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.17:33:04.943 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg04 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg04"}
+26-05-04.17:33:04.944 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg04 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg04"}
+26-05-04.17:33:04.951 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg04 activityId:100123 goodsId:9890001
+26-05-04.17:33:04.952 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg04 activityId:100123
+26-05-04.17:33:04.956 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg04 activityId:100123
+26-05-04.17:33:04.995 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg04 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"571233918494","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.17:33:05.003 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"041357963530","source":"s01","userId":"xfg04"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"571233918494","tradeOrderStatus":0},"info":"成功"}
+26-05-04.17:33:05.067 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:33:05.186 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:33:05.188 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:33:05.240 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:33:05.262 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:33:28.075 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 23172 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:33:28.077 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.17:33:29.391 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:33:29.395 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:33:29.454 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 38 ms. Found 0 Redis repository interfaces.
+26-05-04.17:33:30.951 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:33:31.404 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:33:31.421 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:33:34.372 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:33:34.472 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:33:34.710 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#539316bb:0/SimpleConnection@295f2d1b [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4591]
+26-05-04.17:33:35.108 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.678 seconds (JVM running for 8.904)
+26-05-04.17:33:35.374 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg04 outTradeNo:041357963530
+26-05-04.17:33:35.374 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg04 outTradeNo:041357963530
+26-05-04.17:33:35.381 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg04 outTradeNo:041357963530
+26-05-04.17:33:35.402 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:33:35.696 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:33:35.739 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg04 outTradeNo:041357963530
+26-05-04.17:33:35.743 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg04 outTradeNo:041357963530
+26-05-04.17:33:35.949 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:20583782
+26-05-04.17:33:35.981 [main            ] INFO  TradePort              - 拼团回调通知-MQ routingKey:topic.team_success payload:{"teamId":"20583782","outTradeNoList":["041357963530"]}
+26-05-04.17:33:36.050 [main            ] INFO  TradeSettlementOrderService - 拼团回调通知结果 teamId:20583782 response:success
+26-05-04.17:33:36.064 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-05-04.17:33:36.083 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"041357963530","outTradeTime":"2026-05-04 17:33:35.373","source":"s01","userId":"xfg04"}
+26-05-04.17:33:36.087 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"041357963530","source":"s01","teamId":"20583782","userId":"xfg04"}
+26-05-04.17:33:36.168 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:33:36.173 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:{"teamId":"20583782","outTradeNoList":["041357963530"]}
+26-05-04.17:33:36.214 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:33:36.218 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:33:36.317 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:33:36.335 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:37:41.517 [main            ] INFO  MarketTradeControllerTest - Starting MarketTradeControllerTest using Java 1.8.0_462 on wangqin with PID 488 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:37:41.518 [main            ] INFO  MarketTradeControllerTest - The following 1 profile is active: "dev"
+26-05-04.17:37:42.822 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:37:42.826 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:37:42.882 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 34 ms. Found 0 Redis repository interfaces.
+26-05-04.17:37:44.144 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:37:44.562 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:37:44.579 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:37:47.714 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:37:47.810 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:37:48.040 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#539316bb:0/SimpleConnection@295f2d1b [delegate=amqp://admin@36.133.45.36:5672/, localPort= 13520]
+26-05-04.17:37:48.482 [main            ] INFO  MarketTradeControllerTest - Started MarketTradeControllerTest in 7.622 seconds (JVM running for 8.805)
+26-05-04.17:37:48.854 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg05 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"192377191798","source":"s01","userId":"xfg05"}
+26-05-04.17:37:48.859 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg05 outTradeNo:192377191798
+26-05-04.17:37:48.887 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:37:49.135 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:37:49.176 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-05-04.17:37:49.199 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg05 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-05-04.17:37:49.199 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-05-04.17:37:49.200 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg05 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg05"}
+26-05-04.17:37:49.205 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg05 activityId:100123 goodsId:9890001
+26-05-04.17:37:49.205 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg05 activityId:100123
+26-05-04.17:37:49.210 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg05 activityId:100123
+26-05-04.17:37:49.234 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg05 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"763483075906","tradeOrderStatusEnumVO":"CREATE"}
+26-05-04.17:37:49.238 [main            ] INFO  MarketTradeControllerTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"192377191798","source":"s01","userId":"xfg05"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"763483075906","tradeOrderStatus":0},"info":"成功"}
+26-05-04.17:37:49.314 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:37:49.500 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:37:49.503 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:37:49.555 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:37:49.571 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-05-04.17:38:18.220 [main            ] INFO  TradeSettlementOrderServiceTest - Starting TradeSettlementOrderServiceTest using Java 1.8.0_462 on wangqin with PID 17988 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-05-04.17:38:18.221 [main            ] INFO  TradeSettlementOrderServiceTest - The following 1 profile is active: "dev"
+26-05-04.17:38:19.390 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-05-04.17:38:19.394 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-05-04.17:38:19.438 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 26 ms. Found 0 Redis repository interfaces.
+26-05-04.17:38:20.604 [main            ] INFO  Version                - Redisson 3.26.0
+26-05-04.17:38:21.021 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:38:21.036 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-05-04.17:38:24.077 [main            ] INFO  EndpointLinksResolver  - Exposing 1 endpoint(s) beneath base path '/actuator'
+26-05-04.17:38:24.174 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-05-04.17:38:24.450 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#539316bb:0/SimpleConnection@295f2d1b [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8884]
+26-05-04.17:38:24.863 [main            ] INFO  TradeSettlementOrderServiceTest - Started TradeSettlementOrderServiceTest in 7.337 seconds (JVM running for 8.852)
+26-05-04.17:38:25.080 [main            ] INFO  TradeSettlementOrderService - 拼团交易-支付订单结算:xfg05 outTradeNo:192377191798
+26-05-04.17:38:25.081 [main            ] INFO  SCRuleFilter           - 结算规则过滤-渠道黑名单校验xfg05 outTradeNo:192377191798
+26-05-04.17:38:25.090 [main            ] INFO  OutTradeNoRuleFilter   - 结算规则过滤-外部单号校验xfg05 outTradeNo:192377191798
+26-05-04.17:38:25.111 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-05-04.17:38:25.386 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-05-04.17:38:25.438 [main            ] INFO  SettableRuleFilter     - 结算规则过滤-有效时间校验xfg05 outTradeNo:192377191798
+26-05-04.17:38:25.442 [main            ] INFO  EndRuleFilter          - 结算规则过滤-结束节点xfg05 outTradeNo:192377191798
+26-05-04.17:38:25.659 [main            ] INFO  TradeSettlementOrderService - 拼团交易-执行结算通知回调，指定 teamId:94987169
+26-05-04.17:38:25.689 [main            ] INFO  TradePort              - 拼团回调通知-MQ routingKey:topic.team_success payload:{"teamId":"94987169","outTradeNoList":["192377191798"]}
+26-05-04.17:38:25.753 [main            ] INFO  TradeSettlementOrderService - 拼团回调通知结果 teamId:94987169 response:success
+26-05-04.17:38:25.765 [main            ] INFO  TradeSettlementOrderService - 回调通知拼团完结 result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-05-04.17:38:25.784 [main            ] INFO  TradeSettlementOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"192377191798","outTradeTime":"2026-05-04 17:38:25.08","source":"s01","userId":"xfg05"}
+26-05-04.17:38:25.788 [main            ] INFO  TradeSettlementOrderServiceTest - 测试结果:{"activityId":100123,"channel":"c01","outTradeNo":"192377191798","source":"s01","teamId":"94987169","userId":"xfg05"}
+26-05-04.17:38:25.790 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TeamSuccessTopicListener - 接收消息:{"teamId":"94987169","outTradeNoList":["192377191798"]}
+26-05-04.17:38:25.856 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-05-04.17:38:26.861 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-05-04.17:38:26.864 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-05-04.17:38:26.965 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-05-04.17:38:26.988 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
