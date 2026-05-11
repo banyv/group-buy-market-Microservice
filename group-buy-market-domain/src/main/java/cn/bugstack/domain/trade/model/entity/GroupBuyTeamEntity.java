@@ -1,6 +1,7 @@
 package cn.bugstack.domain.trade.model.entity;
 
-
+import cn.bugstack.domain.trade.model.valobj.NotifyConfigVO;
+import cn.bugstack.domain.trade.model.valobj.NotifyTypeEnumVO;
 import cn.bugstack.types.enums.GroupBuyOrderEnumVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,10 +33,12 @@ public class GroupBuyTeamEntity {
     private Integer lockCount;
     /** 状态（0-拼单中、1-完成、2-失败） */
     private GroupBuyOrderEnumVO status;
-    //拼团开始时间
+    /** 拼团开始时间 - 参与拼团时间 */
     private Date validStartTime;
-    //拼团结束时间
+    /** 拼团结束时间 - 拼团有效时长 */
     private Date validEndTime;
-    /** 回调通知地址 */
-    private String notifyUrl;
+    /** 回调配置 */
+    private NotifyConfigVO notifyConfigVO;
+
+
 }
