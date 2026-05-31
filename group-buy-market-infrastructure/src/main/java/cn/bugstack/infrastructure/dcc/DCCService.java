@@ -21,10 +21,10 @@ public class DCCService {
      * 降级开关 0关闭、1开启
      */
     @DCCValue("downgradeSwitch:0")
-    private String downgradeSwitch;
+    private String downgradeSwitch = "0";
 
     @DCCValue("cutRange:100")
-    private String cutRange;
+    private String cutRange = "100";
 
     /**
      * 黑名单名单，冒号后为默认值。
@@ -32,6 +32,9 @@ public class DCCService {
      */
     @DCCValue("scBlacklist:s02c02")
     private String scBlacklist = "s02c02";
+
+    @DCCValue("cacheSwitch:0")
+    private String cacheOpenSwitch = "0";
 
     public boolean isDowngradeSwitch() {
         return "1".equals(downgradeSwitch);
@@ -61,6 +64,13 @@ public class DCCService {
 
         List<String> list = Arrays.asList(scBlacklist.split(Constants.SPLIT));
         return list.contains(source + channel);
+    }
+
+    /**
+     * 缓存开启开关，true为开启，1为关闭
+     */
+    public boolean isCacheOpenSwitch(){
+        return "0".equals(cacheOpenSwitch);
     }
 
 }
