@@ -3,37 +3,40 @@ package cn.bugstack.trigger.http;
 import cn.bugstack.api.IDCCService;
 import cn.bugstack.api.response.Response;
 import cn.bugstack.types.enums.ResponseCode;
+import cn.bugstack.wrench.dynamic.config.center.domain.model.valobj.AttributeVO;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RTopic;
-import org.redisson.api.RedissonClient; // 注入 RedissonClient
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
+/**
+ * @author Fuzhengwei bugstack.cn @小傅哥
+ * @description 动态配置管理
+ * @create 2025-01-03 19:16
+ */
 @Slf4j
 @RestController()
 @CrossOrigin("*")
 @RequestMapping("/api/v1/gbm/dcc/")
 public class DCCController implements IDCCService {
 
-    // 注入 RedissonClient
-    @Resource
-    private RedissonClient redissonClient;
-
-    // Topic 名称常量
-    private static final String DCC_TOPIC = "dccTopic";
+    @Resource(name = "dynamicConfigCenterRedisTopic")
+    private RTopic dccTopic;
 
     /**
      * 动态值变更
+     * <p>
+     * curl http://127.0.0.1:8091/api/v1/gbm/dcc/update_config?key=downgradeSwitch&value=1
+     * curl http://127.0.0.1:8091/api/v1/gbm/dcc/update_config?key=cutRange&value=0
+     * curl http://127.0.0.1:8091/api/v1/gbm/dcc/update_config?key=rateLimiterSwitch&value=close
      */
     @RequestMapping(value = "update_config", method = RequestMethod.GET)
     @Override
     public Response<Boolean> updateConfig(@RequestParam String key, @RequestParam String value) {
         try {
             log.info("DCC 动态配置值变更 key:{} value:{}", key, value);
-            // 动态获取 Topic
-            RTopic dccTopic = redissonClient.getTopic(DCC_TOPIC);
-            dccTopic.publish(key + "," + value);
+            dccTopic.publish(new AttributeVO(key, value));
             return Response.<Boolean>builder()
                     .code(ResponseCode.SUCCESS.getCode())
                     .info(ResponseCode.SUCCESS.getInfo())
@@ -46,4 +49,5 @@ public class DCCController implements IDCCService {
                     .build();
         }
     }
+
 }
