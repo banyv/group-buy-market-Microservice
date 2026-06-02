@@ -255,3 +255,277 @@
 26-06-02.14:17:54.364 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-06-02.14:17:54.488 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-06-02.14:17:54.505 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-02.17:42:33.593 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 5388 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-02.17:42:33.597 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-02.17:42:36.698 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-02.17:42:36.702 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-02.17:42:36.779 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 61 ms. Found 0 Redis repository interfaces.
+26-06-02.17:42:37.238 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$77385128] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:37.257 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:37.258 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$87f1d893] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:37.262 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:37.472 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-02.17:42:37.999 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:42:38.015 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:42:38.095 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:38.116 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:42:38.390 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-02.17:42:38.399 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-02.17:42:38.400 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-02.17:42:38.400 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-02.17:42:38.554 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-02.17:42:38.555 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4900 ms
+26-06-02.17:42:40.240 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-02.17:42:40.264 [redisson-netty-5-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:42:40.293 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:42:40.293 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-02.17:42:40.868 [main            ] INFO  EndpointLinksResolver  - Exposing 13 endpoint(s) beneath base path '/actuator'
+26-06-02.17:42:40.963 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-02.17:42:40.975 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-02.17:42:40.979 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.17:42:41.145 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#19ae36f4:0/SimpleConnection@6143b2b1 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4984]
+26-06-02.17:42:41.493 [main            ] INFO  Application            - Started Application in 9.633 seconds (JVM running for 11.056)
+26-06-02.17:42:41.932 [RMI TCP Connection(2)-172.22.144.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-02.17:42:42.229 [RMI TCP Connection(2)-172.22.144.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-02.17:42:42.478 [RMI TCP Connection(5)-172.22.144.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-02.17:42:42.478 [RMI TCP Connection(5)-172.22.144.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-02.17:42:42.480 [RMI TCP Connection(5)-172.22.144.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-06-02.17:58:25.826 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-02.17:58:26.534 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-02.17:58:26.739 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-02.17:58:26.873 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-02.17:58:26.889 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-02.17:58:45.968 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 24988 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-02.17:58:45.972 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-02.17:58:48.511 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-02.17:58:48.516 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-02.17:58:48.616 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 71 ms. Found 0 Redis repository interfaces.
+26-06-02.17:58:49.111 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$6ca22659] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:49.131 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:49.132 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$7d5badc4] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:49.136 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:49.325 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-02.17:58:49.769 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:58:49.783 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:58:49.869 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:49.891 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-02.17:58:50.144 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-02.17:58:50.155 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-02.17:58:50.155 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-02.17:58:50.155 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-02.17:58:50.294 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-02.17:58:50.294 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4256 ms
+26-06-02.17:58:52.432 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-02.17:58:52.451 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:58:52.481 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-02.17:58:52.481 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-02.17:58:53.077 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-02.17:58:53.198 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-02.17:58:53.207 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-02.17:58:53.209 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.17:58:53.366 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#59f45950:0/SimpleConnection@2ebf524 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 2772]
+26-06-02.17:58:53.689 [main            ] INFO  Application            - Started Application in 8.986 seconds (JVM running for 10.443)
+26-06-02.17:58:53.943 [RMI TCP Connection(2)-172.22.144.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-02.17:58:54.244 [RMI TCP Connection(2)-172.22.144.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-02.17:58:54.378 [RMI TCP Connection(4)-172.22.144.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-02.17:58:54.378 [RMI TCP Connection(4)-172.22.144.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-02.17:58:54.382 [RMI TCP Connection(4)-172.22.144.1] INFO  DispatcherServlet      - Completed initialization in 4 ms
+26-06-02.18:13:06.546 [AMQP Connection 36.133.45.36:5672] WARN  ForgivingExceptionHandler - An unexpected connection driver error occurred (Exception message: Connection reset)
+26-06-02.18:13:07.630 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  SimpleMessageListenerContainer - Restarting Consumer@4c000cc4: tags=[[amq.ctag-Xbo3RM8COPYX9oiDHKsiWA]], channel=Cached Rabbit Channel: AMQChannel(amqp://admin@36.133.45.36:5672/,1), conn: Proxy@289a4b90 Shared Rabbit Connection: SimpleConnection@2ebf524 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 2772], acknowledgeMode=AUTO local queue size=0
+26-06-02.18:13:07.635 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.18:13:07.639 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] ERROR SimpleMessageListenerContainer - Failed to check/redeclare auto-delete queue(s).
+org.springframework.amqp.AmqpIOException: java.net.SocketException: Network is unreachable: connect
+	at org.springframework.amqp.rabbit.support.RabbitExceptionTranslator.convertRabbitAccessException(RabbitExceptionTranslator.java:70)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.createBareConnection(AbstractConnectionFactory.java:603)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.createConnection(CachingConnectionFactory.java:725)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.createBareChannel(CachingConnectionFactory.java:676)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.getCachedChannelProxy(CachingConnectionFactory.java:650)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.getChannel(CachingConnectionFactory.java:540)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory.access$1600(CachingConnectionFactory.java:100)
+	at org.springframework.amqp.rabbit.connection.CachingConnectionFactory$ChannelCachingConnectionProxy.createChannel(CachingConnectionFactory.java:1418)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.doExecute(RabbitTemplate.java:2216)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.execute(RabbitTemplate.java:2183)
+	at org.springframework.amqp.rabbit.core.RabbitTemplate.execute(RabbitTemplate.java:2163)
+	at org.springframework.amqp.rabbit.core.RabbitAdmin.getQueueInfo(RabbitAdmin.java:463)
+	at org.springframework.amqp.rabbit.core.RabbitAdmin.getQueueProperties(RabbitAdmin.java:447)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.attemptDeclarations(AbstractMessageListenerContainer.java:1942)
+	at org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer.redeclareElementsIfNecessary(AbstractMessageListenerContainer.java:1915)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.initialize(SimpleMessageListenerContainer.java:1384)
+	at org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer$AsyncMessageProcessingConsumer.run(SimpleMessageListenerContainer.java:1230)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketException: Network is unreachable: connect
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.rabbitmq.client.impl.SocketFrameHandlerFactory.create(SocketFrameHandlerFactory.java:60)
+	at com.rabbitmq.client.ConnectionFactory.newConnection(ConnectionFactory.java:1223)
+	at com.rabbitmq.client.ConnectionFactory.newConnection(ConnectionFactory.java:1173)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connectAddresses(AbstractConnectionFactory.java:641)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.connect(AbstractConnectionFactory.java:616)
+	at org.springframework.amqp.rabbit.connection.AbstractConnectionFactory.createBareConnection(AbstractConnectionFactory.java:566)
+	... 16 common frames omitted
+26-06-02.18:13:07.639 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.18:13:12.764 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Restarting Consumer@3d785cf2: tags=[[]], channel=null, acknowledgeMode=AUTO local queue size=0
+26-06-02.18:13:12.776 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-3] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.18:13:13.003 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-3] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#59f45950:3/SimpleConnection@2a02baf2 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 2522]
+26-06-02.18:16:02.201 [AMQP Connection 36.133.45.36:5672] WARN  ForgivingExceptionHandler - An unexpected connection driver error occurred (Exception message: Connection reset)
+26-06-02.18:16:02.680 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-3] INFO  SimpleMessageListenerContainer - Restarting Consumer@132719cd: tags=[[amq.ctag-wIm-AZkYu5XRepCSSYZfvg]], channel=Cached Rabbit Channel: AMQChannel(amqp://admin@36.133.45.36:5672/,1), conn: Proxy@289a4b90 Shared Rabbit Connection: SimpleConnection@2a02baf2 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 2522], acknowledgeMode=AUTO local queue size=0
+26-06-02.18:16:02.680 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-4] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-02.18:16:02.917 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-4] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#59f45950:4/SimpleConnection@6fbe9e7f [delegate=amqp://admin@36.133.45.36:5672/, localPort= 12421]
+26-06-02.19:12:21.454 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -8a06af29-ef2d-465f-9c04-1900a0fffe55 aop attr xfg01
+26-06-02.19:12:21.454 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 aop attr xfg01
+26-06-02.19:12:21.454 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -dbfc3639-1894-4582-88b0-b87c43ed2405 aop attr xfg01
+26-06-02.19:12:21.454 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -5b7a6012-35bb-47ad-a303-6ad296798185 aop attr xfg01
+26-06-02.19:12:21.454 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 aop attr xfg01
+26-06-02.19:12:21.481 [http-nio-8091-exec-2] INFO  MarketIndexController  -5b7a6012-35bb-47ad-a303-6ad296798185 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:21.481 [http-nio-8091-exec-1] INFO  MarketIndexController  -dbfc3639-1894-4582-88b0-b87c43ed2405 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:21.481 [http-nio-8091-exec-3] INFO  MarketIndexController  -8a06af29-ef2d-465f-9c04-1900a0fffe55 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:21.481 [http-nio-8091-exec-4] INFO  MarketIndexController  -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:21.481 [http-nio-8091-exec-10] INFO  MarketIndexController  -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:21.723 [http-nio-8091-exec-1] INFO  RootNode               -dbfc3639-1894-4582-88b0-b87c43ed2405 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.723 [http-nio-8091-exec-3] INFO  RootNode               -8a06af29-ef2d-465f-9c04-1900a0fffe55 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.723 [http-nio-8091-exec-2] INFO  RootNode               -5b7a6012-35bb-47ad-a303-6ad296798185 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.723 [http-nio-8091-exec-10] INFO  RootNode               -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.723 [http-nio-8091-exec-4] INFO  RootNode               -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.920 [pool-2-thread-2 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:21.920 [pool-2-thread-4 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:21.920 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:21.920 [pool-2-thread-5 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:21.920 [pool-2-thread-3 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:21.924 [pool-2-thread-3 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:21.924 [pool-2-thread-5 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:21.924 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:21.924 [pool-2-thread-4 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:21.924 [pool-2-thread-2 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:21.941 [http-nio-8091-exec-3] INFO  MarketNode             -8a06af29-ef2d-465f-9c04-1900a0fffe55 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:21.941 [http-nio-8091-exec-2] INFO  MarketNode             -5b7a6012-35bb-47ad-a303-6ad296798185 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:21.941 [http-nio-8091-exec-1] INFO  MarketNode             -dbfc3639-1894-4582-88b0-b87c43ed2405 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:21.941 [http-nio-8091-exec-1] INFO  MarketNode             -dbfc3639-1894-4582-88b0-b87c43ed2405 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.941 [http-nio-8091-exec-10] INFO  MarketNode             -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:21.941 [http-nio-8091-exec-2] INFO  MarketNode             -5b7a6012-35bb-47ad-a303-6ad296798185 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.941 [http-nio-8091-exec-3] INFO  MarketNode             -8a06af29-ef2d-465f-9c04-1900a0fffe55 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.941 [http-nio-8091-exec-4] INFO  MarketNode             -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:21.941 [http-nio-8091-exec-10] INFO  MarketNode             -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.942 [http-nio-8091-exec-4] INFO  MarketNode             -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.952 [http-nio-8091-exec-1] INFO  EndNode                -dbfc3639-1894-4582-88b0-b87c43ed2405 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.952 [http-nio-8091-exec-2] INFO  EndNode                -5b7a6012-35bb-47ad-a303-6ad296798185 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.952 [http-nio-8091-exec-10] INFO  EndNode                -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.952 [http-nio-8091-exec-4] INFO  EndNode                -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:21.952 [http-nio-8091-exec-3] INFO  EndNode                -8a06af29-ef2d-465f-9c04-1900a0fffe55 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:22.376 [http-nio-8091-exec-10] INFO  MarketIndexController  -2c8ec79d-0624-4eb6-a52d-c8d05b97e4e7 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg04","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:22.376 [http-nio-8091-exec-2] INFO  MarketIndexController  -5b7a6012-35bb-47ad-a303-6ad296798185 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"71367713","userId":"xfg02","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:22.376 [http-nio-8091-exec-4] INFO  MarketIndexController  -ab7e2504-9d3c-46b4-9bf3-ea91bea05727 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"71367713","userId":"xfg02","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:22.376 [http-nio-8091-exec-3] INFO  MarketIndexController  -8a06af29-ef2d-465f-9c04-1900a0fffe55 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"71367713","userId":"xfg02","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:22.377 [http-nio-8091-exec-1] INFO  MarketIndexController  -dbfc3639-1894-4582-88b0-b87c43ed2405 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"71367713","userId":"xfg02","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg04","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:36.218 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -322c5a78-51a9-460c-954c-91f8141a6dd3 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-6] INFO  RateLimiterAOP         -96bc08f1-04ae-4213-b530-5cebcf362d8a aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -01902cf9-6a51-4b60-8d58-e5a6662f3e98 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-6] INFO  MarketIndexController  -96bc08f1-04ae-4213-b530-5cebcf362d8a 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:36.218 [http-nio-8091-exec-10] INFO  MarketIndexController  -01902cf9-6a51-4b60-8d58-e5a6662f3e98 查询拼团营销配置开始:xfg01 goodsId:9890001
+26-06-02.19:12:36.218 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -c330d290-23d7-4729-a510-e7055378b664 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -1419309d-0286-41e0-9b47-ed9447303e2e aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-10] INFO  RootNode               -01902cf9-6a51-4b60-8d58-e5a6662f3e98 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.218 [http-nio-8091-exec-6] INFO  RootNode               -96bc08f1-04ae-4213-b530-5cebcf362d8a 拼团商品查询试算服务-RootNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.218 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -322c5a78-51a9-460c-954c-91f8141a6dd3 限流-超频次拦截：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -c330d290-23d7-4729-a510-e7055378b664 限流-超频次拦截：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -1419309d-0286-41e0-9b47-ed9447303e2e 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -61405f87-27f3-4a72-a474-28e9eb427137 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -f3de7a74-8259-4346-a691-d4982a957cbe aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -61405f87-27f3-4a72-a474-28e9eb427137 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -f3de7a74-8259-4346-a691-d4982a957cbe 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -65066fed-a5ee-4abd-a74a-90f54551684c aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -4f147674-fea3-4beb-8f2a-d10993ba6153 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -65066fed-a5ee-4abd-a74a-90f54551684c 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -4f147674-fea3-4beb-8f2a-d10993ba6153 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -11ad4a81-8fb1-48b6-b5b9-5a946afe1507 aop attr xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -11ad4a81-8fb1-48b6-b5b9-5a946afe1507 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:36.218 [pool-2-thread-12] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:36.218 [pool-2-thread-11] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-02.19:12:36.218 [http-nio-8091-exec-1] ERROR MarketIndexController  -61405f87-27f3-4a72-a474-28e9eb427137 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-8] ERROR MarketIndexController  -f3de7a74-8259-4346-a691-d4982a957cbe 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-9] ERROR MarketIndexController  -4f147674-fea3-4beb-8f2a-d10993ba6153 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-4] ERROR MarketIndexController  -1419309d-0286-41e0-9b47-ed9447303e2e 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [pool-2-thread-11] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:36.218 [http-nio-8091-exec-3] ERROR MarketIndexController  -c330d290-23d7-4729-a510-e7055378b664 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [pool-2-thread-12] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-02.19:12:36.218 [http-nio-8091-exec-10] INFO  MarketNode             -01902cf9-6a51-4b60-8d58-e5a6662f3e98 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:36.218 [http-nio-8091-exec-10] INFO  MarketNode             -01902cf9-6a51-4b60-8d58-e5a6662f3e98 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.218 [http-nio-8091-exec-2] ERROR MarketIndexController  -65066fed-a5ee-4abd-a74a-90f54551684c 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-7] ERROR MarketIndexController  -11ad4a81-8fb1-48b6-b5b9-5a946afe1507 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.218 [http-nio-8091-exec-5] ERROR MarketIndexController  -322c5a78-51a9-460c-954c-91f8141a6dd3 查询拼团营销配置限流:xfg01
+26-06-02.19:12:36.233 [http-nio-8091-exec-6] INFO  MarketNode             -96bc08f1-04ae-4213-b530-5cebcf362d8a 拼团商品查询试算服务-MarketNode userId:xfg01 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-02.19:12:36.233 [http-nio-8091-exec-10] INFO  EndNode                -01902cf9-6a51-4b60-8d58-e5a6662f3e98 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.235 [http-nio-8091-exec-6] INFO  MarketNode             -96bc08f1-04ae-4213-b530-5cebcf362d8a 拼团商品查询试算服务-MarketNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.237 [http-nio-8091-exec-6] INFO  EndNode                -96bc08f1-04ae-4213-b530-5cebcf362d8a 拼团商品查询试算服务-EndNode userId:xfg01 requestParameter:{"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg01"}
+26-06-02.19:12:36.238 [http-nio-8091-exec-10] INFO  MarketIndexController  -01902cf9-6a51-4b60-8d58-e5a6662f3e98 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg04","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:36.246 [http-nio-8091-exec-6] INFO  MarketIndexController  -96bc08f1-04ae-4213-b530-5cebcf362d8a 查询拼团营销配置完成:xfg01 goodsId:9890001 response:{"code":"0000","data":{"activityId":100123,"goods":{"deductionPrice":20.00,"goodsId":"9890001","originalPrice":100.00,"payPrice":80.00},"teamList":[{"activityId":100123,"completeCount":0,"lockCount":2,"outTradeNo":"396845455435","targetCount":3,"teamId":"71367713","userId":"xfg01","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"71367713","userId":"xfg02","validEndTime":1780145102000,"validStartTime":1780144202000,"validTimeCountdown":"已结束"},{"activityId":100123,"completeCount":0,"lockCount":2,"targetCount":3,"teamId":"61935163","userId":"xfg03","validEndTime":1780142627000,"validStartTime":1780141727000,"validTimeCountdown":"已结束"}],"teamStatistic":{"allTeamCompleteCount":0,"allTeamCount":2,"allTeamUserCount":4}},"info":"成功"}
+26-06-02.19:12:56.076 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -497b132d-3c83-444b-96cc-60adf3656fcd aop attr xfg01
+26-06-02.19:12:56.076 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -86c6b9f3-e7e6-43c3-87fc-468d4f762889 aop attr xfg01
+26-06-02.19:12:56.076 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -497b132d-3c83-444b-96cc-60adf3656fcd 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.076 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -86c6b9f3-e7e6-43c3-87fc-468d4f762889 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.076 [http-nio-8091-exec-8] ERROR MarketIndexController  -497b132d-3c83-444b-96cc-60adf3656fcd 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.076 [http-nio-8091-exec-3] ERROR MarketIndexController  -86c6b9f3-e7e6-43c3-87fc-468d4f762889 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -3f77676d-9baf-4c83-a7ac-5dffc76306bd aop attr xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -b3f25ab5-34c4-47cb-b789-8a2578c354b8 aop attr xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -b3f25ab5-34c4-47cb-b789-8a2578c354b8 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -3f77676d-9baf-4c83-a7ac-5dffc76306bd 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-10] ERROR MarketIndexController  -b3f25ab5-34c4-47cb-b789-8a2578c354b8 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.079 [http-nio-8091-exec-5] ERROR MarketIndexController  -3f77676d-9baf-4c83-a7ac-5dffc76306bd 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-6] INFO  RateLimiterAOP         -9c2cd6f1-c202-4ff1-9948-a6d56c69cc64 aop attr xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -05eb0dd0-b984-4035-affc-198a36988ee1 aop attr xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-6] INFO  RateLimiterAOP         -9c2cd6f1-c202-4ff1-9948-a6d56c69cc64 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -05eb0dd0-b984-4035-affc-198a36988ee1 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-6] ERROR MarketIndexController  -9c2cd6f1-c202-4ff1-9948-a6d56c69cc64 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.082 [http-nio-8091-exec-1] ERROR MarketIndexController  -05eb0dd0-b984-4035-affc-198a36988ee1 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.085 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -eebeaffb-44ee-4918-bc3d-3bce5380c9b6 aop attr xfg01
+26-06-02.19:12:56.085 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -47e9004c-1fe4-4f29-891f-3fc614b45387 aop attr xfg01
+26-06-02.19:12:56.085 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -47e9004c-1fe4-4f29-891f-3fc614b45387 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.085 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -eebeaffb-44ee-4918-bc3d-3bce5380c9b6 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.085 [http-nio-8091-exec-7] ERROR MarketIndexController  -47e9004c-1fe4-4f29-891f-3fc614b45387 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.086 [http-nio-8091-exec-9] ERROR MarketIndexController  -eebeaffb-44ee-4918-bc3d-3bce5380c9b6 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -a9259907-2ecc-4cae-abb7-2d4b885402b8 aop attr xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -49436433-e5d3-4263-a50d-1d086f3b2cea aop attr xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -a9259907-2ecc-4cae-abb7-2d4b885402b8 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -49436433-e5d3-4263-a50d-1d086f3b2cea 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-2] ERROR MarketIndexController  -a9259907-2ecc-4cae-abb7-2d4b885402b8 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.088 [http-nio-8091-exec-4] ERROR MarketIndexController  -49436433-e5d3-4263-a50d-1d086f3b2cea 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -f54902da-896c-4f36-b0af-a89f0d4754c1 aop attr xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -7e269dd5-9e5e-4aab-a9eb-3c3346ed03c6 aop attr xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-8] INFO  RateLimiterAOP         -7e269dd5-9e5e-4aab-a9eb-3c3346ed03c6 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-3] INFO  RateLimiterAOP         -f54902da-896c-4f36-b0af-a89f0d4754c1 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-8] ERROR MarketIndexController  -7e269dd5-9e5e-4aab-a9eb-3c3346ed03c6 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.090 [http-nio-8091-exec-3] ERROR MarketIndexController  -f54902da-896c-4f36-b0af-a89f0d4754c1 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -db213439-4003-4c01-a9fa-8eafb1561ee4 aop attr xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -324b1489-4d8e-4743-ba54-73c37eb355e5 aop attr xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-5] INFO  RateLimiterAOP         -324b1489-4d8e-4743-ba54-73c37eb355e5 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-10] INFO  RateLimiterAOP         -db213439-4003-4c01-a9fa-8eafb1561ee4 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-5] ERROR MarketIndexController  -324b1489-4d8e-4743-ba54-73c37eb355e5 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.094 [http-nio-8091-exec-10] ERROR MarketIndexController  -db213439-4003-4c01-a9fa-8eafb1561ee4 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -a0e63207-62aa-48fa-afce-13ac76881434 aop attr xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-6] INFO  RateLimiterAOP         -0428f73e-d889-4dee-a816-11659ebc2395 aop attr xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-1] INFO  RateLimiterAOP         -a0e63207-62aa-48fa-afce-13ac76881434 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-6] INFO  RateLimiterAOP         -0428f73e-d889-4dee-a816-11659ebc2395 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-6] ERROR MarketIndexController  -0428f73e-d889-4dee-a816-11659ebc2395 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.096 [http-nio-8091-exec-1] ERROR MarketIndexController  -a0e63207-62aa-48fa-afce-13ac76881434 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -0dff5b8a-73d6-40c2-9201-e70c29564173 aop attr xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -abdfec2d-5a4a-4dd0-8a7b-e39aad8b0145 aop attr xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-9] INFO  RateLimiterAOP         -abdfec2d-5a4a-4dd0-8a7b-e39aad8b0145 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-7] INFO  RateLimiterAOP         -0dff5b8a-73d6-40c2-9201-e70c29564173 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-9] ERROR MarketIndexController  -abdfec2d-5a4a-4dd0-8a7b-e39aad8b0145 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.098 [http-nio-8091-exec-7] ERROR MarketIndexController  -0dff5b8a-73d6-40c2-9201-e70c29564173 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -456f004f-f5ec-4823-82f3-7c7840d7536e aop attr xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -9c412f38-8057-47a9-810a-9b17862107df aop attr xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-4] INFO  RateLimiterAOP         -456f004f-f5ec-4823-82f3-7c7840d7536e 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-2] INFO  RateLimiterAOP         -9c412f38-8057-47a9-810a-9b17862107df 限流-黑名单拦截(24h)：xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-4] ERROR MarketIndexController  -456f004f-f5ec-4823-82f3-7c7840d7536e 查询拼团营销配置限流:xfg01
+26-06-02.19:12:56.100 [http-nio-8091-exec-2] ERROR MarketIndexController  -9c412f38-8057-47a9-810a-9b17862107df 查询拼团营销配置限流:xfg01
+26-06-02.19:17:03.439 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-5] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-02.19:17:03.919 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-5] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-02.19:17:04.145 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-02.19:17:04.263 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-02.19:17:04.272 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
