@@ -89,6 +89,9 @@ xfg:
         host: 127.0.0.1
         port: 6379
 
+# 日志；logstash部署的服务器IP
+logstash:
+  host: 36.133.45.36
 
 # 日志
 logging:
