@@ -1,5 +1,15 @@
 server:
   port: 8091
+  tomcat:
+    mbeanregistry:
+      enabled: true
+    max-connections: 20 # 最大连接数
+    threads:
+      max: 20         # 设定处理客户请求的线程的最大数目，决定了服务器可以同时响应客户请求的数,默认200
+      min-spare: 10   # 初始化线程数,最小空闲线程数,默认是10
+    accept-count: 10  # 等待队列长度
+
+
 
 # 线程池配置
 thread:
@@ -54,6 +64,12 @@ spring:
           routing_key: topic.team_success
           # 消费队列
           queue: group_buy_market_queue_2_topic_team_success
+        topic_team_refund:
+          # 消息主题
+          routing_key: topic.team_refund
+          # 消费队列
+          queue: group_buy_market_queue_2_topic_team_refund
+
 
 
 

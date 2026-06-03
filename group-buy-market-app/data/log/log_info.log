@@ -64,3 +64,42 @@
 26-06-03.10:15:36.442 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-06-03.10:15:36.519 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-06-03.10:15:36.539 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-03.17:10:28.964 [main            ] INFO  ITradeRefundOrderServiceTest - Starting ITradeRefundOrderServiceTest using Java 1.8.0_462 on wangqin with PID 2456 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-03.17:10:28.966 [main            ] INFO  ITradeRefundOrderServiceTest - The following 1 profile is active: "dev"
+26-06-03.17:10:30.510 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-03.17:10:30.516 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-03.17:10:30.620 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 75 ms. Found 0 Redis repository interfaces.
+26-06-03.17:10:31.980 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$83e9391a] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:32.007 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:32.013 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$94a2c085] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:32.019 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:32.403 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-03.17:10:33.005 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-03.17:10:33.023 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-03.17:10:33.082 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:33.109 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-03.17:10:36.250 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-03.17:10:36.276 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-03.17:10:36.305 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-03.17:10:36.305 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-03.17:10:37.463 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-03.17:10:37.567 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-03.17:10:37.807 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#351d93bd:0/SimpleConnection@6f6a2ac8 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3669]
+26-06-03.17:10:39.413 [main            ] INFO  ITradeRefundOrderServiceTest - Started ITradeRefundOrderServiceTest in 11.336 seconds (JVM running for 13.078)
+26-06-03.17:10:39.673 [main            ] INFO  TradeRefundOrderService - 逆向流程，退单操作 userId:xfg02 outTradeNo:061974054911
+26-06-03.17:10:39.726 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-03.17:10:40.094 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-03.17:10:40.150 [main            ] INFO  Paid2RefundStrategy    - 退单；已支付，未成团 userId:xfg02 teamId:15721600 orderId:630306594433
+26-06-03.17:10:40.505 [main            ] INFO  ITradeRefundOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"061974054911","source":"s01","userId":"xfg02"}
+26-06-03.17:10:40.505 [pool-2-thread-1 ] INFO  TradeTaskService       - 拼团交易-执行回调通知回调，指定 teamId:15721600 notifyTaskEntity:{"notifyCount":0,"notifyMQ":"topic.team_refund","notifyType":"MQ","parameterJson":"{\"activityId\":100123,\"orderId\":\"630306594433\",\"teamId\":\"15721600\",\"type\":\"paid_unformed\",\"userId\":\"xfg02\"}","teamId":"15721600"}
+26-06-03.17:10:40.510 [main            ] INFO  ITradeRefundOrderServiceTest - 测试结果:{"orderId":"630306594433","teamId":"15721600","tradeRefundBehaviorEnum":"SUCCESS","userId":"xfg02"}
+26-06-03.17:10:40.583 [pool-2-thread-1 ] INFO  Paid2RefundStrategy    - 回调通知交易退单 result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-06-03.17:10:40.837 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  RefundSuccessTopicListener - 接收消息（退单成功）:{"activityId":100123,"orderId":"630306594433","teamId":"15721600","type":"paid_unformed","userId":"xfg02"}
+26-06-03.17:13:14.107 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-03.17:13:14.142 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-03.17:13:14.143 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-03.17:13:14.814 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-03.17:13:14.818 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-03.17:13:14.819 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-03.17:13:14.929 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-03.17:13:14.951 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
