@@ -529,3 +529,297 @@ Caused by: java.net.SocketException: Network is unreachable: connect
 26-06-02.19:17:04.145 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-06-02.19:17:04.263 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-06-02.19:17:04.272 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:32:00.714 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 23428 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:32:00.720 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:32:02.876 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:32:02.881 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:32:02.996 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 90 ms. Found 0 Redis repository interfaces.
+26-06-04.16:32:03.698 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$fca30fbd] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:03.724 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:03.728 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$d5c9728] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:03.734 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:04.043 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:32:04.580 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:04.596 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:04.678 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:04.700 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:04.949 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:32:05.067 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:32:05.076 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:32:05.076 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:32:05.223 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:32:05.223 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4441 ms
+26-06-04.16:32:06.779 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:32:06.799 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:06.823 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:06.823 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:32:07.324 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:32:07.417 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:32:07.428 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:32:07.430 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:32:07.683 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#25a290ee:0/SimpleConnection@75f8d9b0 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8071]
+26-06-04.16:32:08.746 [main            ] INFO  Application            - Started Application in 8.857 seconds (JVM running for 10.06)
+26-06-04.16:32:09.263 [RMI TCP Connection(3)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:32:09.263 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:32:09.265 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-06-04.16:32:09.730 [RMI TCP Connection(5)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:32:10.002 [RMI TCP Connection(5)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:32:11.723 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:32:11.752 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:32:11.793 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:32:12.497 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:32:12.697 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:32:12.697 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:32:12.805 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:32:12.826 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:32:22.474 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 332 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:32:22.481 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:32:23.872 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:32:23.875 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:32:23.978 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 78 ms. Found 0 Redis repository interfaces.
+26-06-04.16:32:24.878 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$d6a44304] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:24.911 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:24.912 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$e75dca6f] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:24.915 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:25.313 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:32:26.058 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:26.076 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:26.181 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:26.207 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:32:26.685 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:32:26.840 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:32:26.862 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:32:26.863 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:32:27.111 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:32:27.111 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4527 ms
+26-06-04.16:32:30.274 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:32:30.295 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:30.324 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:32:30.324 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:32:31.434 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:32:31.621 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:32:31.652 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:32:31.657 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:32:31.867 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#5ee77baf:0/SimpleConnection@64508788 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 8294]
+26-06-04.16:32:32.555 [main            ] INFO  Application            - Started Application in 11.169 seconds (JVM running for 13.894)
+26-06-04.16:32:32.922 [RMI TCP Connection(1)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:32:33.085 [RMI TCP Connection(3)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:32:33.085 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:32:33.091 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 6 ms
+26-06-04.16:32:33.784 [RMI TCP Connection(1)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:33:13.262 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务开始执行
+26-06-04.16:33:13.262 [scheduling-1    ] INFO  TradeRefundOrderService - 扫描数据，超时组队未支付订单
+26-06-04.16:33:13.629 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务，未发现超时未支付订单
+26-06-04.16:33:23.320 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:33:23.348 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:33:23.355 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:33:24.332 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:33:24.540 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:33:24.540 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:33:24.662 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:33:24.683 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:33:30.030 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 11016 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:33:30.035 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:33:31.246 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:33:31.251 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:33:31.345 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 74 ms. Found 0 Redis repository interfaces.
+26-06-04.16:33:32.124 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$5d0f42e5] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:32.157 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:32.158 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$6dc8ca50] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:32.161 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:32.553 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:33:33.299 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:33:33.325 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:33:33.429 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:33.456 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:33:33.957 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:33:34.125 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:33:34.148 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:33:34.149 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:33:34.450 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:33:34.450 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4331 ms
+26-06-04.16:33:37.421 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:33:37.440 [redisson-netty-5-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:33:37.468 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:33:37.468 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:33:38.577 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:33:38.769 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:33:38.800 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:33:38.803 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:33:39.001 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#30c7be6f:0/SimpleConnection@71469e01 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 14931]
+26-06-04.16:33:39.737 [main            ] INFO  Application            - Started Application in 11.129 seconds (JVM running for 13.072)
+26-06-04.16:33:39.889 [RMI TCP Connection(1)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:33:40.228 [RMI TCP Connection(3)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:33:40.228 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:33:40.231 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-06-04.16:33:40.716 [RMI TCP Connection(1)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:34:22.878 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务开始执行
+26-06-04.16:34:26.662 [scheduling-1    ] INFO  TradeRefundOrderService - 扫描数据，超时组队未支付订单
+26-06-04.16:34:32.340 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务，未发现超时未支付订单
+26-06-04.16:35:05.257 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务开始执行
+26-06-04.16:35:05.702 [scheduling-1    ] INFO  TradeRefundOrderService - 扫描数据，超时组队未支付订单
+26-06-04.16:35:06.167 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务，未发现超时未支付订单
+26-06-04.16:35:35.905 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:35:35.933 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:35:36.693 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:35:36.693 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:35:36.911 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:35:36.912 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:35:37.027 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:35:37.046 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:39:19.511 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 4620 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:39:19.519 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:39:21.247 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:39:21.249 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:39:21.337 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 73 ms. Found 0 Redis repository interfaces.
+26-06-04.16:39:21.842 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$d1bcb41f] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:21.865 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:21.867 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$e2763b8a] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:21.870 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:22.060 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:39:22.498 [redisson-netty-1-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:22.514 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:22.595 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:22.620 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:22.855 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:39:22.972 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:39:22.982 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:39:22.982 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:39:23.124 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:39:23.124 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 3521 ms
+26-06-04.16:39:24.835 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:39:24.857 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:24.889 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:24.890 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:39:25.351 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:39:25.440 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:39:25.441 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:39:25.451 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:39:25.601 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#fe42a09:0/SimpleConnection@11f9b95a [delegate=amqp://admin@36.133.45.36:5672/, localPort= 13199]
+26-06-04.16:39:26.171 [main            ] INFO  Application            - Started Application in 7.825 seconds (JVM running for 9.023)
+26-06-04.16:39:26.335 [RMI TCP Connection(2)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:39:26.496 [RMI TCP Connection(3)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:39:26.496 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:39:26.498 [RMI TCP Connection(3)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 2 ms
+26-06-04.16:39:26.551 [RMI TCP Connection(2)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:39:39.176 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:39:39.206 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:39:39.269 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:39:40.150 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:39:40.496 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:39:40.497 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:39:40.634 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:39:40.653 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:39:46.578 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 6280 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:39:46.585 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:39:48.198 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:39:48.202 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:39:48.315 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 88 ms. Found 0 Redis repository interfaces.
+26-06-04.16:39:49.295 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$d6a44304] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:49.328 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:49.329 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$e75dca6f] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:49.333 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:49.737 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:39:50.477 [redisson-netty-1-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:50.493 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:50.597 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:50.624 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:39:51.102 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:39:51.247 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:39:51.268 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:39:51.269 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:39:51.532 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:39:51.532 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4866 ms
+26-06-04.16:39:55.090 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:39:55.111 [redisson-netty-5-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:55.142 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:39:55.142 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:39:56.423 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:39:56.638 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:39:56.666 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:39:56.671 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:39:56.870 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#2c678c7b:0/SimpleConnection@1fcc3461 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 13379]
+26-06-04.16:39:57.496 [main            ] INFO  Application            - Started Application in 12.327 seconds (JVM running for 14.071)
+26-06-04.16:39:58.133 [RMI TCP Connection(2)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:39:58.864 [RMI TCP Connection(4)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:39:58.864 [RMI TCP Connection(4)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:39:58.870 [RMI TCP Connection(4)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 6 ms
+26-06-04.16:39:59.319 [RMI TCP Connection(2)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:41:19.747 [HikariPool-1 housekeeper] WARN  HikariPool             - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m20s179ms574µs300ns).
+26-06-04.16:41:19.888 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:41:19.893 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务开始执行
+26-06-04.16:41:19.896 [scheduling-1    ] INFO  TradeRefundOrderService - 扫描数据，超时组队未支付订单
+26-06-04.16:41:19.912 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:41:20.521 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务，未发现超时未支付订单
+26-06-04.16:41:20.703 [http-nio-8091-exec-4] INFO  MarketTradeController  -790ac21f-3037-421b-985d-2dc713514ab5 营销拼团退单开始:xfg904 outTradeNo:432866992367
+26-06-04.16:41:20.734 [http-nio-8091-exec-4] INFO  TradeRefundOrderService -790ac21f-3037-421b-985d-2dc713514ab5 逆向流程，退单操作 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:41:20.735 [http-nio-8091-exec-4] INFO  DataNodeFilter         -790ac21f-3037-421b-985d-2dc713514ab5 逆向流程-退单操作，数据加载节点 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:41:20.777 [http-nio-8091-exec-4] INFO  UniqueRefundNodeFilter -790ac21f-3037-421b-985d-2dc713514ab5 逆向流程-退单操作，重复退单检查 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:41:20.777 [http-nio-8091-exec-4] INFO  RefundOrderNodeFilter  -790ac21f-3037-421b-985d-2dc713514ab5 逆向流程-退单操作，退单策略处理 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:41:20.786 [http-nio-8091-exec-4] INFO  Unpaid2RefundStrategy  -790ac21f-3037-421b-985d-2dc713514ab5 退单；未支付，未成团 userId:xfg904 teamId:82858454 orderId:818585901250
+26-06-04.16:41:20.820 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:41:20.822 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:41:21.244 [pool-2-thread-1 ] INFO  TradeTaskService       - 拼团交易-执行回调通知回调，指定 teamId:82858454 notifyTaskEntity:{"notifyCount":0,"notifyMQ":"topic.team_refund","notifyType":"MQ","parameterJson":"{\"activityId\":100123,\"orderId\":\"818585901250\",\"teamId\":\"82858454\",\"outTradeNo\":\"432866992367\",\"type\":\"unpaid_unlock\",\"userId\":\"xfg904\"}","teamId":"82858454","uuid":"82858454_trade_unpaid2refund_818585901250"}
+26-06-04.16:41:21.252 [http-nio-8091-exec-4] INFO  MarketTradeController  -790ac21f-3037-421b-985d-2dc713514ab5 营销拼团退单完成:xfg904 outTradeNo:432866992367 response:{"code":"0000","data":{"code":"success","info":"成功","orderId":"818585901250","teamId":"82858454","userId":"xfg904"},"info":"成功"}
+26-06-04.16:41:21.294 [pool-2-thread-1 ] INFO  AbstractRefundOrderStrategy - 回调通知交易退单(未支付，未成团) result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-06-04.16:41:21.365 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:41:21.365 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:41:21.477 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:41:21.497 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.16:41:29.194 [main            ] INFO  Application            - Starting Application using Java 1.8.0_462 on wangqin with PID 24144 (E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app\target\classes started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice)
+26-06-04.16:41:29.203 [main            ] INFO  Application            - The following 1 profile is active: "dev"
+26-06-04.16:41:30.613 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.16:41:30.617 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.16:41:30.718 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 76 ms. Found 0 Redis repository interfaces.
+26-06-04.16:41:31.630 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$d6a44304] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:31.661 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:31.663 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$e75dca6f] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:31.668 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:32.066 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:41:32.874 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:41:32.894 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:41:33.019 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:33.050 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.16:41:33.525 [main            ] INFO  TomcatWebServer        - Tomcat initialized with port(s): 8091 (http)
+26-06-04.16:41:33.678 [main            ] INFO  Http11NioProtocol      - Initializing ProtocolHandler ["http-nio-8091"]
+26-06-04.16:41:33.699 [main            ] INFO  StandardService        - Starting service [Tomcat]
+26-06-04.16:41:33.699 [main            ] INFO  StandardEngine         - Starting Servlet engine: [Apache Tomcat/9.0.75]
+26-06-04.16:41:33.951 [main            ] INFO  [/]                    - Initializing Spring embedded WebApplicationContext
+26-06-04.16:41:33.951 [main            ] INFO  ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 4643 ms
+26-06-04.16:41:37.033 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.16:41:37.053 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:41:37.077 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.16:41:37.077 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.16:41:38.186 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.16:41:38.377 [main            ] INFO  Http11NioProtocol      - Starting ProtocolHandler ["http-nio-8091"]
+26-06-04.16:41:38.406 [main            ] INFO  TomcatWebServer        - Tomcat started on port(s): 8091 (http) with context path ''
+26-06-04.16:41:38.410 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.16:41:38.608 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#2c678c7b:0/SimpleConnection@1fcc3461 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3672]
+26-06-04.16:41:39.155 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  RefundSuccessTopicListener - 接收消息（退单成功）- 恢复拼团队伍锁单量:{"activityId":100123,"orderId":"818585901250","teamId":"82858454","outTradeNo":"432866992367","type":"unpaid_unlock","userId":"xfg904"}
+26-06-04.16:41:39.329 [main            ] INFO  Application            - Started Application in 12.154 seconds (JVM running for 13.986)
+26-06-04.16:41:39.463 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TradeRefundOrderService - 逆向流程，恢复锁单量 userId:xfg904 activityId:100123 teamId:82858454
+26-06-04.16:41:39.468 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  AbstractRefundOrderStrategy - 退单；恢复锁单量 - 未支付，未成团，但有锁单记录，要恢复锁单库存 xfg904 100123 82858454
+26-06-04.16:41:39.518 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TradeRepository        - 订单 818585901250 恢复库存成功，恢复库存key: group_buy_market_team_stock_key_100123_82858454_recovery
+26-06-04.16:41:39.746 [RMI TCP Connection(3)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.16:41:40.102 [RMI TCP Connection(5)-172.30.240.1] INFO  [/]                    - Initializing Spring DispatcherServlet 'dispatcherServlet'
+26-06-04.16:41:40.102 [RMI TCP Connection(5)-172.30.240.1] INFO  DispatcherServlet      - Initializing Servlet 'dispatcherServlet'
+26-06-04.16:41:40.106 [RMI TCP Connection(5)-172.30.240.1] INFO  DispatcherServlet      - Completed initialization in 3 ms
+26-06-04.16:41:40.735 [RMI TCP Connection(3)-172.30.240.1] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.16:42:00.068 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务开始执行
+26-06-04.16:42:00.068 [scheduling-1    ] INFO  TradeRefundOrderService - 扫描数据，超时组队未支付订单
+26-06-04.16:42:00.329 [scheduling-1    ] INFO  TimeoutRefundJob       - 超时退单定时任务，未发现超时未支付订单
+26-06-04.16:42:27.627 [HikariPool-1 housekeeper] WARN  HikariPool             - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=46s781ms917µs800ns).
+26-06-04.16:42:27.634 [http-nio-8091-exec-1] INFO  MarketTradeController  -bad7a55f-7cbe-4454-ac4a-5170089b5169 营销拼团退单开始:xfg904 outTradeNo:432866992367
+26-06-04.16:42:31.828 [http-nio-8091-exec-1] INFO  TradeRefundOrderService -bad7a55f-7cbe-4454-ac4a-5170089b5169 逆向流程，退单操作 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:42:31.832 [http-nio-8091-exec-1] INFO  DataNodeFilter         -bad7a55f-7cbe-4454-ac4a-5170089b5169 逆向流程-退单操作，数据加载节点 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:42:31.915 [http-nio-8091-exec-1] INFO  UniqueRefundNodeFilter -bad7a55f-7cbe-4454-ac4a-5170089b5169 逆向流程-退单操作，重复退单检查 userId:xfg904 outTradeNo:432866992367
+26-06-04.16:42:31.915 [http-nio-8091-exec-1] INFO  UniqueRefundNodeFilter -bad7a55f-7cbe-4454-ac4a-5170089b5169 逆向流程，退单操作(幂等-重复退单) userId:xfg904 outTradeNo:432866992367
+26-06-04.16:42:36.941 [http-nio-8091-exec-1] INFO  MarketTradeController  -bad7a55f-7cbe-4454-ac4a-5170089b5169 营销拼团退单完成:xfg904 outTradeNo:432866992367 response:{"code":"0000","data":{"code":"repeat","info":"重复","orderId":"818585901250","teamId":"82858454","userId":"xfg904"},"info":"成功"}
+26-06-04.16:42:52.400 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:42:52.428 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.16:42:53.359 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:42:53.359 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.16:42:53.572 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:42:53.573 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.16:42:53.719 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.16:42:53.761 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.

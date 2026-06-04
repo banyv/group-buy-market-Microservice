@@ -87,3 +87,5 @@ Caused by: java.net.SocketException: Network is unreachable: connect
 26-06-02.19:12:56.098 [http-nio-8091-exec-7] ERROR MarketIndexController  -0dff5b8a-73d6-40c2-9201-e70c29564173 查询拼团营销配置限流:xfg01
 26-06-02.19:12:56.100 [http-nio-8091-exec-4] ERROR MarketIndexController  -456f004f-f5ec-4823-82f3-7c7840d7536e 查询拼团营销配置限流:xfg01
 26-06-02.19:12:56.100 [http-nio-8091-exec-2] ERROR MarketIndexController  -9c412f38-8057-47a9-810a-9b17862107df 查询拼团营销配置限流:xfg01
+26-06-04.16:41:19.747 [HikariPool-1 housekeeper] WARN  HikariPool             - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m20s179ms574µs300ns).
+26-06-04.16:42:27.627 [HikariPool-1 housekeeper] WARN  HikariPool             - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=46s781ms917µs800ns).

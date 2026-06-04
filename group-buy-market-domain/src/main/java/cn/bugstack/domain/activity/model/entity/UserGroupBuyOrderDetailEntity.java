@@ -1,6 +1,5 @@
 package cn.bugstack.domain.activity.model.entity;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,6 +7,11 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
+/**
+ * @author Fuzhengwei bugstack.cn @小傅哥
+ * @description 拼团组队实体对象
+ * @create 2025-02-02 13:10
+ */
 @Data
 @Builder
 @AllArgsConstructor
@@ -32,7 +36,9 @@ public class UserGroupBuyOrderDetailEntity {
     private Date validEndTime;
     /** 外部交易单号-确保外部调用唯一幂等 */
     private String outTradeNo;
-
-
+    /** 渠道 */
+    private String source;
+    /** 来源 */
+    private String channel;
 
 }
