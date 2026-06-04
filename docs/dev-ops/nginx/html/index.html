@@ -11,9 +11,9 @@
 <!-- 轮播图 -->
 <div class="swiper-container">
     <div class="swiper-wrapper">
-        <div class="swiper-slide"><img src="images/13811216-01.png" height="1592" width="1592"></div>
-        <div class="swiper-slide"><img src="images/13811216-02.png" height="4096" width="4096"></div>
-        <div class="swiper-slide"><img src="images/13811216-03.png" height="4096" width="4096"></div>
+        <div class="swiper-slide"><img src="images/13811216-01.png" height="1592" width="1592"/></div>
+        <div class="swiper-slide"><img src="images/13811216-02.png" height="4096" width="4096"/></div>
+        <div class="swiper-slide"><img src="images/13811216-03.png" height="4096" width="4096"/></div>
     </div>
     <div class="swiper-pagination"></div>
 </div>
@@ -45,7 +45,7 @@
         <h2>请扫码支付</h2>
         <br/>
         <p id="paymentAmount" style="color:red;"></p>
-        <img src="images/13811216-04.png" height="400" width="400" alt="支付二维码" class="qr-code">
+        <img src="images/13811216-04.png" height="400" width="400" alt="支付二维码" class="qr-code"/>
         <p id="outTradeNo"></p>
         <div class="button-group">
             <button id="cancelPayment">取消支付</button>
@@ -275,6 +275,7 @@
             })
                 .then(response => response.json())
                 .then(res => {
+                    outTradeNo = null;
                     if (res.code === '0000') {
                         alert('支付&结算成功！');
                         window.location.reload(); // 支付成功后刷新页面
