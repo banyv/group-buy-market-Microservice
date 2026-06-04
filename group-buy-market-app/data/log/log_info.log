@@ -178,3 +178,377 @@
 26-06-03.19:25:56.761 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
 26-06-03.19:25:56.861 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
 26-06-03.19:25:56.880 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.11:17:23.078 [main            ] INFO  ITradeRefundOrderServiceTest - Starting ITradeRefundOrderServiceTest using Java 1.8.0_462 on wangqin with PID 18680 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.11:17:23.081 [main            ] INFO  ITradeRefundOrderServiceTest - The following 1 profile is active: "dev"
+26-06-04.11:17:24.970 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.11:17:24.974 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.11:17:25.072 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 73 ms. Found 0 Redis repository interfaces.
+26-06-04.11:17:26.326 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$c11f00ed] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:26.348 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:26.352 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$d1d88858] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:26.358 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:26.708 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:17:27.207 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:17:27.224 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:17:27.276 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:27.301 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:17:30.102 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:17:30.127 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:17:30.157 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:17:30.157 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.11:17:31.170 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.11:17:31.255 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.11:17:31.564 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7d8f2eec:0/SimpleConnection@366bf608 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 3390]
+26-06-04.11:17:32.264 [main            ] INFO  ITradeRefundOrderServiceTest - Started ITradeRefundOrderServiceTest in 10.552 seconds (JVM running for 12.297)
+26-06-04.11:17:32.525 [main            ] INFO  TradeRefundOrderService - 逆向流程，退单操作 userId:xfg04 outTradeNo:727869517356
+26-06-04.11:17:32.573 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.11:17:32.852 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.11:17:32.909 [main            ] INFO  Unpaid2RefundStrategy  - 退单；未支付，未成团 userId:xfg04 teamId:15721600 orderId:663374201900
+26-06-04.11:17:33.184 [main            ] INFO  ITradeRefundOrderServiceTest - 请求参数:{"channel":"c01","outTradeNo":"727869517356","source":"s01","userId":"xfg04"}
+26-06-04.11:17:33.184 [pool-2-thread-1 ] INFO  TradeTaskService       - 拼团交易-执行回调通知回调，指定 teamId:15721600 notifyTaskEntity:{"notifyCount":0,"notifyMQ":"topic.team_refund","notifyType":"MQ","parameterJson":"{\"activityId\":100123,\"orderId\":\"663374201900\",\"teamId\":\"15721600\",\"type\":\"paid_formed\",\"userId\":\"xfg04\"}","teamId":"15721600","uuid":"15721600_trade_unpaid2refund_663374201900"}
+26-06-04.11:17:33.188 [main            ] INFO  ITradeRefundOrderServiceTest - 测试结果:{"orderId":"663374201900","teamId":"15721600","tradeRefundBehaviorEnum":"SUCCESS","userId":"xfg04"}
+26-06-04.11:17:33.255 [pool-2-thread-1 ] INFO  Unpaid2RefundStrategy  - 回调通知交易退单(未支付，未成团) result:{"retryCount":0,"successCount":0,"waitCount":1,"errorCount":0}
+26-06-04.11:17:33.371 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  RefundSuccessTopicListener - 接收消息（退单成功）:{"activityId":100123,"orderId":"663374201900","teamId":"15721600","type":"paid_formed","userId":"xfg04"}
+26-06-04.11:17:41.064 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:17:41.093 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:17:41.340 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:17:41.444 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:17:41.447 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:17:41.448 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:17:41.566 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.11:17:41.589 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.11:53:36.858 [main            ] INFO  ITradeReverseStockServiceTest - Starting ITradeReverseStockServiceTest using Java 1.8.0_462 on wangqin with PID 11964 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.11:53:36.861 [main            ] INFO  ITradeReverseStockServiceTest - The following 1 profile is active: "dev"
+26-06-04.11:53:39.658 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.11:53:39.662 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.11:53:39.758 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 70 ms. Found 0 Redis repository interfaces.
+26-06-04.11:53:40.852 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$7655403e] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:40.876 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:40.880 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$870ec7a9] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:40.885 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:41.196 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:53:41.648 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:53:41.665 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:53:41.714 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:41.738 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:53:44.551 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:53:44.579 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:53:44.607 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:53:44.608 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.11:53:45.729 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.11:53:45.843 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.11:53:46.049 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#1d585fb:0/SimpleConnection@1aaf73b7 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 10712]
+26-06-04.11:53:46.776 [main            ] INFO  ITradeReverseStockServiceTest - Started ITradeReverseStockServiceTest in 10.953 seconds (JVM running for 12.395)
+26-06-04.11:53:47.213 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg401 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"693386270542","source":"s01","userId":"xfg401"}
+26-06-04.11:53:47.216 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg401 outTradeNo:693386270542
+26-06-04.11:53:47.244 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.11:53:47.536 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.11:53:47.580 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg401 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg401"}
+26-06-04.11:53:47.642 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.11:53:47.645 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.11:53:47.648 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg401 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.11:53:47.648 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg401 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg401"}
+26-06-04.11:53:47.649 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg401 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg401"}
+26-06-04.11:53:47.653 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg401 activityId:100123 goodsId:9890001
+26-06-04.11:53:47.654 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg401 activityId:100123
+26-06-04.11:53:47.659 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg401 activityId:100123
+26-06-04.11:53:47.662 [main            ] INFO  UserTakeLimitRuleFilter - 用户参与次数校验，已达可参与上限 activityId:100123
+26-06-04.11:53:47.665 [main            ] ERROR MarketTradeController  - 营销交易锁单业务异常:xfg401 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"693386270542","source":"s01","userId":"xfg401"}
+cn.bugstack.types.exception.AppException: null
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:40)
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:22)
+	at cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList.apply(BusinessLinkedList.java:21)
+	at cn.bugstack.domain.trade.service.lock.TradeLockOrderService.lockMarketPayOrder(TradeLockOrderService.java:47)
+	at cn.bugstack.trigger.http.MarketTradeController.lockMarketPayOrder(MarketTradeController.java:126)
+	at cn.bugstack.test.domain.trade.ITradeReverseStockServiceTest.test_lockMarketPayOrder(ITradeReverseStockServiceTest.java:70)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestExecutionCallbacks.evaluate(RunBeforeTestExecutionCallbacks.java:74)
+	at org.springframework.test.context.junit4.statements.RunAfterTestExecutionCallbacks.evaluate(RunAfterTestExecutionCallbacks.java:84)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestMethodCallbacks.evaluate(RunBeforeTestMethodCallbacks.java:75)
+	at org.springframework.test.context.junit4.statements.RunAfterTestMethodCallbacks.evaluate(RunAfterTestMethodCallbacks.java:86)
+	at org.springframework.test.context.junit4.statements.SpringRepeat.evaluate(SpringRepeat.java:84)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:251)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+26-06-04.11:53:47.727 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:53:47.760 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:53:47.801 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:53:48.596 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:53:48.600 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:53:48.601 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:53:48.677 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.11:53:48.695 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.11:54:08.549 [main            ] INFO  ITradeReverseStockServiceTest - Starting ITradeReverseStockServiceTest using Java 1.8.0_462 on wangqin with PID 15548 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.11:54:08.554 [main            ] INFO  ITradeReverseStockServiceTest - The following 1 profile is active: "dev"
+26-06-04.11:54:09.772 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.11:54:09.776 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.11:54:09.857 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 65 ms. Found 0 Redis repository interfaces.
+26-06-04.11:54:10.832 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$68f2049d] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:10.858 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:10.864 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$79ab8c08] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:10.870 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:11.135 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:54:11.579 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:54:11.597 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:54:11.643 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:11.669 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:54:14.214 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:54:14.243 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:54:14.270 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:54:14.270 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.11:54:15.314 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.11:54:15.398 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.11:54:15.601 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#93ce24d:0/SimpleConnection@3dfa2f64 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 6829]
+26-06-04.11:54:16.184 [main            ] INFO  ITradeReverseStockServiceTest - Started ITradeReverseStockServiceTest in 8.662 seconds (JVM running for 10.19)
+26-06-04.11:54:16.598 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg601 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"002633854164","source":"s01","userId":"xfg601"}
+26-06-04.11:54:16.602 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg601 outTradeNo:002633854164
+26-06-04.11:54:16.631 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.11:54:16.883 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.11:54:16.930 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:54:16.990 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.11:54:16.993 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.11:54:16.996 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg601 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.11:54:16.996 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:54:16.997 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:54:17.003 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg601 activityId:100123 goodsId:9890001
+26-06-04.11:54:17.005 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg601 activityId:100123
+26-06-04.11:54:17.010 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg601 activityId:100123
+26-06-04.11:54:17.013 [main            ] INFO  UserTakeLimitRuleFilter - 用户参与次数校验，已达可参与上限 activityId:100123
+26-06-04.11:54:17.016 [main            ] ERROR MarketTradeController  - 营销交易锁单业务异常:xfg601 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"002633854164","source":"s01","userId":"xfg601"}
+cn.bugstack.types.exception.AppException: null
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:40)
+	at cn.bugstack.domain.trade.service.lock.filter.UserTakeLimitRuleFilter.apply(UserTakeLimitRuleFilter.java:22)
+	at cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList.apply(BusinessLinkedList.java:21)
+	at cn.bugstack.domain.trade.service.lock.TradeLockOrderService.lockMarketPayOrder(TradeLockOrderService.java:47)
+	at cn.bugstack.trigger.http.MarketTradeController.lockMarketPayOrder(MarketTradeController.java:126)
+	at cn.bugstack.test.domain.trade.ITradeReverseStockServiceTest.test_lockMarketPayOrder(ITradeReverseStockServiceTest.java:70)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestExecutionCallbacks.evaluate(RunBeforeTestExecutionCallbacks.java:74)
+	at org.springframework.test.context.junit4.statements.RunAfterTestExecutionCallbacks.evaluate(RunAfterTestExecutionCallbacks.java:84)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestMethodCallbacks.evaluate(RunBeforeTestMethodCallbacks.java:75)
+	at org.springframework.test.context.junit4.statements.RunAfterTestMethodCallbacks.evaluate(RunAfterTestMethodCallbacks.java:86)
+	at org.springframework.test.context.junit4.statements.SpringRepeat.evaluate(SpringRepeat.java:84)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:251)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:97)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:61)
+	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:70)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:190)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at com.intellij.junit4.JUnit4IdeaTestRunner.startRunnerWithArgs(JUnit4IdeaTestRunner.java:69)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater$1.execute(IdeaTestRunner.java:38)
+	at com.intellij.rt.execution.junit.TestsRepeater.repeat(TestsRepeater.java:11)
+	at com.intellij.rt.junit.IdeaTestRunner$Repeater.startRunnerWithArgs(IdeaTestRunner.java:35)
+	at com.intellij.rt.junit.JUnitStarter.prepareStreamsAndStart(JUnitStarter.java:231)
+	at com.intellij.rt.junit.JUnitStarter.main(JUnitStarter.java:55)
+26-06-04.11:54:17.072 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:54:17.106 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:54:17.201 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:54:18.047 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:54:18.051 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:54:18.052 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:54:18.161 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.11:54:18.180 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.11:57:15.590 [main            ] INFO  ITradeReverseStockServiceTest - Starting ITradeReverseStockServiceTest using Java 1.8.0_462 on wangqin with PID 13216 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.11:57:15.594 [main            ] INFO  ITradeReverseStockServiceTest - The following 1 profile is active: "dev"
+26-06-04.11:57:16.938 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.11:57:16.943 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.11:57:17.026 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 62 ms. Found 0 Redis repository interfaces.
+26-06-04.11:57:18.020 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$aca9dff5] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:18.045 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:18.051 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$bd636760] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:18.056 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:18.319 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:57:18.763 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:57:18.783 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:57:18.828 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:18.854 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:57:21.666 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:57:21.690 [redisson-netty-5-6] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:57:21.716 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:57:21.717 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.11:57:22.687 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.11:57:22.779 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.11:57:22.956 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#669c2b07:0/SimpleConnection@7c47b0f8 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 4944]
+26-06-04.11:57:23.449 [main            ] INFO  ITradeReverseStockServiceTest - Started ITradeReverseStockServiceTest in 8.862 seconds (JVM running for 10.21)
+26-06-04.11:57:23.858 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg601 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"699345726305","source":"s01","userId":"xfg601"}
+26-06-04.11:57:23.862 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg601 outTradeNo:699345726305
+26-06-04.11:57:23.900 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.11:57:24.143 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.11:57:24.189 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:57:24.249 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.11:57:24.252 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.11:57:24.255 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg601 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.11:57:24.255 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:57:24.256 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg601 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg601"}
+26-06-04.11:57:24.262 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg601 activityId:100123 goodsId:9890001
+26-06-04.11:57:24.263 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg601 activityId:100123
+26-06-04.11:57:24.268 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg601 activityId:100123
+26-06-04.11:57:24.272 [main            ] INFO  TeamStockOccupyRuleFilter - 交易规则过滤-组队库存校验xfg601 activityId:100123
+26-06-04.11:57:24.301 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg601 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"986712153750","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatusEnumVO":"CREATE"}
+26-06-04.11:57:24.308 [main            ] INFO  ITradeReverseStockServiceTest - 第1笔，测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"699345726305","source":"s01","userId":"xfg601"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"986712153750","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatus":0},"info":"成功"}
+26-06-04.11:57:24.308 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg602 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"598971183734","source":"s01","teamId":"49751123","userId":"xfg602"}
+26-06-04.11:57:24.308 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg602 outTradeNo:598971183734
+26-06-04.11:57:24.310 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询拼单进度:49751123
+26-06-04.11:57:24.313 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg602 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg602"}
+26-06-04.11:57:24.318 [pool-2-thread-3 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.11:57:24.319 [pool-2-thread-3 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.11:57:24.320 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg602 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.11:57:24.320 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg602 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg602"}
+26-06-04.11:57:24.320 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg602 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg602"}
+26-06-04.11:57:24.320 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg602 activityId:100123 goodsId:9890001
+26-06-04.11:57:24.320 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg602 activityId:100123
+26-06-04.11:57:24.322 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg602 activityId:100123
+26-06-04.11:57:24.324 [main            ] INFO  TeamStockOccupyRuleFilter - 交易规则过滤-组队库存校验xfg602 activityId:100123
+26-06-04.11:57:24.337 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg602 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"552707776484","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatusEnumVO":"CREATE"}
+26-06-04.11:57:24.337 [main            ] INFO  ITradeReverseStockServiceTest - 第2笔，测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"598971183734","source":"s01","teamId":"49751123","userId":"xfg602"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"552707776484","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatus":0},"info":"成功"}
+26-06-04.11:57:24.337 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg603 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"274597103742","source":"s01","teamId":"49751123","userId":"xfg603"}
+26-06-04.11:57:24.337 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg603 outTradeNo:274597103742
+26-06-04.11:57:24.339 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询拼单进度:49751123
+26-06-04.11:57:24.341 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg603 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg603"}
+26-06-04.11:57:24.344 [pool-2-thread-5 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.11:57:24.348 [pool-2-thread-5 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.11:57:24.348 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg603 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.11:57:24.349 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg603 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg603"}
+26-06-04.11:57:24.349 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg603 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg603"}
+26-06-04.11:57:24.349 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg603 activityId:100123 goodsId:9890001
+26-06-04.11:57:24.349 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg603 activityId:100123
+26-06-04.11:57:24.353 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg603 activityId:100123
+26-06-04.11:57:24.356 [main            ] INFO  TeamStockOccupyRuleFilter - 交易规则过滤-组队库存校验xfg603 activityId:100123
+26-06-04.11:57:24.371 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg603 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"351882723805","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatusEnumVO":"CREATE"}
+26-06-04.11:57:24.371 [main            ] INFO  ITradeReverseStockServiceTest - 第3笔，测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"274597103742","source":"s01","teamId":"49751123","userId":"xfg603"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"351882723805","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatus":0},"info":"成功"}
+26-06-04.11:57:24.421 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:57:24.445 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.11:57:24.472 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:57:25.323 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.11:57:25.327 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:57:25.327 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.11:57:25.399 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.11:57:25.418 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.11:59:29.765 [main            ] INFO  ITradeReverseStockServiceTest - Starting ITradeReverseStockServiceTest using Java 1.8.0_462 on wangqin with PID 22412 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.11:59:29.768 [main            ] INFO  ITradeReverseStockServiceTest - The following 1 profile is active: "dev"
+26-06-04.11:59:31.176 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.11:59:31.180 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.11:59:31.278 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 76 ms. Found 0 Redis repository interfaces.
+26-06-04.11:59:32.508 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$68f2049d] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:32.539 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:32.545 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$79ab8c08] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:32.555 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:32.948 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:59:33.429 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:59:33.444 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:59:33.502 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:33.531 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.11:59:36.441 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.11:59:36.475 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:59:36.511 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.11:59:36.512 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.11:59:37.677 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.11:59:37.781 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.11:59:37.977 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#7cdc4070:0/SimpleConnection@5e3d84a [delegate=amqp://admin@36.133.45.36:5672/, localPort= 9481]
+26-06-04.11:59:38.517 [main            ] INFO  ITradeReverseStockServiceTest - Started ITradeReverseStockServiceTest in 9.839 seconds (JVM running for 11.239)
+26-06-04.11:59:38.778 [main            ] INFO  TradeRefundOrderService - 逆向流程，退单操作 userId:xfg603 outTradeNo:274597103742
+26-06-04.11:59:38.813 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.11:59:39.105 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.11:59:39.163 [main            ] INFO  Unpaid2RefundStrategy  - 退单；未支付，未成团 userId:xfg603 teamId:49751123 orderId:351882723805
+26-06-04.11:59:39.406 [main            ] INFO  ITradeReverseStockServiceTest - 请求参数:{"channel":"c01","outTradeNo":"274597103742","source":"s01","userId":"xfg603"}
+26-06-04.11:59:39.408 [pool-2-thread-1 ] INFO  TradeTaskService       - 拼团交易-执行回调通知回调，指定 teamId:49751123 notifyTaskEntity:{"notifyCount":0,"notifyMQ":"topic.team_refund","notifyType":"MQ","parameterJson":"{\"activityId\":100123,\"orderId\":\"351882723805\",\"teamId\":\"49751123\",\"type\":\"unpaid_unlock\",\"userId\":\"xfg603\"}","teamId":"49751123","uuid":"49751123_trade_unpaid2refund_351882723805"}
+26-06-04.11:59:39.412 [main            ] INFO  ITradeReverseStockServiceTest - 测试结果:{"orderId":"351882723805","teamId":"49751123","tradeRefundBehaviorEnum":"SUCCESS","userId":"xfg603"}
+26-06-04.11:59:39.481 [pool-2-thread-1 ] INFO  Unpaid2RefundStrategy  - 回调通知交易退单(未支付，未成团) result:{"retryCount":0,"successCount":1,"waitCount":1,"errorCount":0}
+26-06-04.11:59:39.501 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  RefundSuccessTopicListener - 接收消息（退单成功）- 恢复拼团队伍锁单量:{"activityId":100123,"orderId":"351882723805","teamId":"49751123","type":"unpaid_unlock","userId":"xfg603"}
+26-06-04.11:59:39.520 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TradeRefundOrderService - 逆向流程，恢复锁单量 userId:xfg603 activityId:100123 teamId:49751123
+26-06-04.11:59:39.520 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  Unpaid2RefundStrategy  - 退单；恢复锁单量 - 未支付，未成团，但有锁单记录，要恢复锁单库存 xfg603 100123 49751123
+26-06-04.11:59:39.530 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] INFO  TradeRepository        - 订单 351882723805 恢复库存成功，恢复库存key: group_buy_market_team_stock_key_100123_49751123_recovery
+26-06-04.12:06:26.190 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.12:06:26.217 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.12:06:26.690 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.12:06:26.690 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.12:06:26.694 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.12:06:26.695 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.12:06:26.813 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.12:06:26.831 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+26-06-04.12:07:25.532 [main            ] INFO  ITradeReverseStockServiceTest - Starting ITradeReverseStockServiceTest using Java 1.8.0_462 on wangqin with PID 21592 (started by Administrator in E:\pintuanjiaoyi\group-buy-market-Microservice\group-buy-market-app)
+26-06-04.12:07:25.535 [main            ] INFO  ITradeReverseStockServiceTest - The following 1 profile is active: "dev"
+26-06-04.12:07:26.901 [main            ] INFO  RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+26-06-04.12:07:26.905 [main            ] INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+26-06-04.12:07:27.006 [main            ] INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 76 ms. Found 0 Redis repository interfaces.
+26-06-04.12:07:28.293 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterRegisterAutoConfig$$EnhancerBySpringCGLIB$$68f2049d] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:28.323 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'xfg.wrench.config-cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties' of type [cn.bugstack.wrench.dynamic.config.center.config.DynamicConfigCenterAutoProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:28.327 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redisClientConfig' of type [cn.bugstack.config.RedisClientConfig$$EnhancerBySpringCGLIB$$79ab8c08] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:28.332 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redis.sdk.config-cn.bugstack.config.RedisClientConfigProperties' of type [cn.bugstack.config.RedisClientConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:28.619 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.12:07:29.176 [redisson-netty-1-4] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.12:07:29.193 [redisson-netty-1-13] INFO  ConnectionsHolder      - 5 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.12:07:29.244 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'redissonClient' of type [org.redisson.Redisson] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:29.274 [main            ] INFO  PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'dynamicConfigCenterService' of type [cn.bugstack.wrench.dynamic.config.center.domain.service.DynamicConfigCenterService] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+26-06-04.12:07:32.429 [main            ] INFO  Version                - Redisson 3.26.0
+26-06-04.12:07:32.455 [redisson-netty-5-5] INFO  ConnectionsHolder      - 1 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.12:07:32.490 [redisson-netty-5-23] INFO  ConnectionsHolder      - 10 connections initialized for 127.0.0.1/127.0.0.1:6379
+26-06-04.12:07:32.490 [main            ] INFO  DynamicConfigCenterRegisterAutoConfig - xfg-wrench，注册器（redis）链接初始化完成。127.0.0.1 64 true
+26-06-04.12:07:33.646 [main            ] INFO  EndpointLinksResolver  - Exposing 14 endpoint(s) beneath base path '/actuator'
+26-06-04.12:07:33.741 [main            ] INFO  CachingConnectionFactory - Attempting to connect to: [36.133.45.36:5672]
+26-06-04.12:07:33.919 [main            ] INFO  CachingConnectionFactory - Created new connection: rabbitConnectionFactory#93ce24d:0/SimpleConnection@3dfa2f64 [delegate=amqp://admin@36.133.45.36:5672/, localPort= 6273]
+26-06-04.12:07:34.473 [main            ] INFO  ITradeReverseStockServiceTest - Started ITradeReverseStockServiceTest in 10.09 seconds (JVM running for 11.692)
+26-06-04.12:07:34.954 [main            ] INFO  MarketTradeController  - 营销交易锁单:xfg605 LockMarketPayOrderRequestDTO:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"503467563449","source":"s01","teamId":"49751123","userId":"xfg605"}
+26-06-04.12:07:34.957 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询未支付营销订单:xfg605 outTradeNo:503467563449
+26-06-04.12:07:34.992 [main            ] INFO  HikariDataSource       - HikariPool-1 - Starting...
+26-06-04.12:07:35.275 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-04.12:07:35.337 [main            ] INFO  TradeLockOrderService  - 拼团交易-查询拼单进度:49751123
+26-06-04.12:07:35.346 [main            ] INFO  RootNode               - 拼团商品查询试算服务-RootNode userId:xfg605 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg605"}
+26-06-04.12:07:35.448 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyActivity_100123
+26-06-04.12:07:35.450 [pool-2-thread-1 ] INFO  AbstractRepository     - 缓存命中 group_buy_market_cn.bugstack.infrastructure.dao.po.GroupBuyDiscount_25120207
+26-06-04.12:07:35.453 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg605 异步线程加载数据「GroupBuyActivityDiscountVO、SkuVO」完成
+26-06-04.12:07:35.453 [main            ] INFO  MarketNode             - 拼团商品查询试算服务-MarketNode userId:xfg605 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg605"}
+26-06-04.12:07:35.454 [main            ] INFO  EndNode                - 拼团商品查询试算服务-EndNode userId:xfg605 requestParameter:{"activityId":100123,"channel":"c01","goodsId":"9890001","source":"s01","userId":"xfg605"}
+26-06-04.12:07:35.461 [main            ] INFO  TradeLockOrderService  - 拼团交易-锁定营销优惠支付订单:xfg605 activityId:100123 goodsId:9890001
+26-06-04.12:07:35.462 [main            ] INFO  ActivityUsabilityRuleFilter - 交易规则过滤-活动的可用性校验xfg605 activityId:100123
+26-06-04.12:07:35.467 [main            ] INFO  UserTakeLimitRuleFilter - 交易规则过滤-用户参与次数校验xfg605 activityId:100123
+26-06-04.12:07:35.472 [main            ] INFO  TeamStockOccupyRuleFilter - 交易规则过滤-组队库存校验xfg605 activityId:100123
+26-06-04.12:07:35.516 [main            ] INFO  MarketTradeController  - 交易锁单记录(新):xfg605 marketPayOrderEntity:{"deductionPrice":20.00,"orderId":"817293272665","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatusEnumVO":"CREATE"}
+26-06-04.12:07:35.527 [main            ] INFO  ITradeReverseStockServiceTest - 测试结果 req:{"activityId":100123,"channel":"c01","goodsId":"9890001","notifyConfigVO":{"notifyMQ":"topic.team_success","notifyType":"MQ"},"outTradeNo":"503467563449","source":"s01","teamId":"49751123","userId":"xfg605"} res:{"code":"0000","data":{"deductionPrice":20.00,"orderId":"817293272665","originalPrice":100.00,"payPrice":80.00,"teamId":"49751123","tradeOrderStatus":0},"info":"成功"}
+26-06-04.12:07:35.575 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.12:07:35.604 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Waiting for workers to finish.
+26-06-04.12:07:36.349 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.12:07:36.489 [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#1-2] INFO  SimpleMessageListenerContainer - Successfully waited for workers to finish.
+26-06-04.12:07:36.492 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.12:07:36.493 [SpringApplicationShutdownHook] INFO  SimpleMessageListenerContainer - Shutdown ignored - container is already stopped
+26-06-04.12:07:36.569 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-04.12:07:36.585 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
