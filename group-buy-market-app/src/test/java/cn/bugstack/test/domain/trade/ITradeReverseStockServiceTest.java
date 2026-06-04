@@ -38,8 +38,8 @@ public class ITradeReverseStockServiceTest {
     @Test
     public void test_refundOrder() throws Exception {
         TradeRefundCommandEntity tradeRefundCommandEntity = TradeRefundCommandEntity.builder()
-                .userId("xfg603")
-                .outTradeNo("274597103742")
+                .userId("xfg903")
+                .outTradeNo("516704319962")
                 .source("s01")
                 .channel("c01")
                 .build();
@@ -58,7 +58,7 @@ public class ITradeReverseStockServiceTest {
         String teamId = null;
         for (int i = 1; i < 4; i++) {
             LockMarketPayOrderRequestDTO lockMarketPayOrderRequestDTO = new LockMarketPayOrderRequestDTO();
-            lockMarketPayOrderRequestDTO.setUserId("xfg60" + i);
+            lockMarketPayOrderRequestDTO.setUserId("xfg90" + i);
             lockMarketPayOrderRequestDTO.setTeamId(teamId);
             lockMarketPayOrderRequestDTO.setActivityId(100123L);
             lockMarketPayOrderRequestDTO.setGoodsId("9890001");
@@ -78,8 +78,8 @@ public class ITradeReverseStockServiceTest {
     @Test
     public void test_lockMarketPayOrder_reverse() throws InterruptedException {
         LockMarketPayOrderRequestDTO lockMarketPayOrderRequestDTO = new LockMarketPayOrderRequestDTO();
-        lockMarketPayOrderRequestDTO.setUserId("xfg605");
-        lockMarketPayOrderRequestDTO.setTeamId("49751123");
+        lockMarketPayOrderRequestDTO.setUserId("xfg904");
+        lockMarketPayOrderRequestDTO.setTeamId("82858454");
         lockMarketPayOrderRequestDTO.setActivityId(100123L);
         lockMarketPayOrderRequestDTO.setGoodsId("9890001");
         lockMarketPayOrderRequestDTO.setSource("s01");
