@@ -65,7 +65,9 @@ public class WeixinPortalController {
             // 消息转换
             MessageTextEntity message = XmlUtil.xmlToBean(requestBody, MessageTextEntity.class);
 
-            if ("event".equals(message.getMsgType()) && "SCAN".equals(message.getEvent())) {
+            if ("event".equals(message.getMsgType())
+                    && ("SCAN".equals(message.getEvent()) || "subscribe".equals(message.getEvent()))
+                    && StringUtils.isNotBlank(message.getTicket())) {
                 loginService.saveLoginState(message.getTicket(), openid);
                 return buildMessageTextEntity(openid, "登录成功");
             }
