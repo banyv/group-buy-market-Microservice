@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06-Redis队伍库存-防超卖</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0891b2;--soft:#ecfeff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfeff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#a5f3fc}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>06｜Redis 队伍库存：参团时先挡住“挤爆队伍”</h1>
+    <p>这一页专门讲锁单里的第三道安检：<code>TeamStockOccupyRuleFilter</code>。它不是最终写账本的地方，但它能在高并发下先把明显超量的请求挡在数据库前面。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>假设一个 2 人团，现在团长已经占了 1 个坑，还剩 1 个坑。突然有 100 个人同时点击“加入这个团”。如果这 100 个请求都直接打到 MySQL，数据库要承受 100 次更新，还要靠条件更新挡住超卖。</p>
+    <p>这个项目多加了一层 Redis 抢坑：先在 Redis 里用自增计数抢“第几个坑”，抢不到的人直接失败，抢到的人才继续去数据库写个人订单。Redis 的自增是原子操作，速度快，适合做第一层并发削峰。</p>
+    <p>所以你可以把 Redis 队伍库存理解成“门口发号码牌”：号码发完了，后面的人不用进屋排队了。</p>
+  </section>
+
+  <h2>它发生在锁单责任链的哪里</h2>
+  <pre><code>MarketTradeController.lockMarketPayOrder()
+  -> TradeLockOrderService.lockMarketPayOrder()
+  -> tradeRuleFilter.apply(...)
+      1. ActivityUsabilityRuleFilter     活动是否可用
+      2. UserTakeLimitRuleFilter         用户是否超过限购
+      3. TeamStockOccupyRuleFilter       参老团时抢 Redis 队伍库存
+  -> TradeRepository.lockMarketPayOrder()
+      -> 写 group_buy_order / group_buy_order_list</code></pre>
+  <p><code>TeamStockOccupyRuleFilter</code> 只在“加入已有团”时生效。新开团没有 <code>teamId</code>，还不存在老队伍，所以不需要抢老队伍库存。</p>
+
+  <h2>关键源码入口</h2>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>作用</th><th>你要重点看什么</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>TeamStockOccupyRuleFilter.java</code></td>
+      <td>责任链节点，判断是否需要抢 Redis 队伍库存。</td>
+      <td><code>teamId</code> 为空直接放行；不为空就生成 Redis key 并调用仓储。</td>
+    </tr>
+    <tr>
+      <td><code>TradeLockRuleFilterFactory.java</code></td>
+      <td>生成队伍库存 key。</td>
+      <td><code>group_buy_market_team_stock_key_activityId_teamId</code> 这种 key 结构。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.occupyTeamStock</code></td>
+      <td>真正执行 Redis 自增、判断是否超过目标人数、加兜底锁。</td>
+      <td><code>incr</code>、<code>recoveryCount</code>、<code>setNx</code> 三个点。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.recoveryTeamStock</code></td>
+      <td>数据库锁单失败后，恢复一次 Redis 可用占用量。</td>
+      <td>锁单服务 catch 异常后会调用它。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>为什么新开团不抢 Redis 队伍库存</h2>
+  <p>新开团时，请求里 <code>teamId</code> 是空的。它不是加入已有队伍，而是创建一支新队伍。新队伍的第一人一定能占坑，所以 <code>TeamStockOccupyRuleFilter</code> 直接返回：</p>
+  <pre><code>if (StringUtils.isBlank(teamId)) {
+  return TradeLockRuleFilterBackEntity.builder()
+      .userTakeOrderCount(dynamicContext.getUserTakeOrderCount())
+      .build();
+}</code></pre>
+  <p>真正新建队伍是在 <code>TradeRepository.lockMarketPayOrder</code> 里插入 <code>group_buy_order</code>，此时 <code>lock_count = 1</code>。</p>
+
+  <h2>参老团时 Redis key 怎么长</h2>
+  <p>参老团时，责任链上下文里已经有活动信息，里面有 <code>activityId</code>、<code>target</code>、<code>validTime</code>。节点会生成两个 key：</p>
+  <table>
+    <thead>
+    <tr><th>key</th><th>例子</th><th>用途</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>teamStockKey</code></td>
+      <td><code>group_buy_market_team_stock_key_100123_88888888</code></td>
+      <td>记录这个团已经被 Redis 抢了多少次坑。</td>
+    </tr>
+    <tr>
+      <td><code>recoveryTeamStockKey</code></td>
+      <td><code>group_buy_market_team_stock_key_100123_88888888_recovery</code></td>
+      <td>记录因为失败或退款释放回来的名额。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>occupyTeamStock 一步步拆开</h2>
+  <pre><code>public boolean occupyTeamStock(teamStockKey, recoveryTeamStockKey, target, validTime) {
+  recoveryCount = redis.getAtomicLong(recoveryTeamStockKey)
+  occupy = redis.incr(teamStockKey) + 1
+
+  if (occupy > target + recoveryCount) {
+    return false
+  }
+
+  lockKey = teamStockKey + "_" + occupy
+  lock = redis.setNx(lockKey, validTime + 60, MINUTES)
+  return lock
+}</code></pre>
+
+  <div class="grid">
+    <div class="card">
+      <h3>1. recoveryCount 是什么</h3>
+      <p>它表示“后来释放回来的坑”。比如有人锁单后超时未支付，或者退款了，系统会让可用名额恢复。为了不直接把主计数减来减去，项目用一个恢复计数单独记录。</p>
+      <p>判断时用 <code>target + recoveryCount</code>，意思是目标人数之外，加上恢复出来的名额也允许再次被占用。</p>
+    </div>
+    <div class="card">
+      <h3>2. incr 后为什么 +1</h3>
+      <p>代码里写的是 <code>redisService.incr(teamStockKey) + 1</code>。注释说这是因为已有队伍至少已经有一个占用量，Redis 计数从加入老团的人开始算，所以加 1 对齐整团目标人数。</p>
+      <p>例如 2 人团，团长已占 1 个坑，第一个参团者 Redis incr 后是 1，再 +1 得 2，不超过 target=2，可以通过。</p>
+    </div>
+    <div class="card">
+      <h3>3. setNx lockKey 是兜底</h3>
+      <p>理论上 <code>incr</code> 原子自增不会给两个请求相同序号。但项目还是用 <code>teamStockKey_occupy</code> 做一个 <code>setNx</code>，相当于“这个坑位号只能被一个请求拿到”。</p>
+      <p>这是防御式设计，防止极端配置、集群或业务数据异常造成重复占坑。</p>
+    </div>
+    <div class="card">
+      <h3>4. 过期时间为什么 validTime + 60</h3>
+      <p>队伍有效期是 <code>validTime</code> 分钟。Redis 占坑 key 多保留 60 分钟，方便排查问题，也避免刚过期边界时出现太激进的清理。</p>
+    </div>
+  </div>
+
+  <h2>Redis 通过后，数据库还会再拦一次</h2>
+  <p>Redis 只是第一层。真正写数据库时，老团还会执行：</p>
+  <pre><code>update group_buy_order
+set lock_count = lock_count + 1, update_time = now()
+where team_id = #{teamId}
+  and lock_count < target_count</code></pre>
+  <p>这条 SQL 是第二层保险。Redis 放过了，不代表数据库一定写成功。比如 Redis 抢坑后，数据库插子单发生唯一索引冲突，或者主表更新失败，锁单仍然失败。</p>
+
+  <h2>数据库失败后为什么要 recoveryTeamStock</h2>
+  <p><code>TradeLockOrderService</code> 里有一段 catch：</p>
+  <pre><code>try {
+  return repository.lockMarketPayOrder(groupBuyOrderAggregate);
+} catch (Exception e) {
+  repository.recoveryTeamStock(recoveryTeamStockKey, validTime);
+  throw e;
+}</code></pre>
+  <p>这段逻辑的意思是：如果你已经在 Redis 门口拿了号码牌，但进屋登记时失败了，那这个号码不能白白浪费，要把可恢复名额加回来。</p>
+  <p>注意它不是把 <code>teamStockKey</code> 减回去，而是增加 <code>recoveryTeamStockKey</code>。下次判断时允许 <code>target + recoveryCount</code>，就相当于释放了名额。</p>
+
+  <h2>退款时怎么恢复 Redis 锁单量</h2>
+  <p>退款不是直接在原锁单流程里恢复，而是走退款策略和 MQ。大概是：</p>
+  <pre><code>退款策略更新数据库状态
+  -> 写 notify_task，类型是退款通知
+  -> TradeTaskService 发 MQ
+  -> RefundSuccessTopicListener 消费退款成功消息
+  -> tradeRefundOrderService.restoreTeamLockStock(...)
+  -> repository.refund2AddRecovery(recoveryTeamStockKey, orderId)</code></pre>
+  <p><code>refund2AddRecovery</code> 还用 <code>refund_lock_orderId</code> 做幂等锁，防止同一笔退款消息重复消费导致恢复多次。</p>
+
+  <section class=”card warn”>
+    <h2>容易误解的点</h2>
+    <p><strong>1. Redis 队伍库存不是商品库存。</strong> 它管的是一个拼团队伍还剩几个坑，不是商品总库存。</p>
+    <p><strong>2. Redis 通过不代表锁单成功。</strong> 后面数据库事务失败，仍然要回滚业务并恢复 Redis 可用名额。</p>
+    <p><strong>3. recovery key 不是失败日志。</strong> 它是参与容量判断的恢复计数。</p>
+    <p><strong>4. 新开团不走 Redis 队伍库存。</strong> 因为新团第一人没有”加入已有队伍”的并发争抢。</p>
+  </section>
+
+  <h2>RedissonService 提供的 Redis 能力一览</h2>
+  <p>所有 Redis 操作都通过 <code>IRedisService</code> 接口，实现类是 <code>RedissonService</code>（<code>infrastructure/redis/RedissonService.java</code>）：</p>
+  <table>
+    <thead><tr><th>方法</th><th>底层 Redisson API</th><th>用途</th></tr></thead>
+    <tbody>
+    <tr><td><code>incr(key)</code></td><td><code>RAtomicLong.incrementAndGet()</code></td><td>原子自增，抢队伍坑位号。</td></tr>
+    <tr><td><code>getAtomicLong(key)</code></td><td><code>RedissonClient.getAtomicLong(key)</code></td><td>读取 recoveryCount 恢复计数。</td></tr>
+    <tr><td><code>setNx(key, time, unit)</code></td><td><code>RBucket.setIfAbsent()</code> + <code>expire()</code></td><td>分布式锁：坑位号锁、退款锁、通知锁、定时任务锁。</td></tr>
+    <tr><td><code>getBitSet(tagId)</code></td><td><code>RedissonClient.getBitSet(tagId)</code></td><td>人群标签位图。</td></tr>
+    <tr><td><code>getTopic(topicName)</code></td><td><code>RedissonClient.getTopic(topicName)</code></td><td>DCC 配置变更主题。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>Redis key 全景</h2>
+  <table>
+    <thead><tr><th>key 模式</th><th>用途</th><th>创建者</th></tr></thead>
+    <tbody>
+    <tr><td><code>group_buy_market_team_stock_key_{activityId}_{teamId}</code></td><td>队伍已抢坑位计数（原子自增）。</td><td><code>TradeLockRuleFilterFactory</code></td></tr>
+    <tr><td><code>group_buy_market_team_stock_key_{activityId}_{teamId}_recovery</code></td><td>队伍恢复坑位计数（退款/失败释放）。</td><td><code>TradeLockRuleFilterFactory</code></td></tr>
+    <tr><td><code>group_buy_market_team_stock_key_{activityId}_{teamId}_{occupy}</code></td><td>每个坑位号的分布锁（setNx 兜底）。</td><td><code>TradeRepository.occupyTeamStock</code></td></tr>
+    <tr><td><code>refund_lock_{orderId}</code></td><td>退款库存恢复幂等锁（30 天过期）。</td><td><code>TradeRepository.refund2AddRecovery</code></td></tr>
+    <tr><td><code>group_buy_market_notify_job_exec</code></td><td>通知补偿任务全局锁。</td><td><code>GroupBuyNotifyJob</code></td></tr>
+    <tr><td><code>group_buy_market_timeout_refund_job_exec</code></td><td>超时退款任务全局锁。</td><td><code>TimeoutRefundJob</code></td></tr>
+    <tr><td><code>notify_task_{taskId}</code></td><td>单任务通知锁（防重复通知）。</td><td><code>TradePort</code></td></tr>
+    <tr><td><code>{tagId}</code>（BitSet）</td><td>人群标签位图。</td><td><code>TagRepository</code></td></tr>
+  </tbody>
+  </table>
+
+  <h2>深度补充：为什么不只靠数据库防超卖</h2>
+  <p>严格来说，只靠数据库条件更新也能防止超卖，比如 <code>where lock_count &lt; target_count</code>。那为什么还要 Redis？答案是：数据库能兜底，但不适合作为高并发第一道门。</p>
+  <p>想象一个爆款活动，最后一个坑被 1 万个请求同时抢。如果全打到 MySQL，虽然最终只有一个更新成功，但数据库要承受大量行锁竞争、连接占用和失败更新。Redis 自增更轻，先在入口处挡掉大部分请求，数据库只处理少数通过 Redis 的请求。</p>
+  <table>
+    <thead>
+    <tr><th>方案</th><th>能否防超卖</th><th>压力在哪里</th><th>适合情况</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>只用 MySQL 条件更新</td>
+      <td>能</td>
+      <td>数据库承担全部并发竞争。</td>
+      <td>并发低、团队小、实现简单优先。</td>
+    </tr>
+    <tr>
+      <td>Redis 抢占 + MySQL 条件更新</td>
+      <td>能，且更稳</td>
+      <td>Redis 先削峰，MySQL 最终兜底。</td>
+      <td>高并发、热点队伍、要保护数据库。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：为什么不直接 decr 回去</h2>
+  <p>很多人会问：Redis 抢坑失败或退款时，为什么不直接 <code>decr(teamStockKey)</code>？而是搞一个 <code>recoveryTeamStockKey</code>？</p>
+  <p>原因是并发下直接减主计数容易混乱。主计数是一个不断增长的“发号器”，每个请求拿到一个序号。发号器最好单调递增，不要一边发号一边回退，否则很难判断某个号码是否已经被用过。</p>
+  <p>项目用恢复计数的思路是：主发号器不倒退，释放出来的名额单独记。判断容量时看 <code>target + recoveryCount</code>。这相当于说：原本只能发 target 个号，但因为有人退了，所以额外允许 recoveryCount 个号。</p>
+
+  <h2>深度补充：这套 Redis 方案的边界</h2>
+  <p>这套方案适合“队伍坑位”这种小范围并发控制，但它不是万能库存系统。它没有处理商品总库存扣减，也没有做复杂的库存预热、库存分片、异步扣减。</p>
+  <p>真实电商秒杀里可能还会有：</p>
+  <ul>
+    <li>活动开始前把库存预热到 Redis。</li>
+    <li>库存按商品或活动分片，避免单 key 热点。</li>
+    <li>扣 Redis 成功后写消息队列，异步落库。</li>
+    <li>库存对账任务，修正 Redis 和 DB 差异。</li>
+  </ul>
+  <p>这个项目的队伍库存更轻量：它只控制“一个团还剩几个坑”，不是完整秒杀库存架构。</p>
+
+  <h2>深度补充：异常链路要怎么想</h2>
+  <pre><code>Redis 抢坑失败
+  -> 直接抛 E0008
+  -> 不进入数据库写单
+
+Redis 抢坑成功，数据库写单成功
+  -> 正常返回，Redis 和 DB 都表示占坑成功
+
+Redis 抢坑成功，数据库写单失败
+  -> recoveryTeamStock +1
+  -> 抛异常给上层
+
+支付超时或退款
+  -> 数据库减少 lock_count/complete_count
+  -> 通过 MQ 恢复 Redis recoveryCount</code></pre>
+  <p>学习这种链路时，要一直问：哪一步有副作用？副作用失败后怎么补偿？Redis 计数是副作用，数据库写单也是副作用，所以代码里才会有恢复逻辑。</p>
+
+  <h2>深度补充：你可以怎么面试讲</h2>
+  <div class="card soft">
+    <p>锁单时如果是加入已有团，会先通过 Redis 原子自增抢占队伍坑位，减少热点队伍对数据库的并发冲击。Redis 抢占不是最终一致账本，数据库仍然用 <code>lock_count &lt; target_count</code> 条件更新兜底。若 Redis 抢占成功但数据库事务失败，会写 recovery key 恢复可用名额；退款或超时释放占坑时，也通过 MQ 最终恢复 recovery key，并用 orderId 分布式锁防止重复恢复。</p>
+  </div>
+
+  <h2>代码定位：防超卖功能涉及哪些文件</h2>
+  <p>你举的“超卖”就要这样讲：先列文件，再说每个文件哪段代码挡住超卖。这个项目的防超卖不是单点，而是 Redis + MySQL + 失败恢复三层一起做。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>哪部分代码实现防超卖</th><th>大白话讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>lockMarketPayOrder</code> 里先查 <code>queryGroupBuyProgress(teamId)</code>，如果 <code>targetCount == lockCount</code> 直接返回 <code>E0006</code>。</td>
+      <td>这是入口快速拦截。队伍已经满了，就不要继续试算、责任链、Redis、数据库，省资源。</td>
+    </tr>
+    <tr>
+      <td><code>TradeLockOrderService.java</code></td>
+      <td><code>tradeRuleFilter.apply(...)</code> 执行锁单责任链；如果后面数据库落库失败，<code>catch</code> 里调用 <code>repository.recoveryTeamStock</code>。</td>
+      <td>它负责把 Redis 抢坑和数据库落库串起来。如果 Redis 抢到了，但数据库没写成，要把可用名额补回来。</td>
+    </tr>
+    <tr>
+      <td><code>TeamStockOccupyRuleFilter.java</code></td>
+      <td><code>apply</code>：<code>teamId</code> 为空直接放行；有 <code>teamId</code> 时生成 <code>teamStockKey</code> 和 <code>recoveryTeamStockKey</code>，调用 <code>repository.occupyTeamStock</code>。</td>
+      <td>这是 Redis 防超卖的入口节点。新开团不用抢老团库存，加入老团才需要抢坑。</td>
+    </tr>
+    <tr>
+      <td><code>TradeLockRuleFilterFactory.java</code></td>
+      <td><code>generateTeamStockKey</code>、<code>generateRecoveryTeamStockKey</code>。</td>
+      <td>它规定 Redis key 长什么样。一个 key 记录已抢坑数量，另一个 recovery key 记录释放回来的坑。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>occupyTeamStock</code>：先读 <code>recoveryCount</code>，再 <code>redisService.incr(teamStockKey) + 1</code>，超过 <code>target + recoveryCount</code> 就失败。</td>
+      <td>这是 Redis 第一层防线。自增拿到“号码牌”，号码超过总坑位加恢复坑位，就说明没坑了。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>occupyTeamStock</code> 里的 <code>setNx(lockKey, validTime + 60, TimeUnit.MINUTES)</code>。</td>
+      <td>这是兜底锁。理论上 <code>incr</code> 原子不会重复，但代码额外用每个号码牌加锁，防止特殊配置或异常情况下同一个坑被重复使用。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>lockMarketPayOrder</code> 里老团调用 <code>groupBuyOrderDao.updateAddLockCount(teamId)</code>，返回不是 1 就抛 <code>E0005</code>。</td>
+      <td>这是数据库第二层防线。Redis 通过了，不代表一定能写账本，MySQL 还要再检查一次。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>updateAddLockCount</code>：<code>set lock_count = lock_count + 1 where team_id = #{teamId} and lock_count &lt; target_count</code>。</td>
+      <td>这是最硬的防超卖 SQL。并发请求同时更新时，只有还没满的请求能成功。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>recoveryTeamStock</code> 和 <code>refund2AddRecovery</code>。</td>
+      <td>这两段负责恢复 Redis 可用名额。一个处理锁单落库失败，一个处理退款/MQ 后释放坑位。</td>
+    </tr>
+    <tr>
+      <td><code>RefundSuccessTopicListener.java</code>、<code>AbstractRefundOrderStrategy.java</code></td>
+      <td>MQ 消费后调用 <code>restoreTeamLockStock</code>，最终 <code>doReverseStock</code> 生成 recovery key 并调用 <code>refund2AddRecovery</code>。</td>
+      <td>退款或超时释放坑位不是直接改 Redis 主计数，而是通过 recovery 计数把名额补回来，并用 <code>orderId</code> 锁防重复补。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>防超卖源码主线:
+MarketTradeController 入口先查队伍是否满
+  -> TeamStockOccupyRuleFilter 老团抢 Redis 坑位
+  -> TradeRepository.occupyTeamStock 用 incr + recoveryCount 判断
+  -> TradeRepository.lockMarketPayOrder 老团更新 lock_count
+  -> group_buy_order_mapper.updateAddLockCount 用 lock_count &lt; target_count 兜底
+  -> 失败或退款时 recoveryTeamStock/refund2AddRecovery 恢复可用名额</code></pre>
+
+  <p class="footer">上一页：<a href="05-通知任务-HTTP-MQ-补偿.html">05-通知任务-HTTP-MQ-补偿</a> ｜ 下一页：<a href="07-人群标签-BitSet.html">07-人群标签-BitSet</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08-DCC动态配置</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#4f46e5;--soft:#eef2ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#eef2ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#c7d2fe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>08｜DCC 动态配置：不用重启也能改业务开关</h1>
+    <p>这一页讲动态配置中心 DCC。它不是主交易链路，但会影响主链路，比如渠道黑名单、降级开关、灰度范围、缓存开关。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>普通配置写在 <code>application-dev.yml</code> 或代码里，改了以后通常要重启服务。DCC 想解决的是：线上运行中，我想临时关掉某个渠道、打开降级、调整灰度比例，不想每次都发版重启。</p>
+    <p>你可以把 DCC 理解成“运行中的遥控器”。业务代码不直接读配置文件，而是调用 <code>DCCService.isXXX()</code>。配置变了以后，<code>DCCService</code> 里的字段应该被动态更新。</p>
+  </section>
+
+  <h2>DCCController：运维入口</h2>
+  <p><code>DCCController</code> 提供一个 GET 接口：</p>
+  <pre><code>GET /api/v1/gbm/dcc/update_config?key=downgradeSwitch&value=1
+GET /api/v1/gbm/dcc/update_config?key=cutRange&value=0
+GET /api/v1/gbm/dcc/update_config?key=rateLimiterSwitch&value=close</code></pre>
+  <p>它做的事情很简单：把 <code>key/value</code> 包成 <code>AttributeVO</code>，发布到 Redis Topic。</p>
+  <pre><code>dccTopic.publish(new AttributeVO(key, value));</code></pre>
+  <p>大白话：Controller 自己不改字段，它只是往“配置广播频道”里喊一声：某个配置变了。</p>
+
+  <h2>DCCService：业务读取配置的门面</h2>
+  <table>
+    <thead>
+    <tr><th>字段</th><th>默认值</th><th>方法</th><th>业务含义</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>downgradeSwitch</code></td>
+      <td><code>0</code></td>
+      <td><code>isDowngradeSwitch()</code></td>
+      <td>是否降级。<code>1</code> 表示开启。</td>
+    </tr>
+    <tr>
+      <td><code>cutRange</code></td>
+      <td><code>100</code></td>
+      <td><code>isCutRange(userId)</code></td>
+      <td>灰度切量范围，用用户哈希后两位判断是否命中。</td>
+    </tr>
+    <tr>
+      <td><code>scBlacklist</code></td>
+      <td><code>s02c02</code></td>
+      <td><code>isSCBlackIntercept(source, channel)</code></td>
+      <td>渠道黑名单。命中 source+channel 就拦截。</td>
+    </tr>
+    <tr>
+      <td><code>cacheOpenSwitch</code></td>
+      <td><code>0</code></td>
+      <td><code>isCacheOpenSwitch()</code></td>
+      <td>缓存开关。当前方法返回 <code>"0".equals(cacheOpenSwitch)</code>。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>@DCCValue 是什么</h2>
+  <p><code>DCCService</code> 字段上有注解：</p>
+  <pre><code>@DCCValue("downgradeSwitch:0")
+private String downgradeSwitch;
+
+@DCCValue("cutRange:100")
+private String cutRange;
+
+@DCCValue("scBlacklist:s02c02")
+private String scBlacklist = "s02c02";
+
+@DCCValue("cacheOpenSwitch:0")
+private String cacheOpenSwitch;</code></pre>
+  <p>这个写法拆成两部分：冒号前是配置 key，冒号后是默认值。所以即使动态配置没有生效，字段也有默认值。项目里还显式给 <code>scBlacklist</code> 赋值 <code>"s02c02"</code>，这是双保险。</p>
+  <p><code>@DCCValue</code> 注解来自外部组件 <code>cn.bugstack.wrench.dynamic.config.center.types.annotations.DCCValue</code>。它的工作机制大致是：启动时扫描所有带 <code>@DCCValue</code> 的字段，建立 key→字段 映射；当 Redis Topic 收到配置变更消息时，监听器把新值写回对应字段。</p>
+
+  <h2>dccTopic Bean 在哪创建的</h2>
+  <p>在 <code>RedisClientConfig</code>（<code>group-buy-market-app/.../config/RedisClientConfig.java</code>）里创建了 <code>dccTopic</code> Bean。它是一个 Redisson <code>RTopic</code>，底层发布订阅基于 Redis 的 PUB/SUB 机制。DCCController 调 <code>dccTopic.publish(...)</code> 往这个 Topic 发消息。</p>
+
+  <h2>DCC 完整数据流</h2>
+  <pre><code>运维/管理后台
+  -> DCCController.update_config(key, value)
+  -> RedisClientConfig 创建的 dccTopic Bean
+  -> dccTopic.publish(new AttributeVO(key, value))
+  -> Redis PUB/SUB 广播到所有订阅者
+  -> @DCCValue 监听器更新 DCCService 对应字段
+  -> 业务代码调用 dccService.isXXX() 读取最新值
+  -> 结算链路 SCRuleFilter 根据最新黑名单拦截/放行</code></pre>
+
+  <h2>渠道黑名单怎么影响结算</h2>
+  <p>当前主链路真正明显使用 DCC 的地方是结算责任链里的渠道黑名单：</p>
+  <pre><code>MarketTradeController.settlementMarketPayOrder()
+  -> TradeSettlementOrderService
+  -> SCRuleFilter
+  -> repository.isSCBlackIntercept(source, channel)
+  -> DCCService.isSCBlackIntercept(source, channel)</code></pre>
+  <p><code>isSCBlackIntercept</code> 会把 <code>scBlacklist</code> 按逗号拆开，然后判断里面是否包含 <code>source + channel</code>。</p>
+  <pre><code>List&lt;String&gt; list = Arrays.asList(scBlacklist.split(Constants.SPLIT));
+return list.contains(source + channel);</code></pre>
+  <p>比如默认黑名单是 <code>s02c02</code>，请求 source=<code>s02</code>、channel=<code>c02</code>，拼起来就是 <code>s02c02</code>，会被拦截。</p>
+
+  <h2>cutRange 灰度切量怎么理解</h2>
+  <pre><code>int hashCode = Math.abs(userId.hashCode());
+int lastTwoDigits = hashCode % 100;
+return lastTwoDigits <= Integer.parseInt(cutRange);</code></pre>
+  <p>大白话：把用户 ID 打散成 0-99 的数字。如果 <code>cutRange=10</code>，就大概只有一小部分用户命中；如果 <code>cutRange=100</code>，基本所有用户命中。</p>
+  <p>这个常用于灰度发布：先让少量用户走新逻辑，没问题再逐步放大范围。</p>
+
+  <h2>当前代码里要注意的现实情况</h2>
+  <section class="card warn">
+    <p><strong>1. DCCController 只负责发布消息。</strong> 真正“监听 Redis Topic 并把值回填到 <code>@DCCValue</code> 字段”的逻辑不是这个 Controller 写的。</p>
+    <p><strong>2. 当前源码里，downgradeSwitch 和 cutRange 有方法，但不是每条主链路都实际调用。</strong> 能看到明显业务调用的是 <code>scBlacklist</code>。</p>
+    <p><strong>3. DCC 的关键价值是解耦。</strong> 业务代码只问 <code>isSCBlackIntercept</code>，不用知道配置从 Redis Topic、配置中心还是本地文件来。</p>
+  </section>
+
+  <h2>如果你要讲给别人听</h2>
+  <p>可以这样说：</p>
+  <pre><code>这个项目预留了 DCC 动态配置能力。
+DCCController 接收 key/value，把配置变更发到 Redis Topic。
+DCCService 用 @DCCValue 声明配置项，并提供 isXXX 方法给业务调用。
+当前结算链路通过 scBlacklist 做 source+channel 黑名单拦截。
+这样做的好处是业务不直接依赖配置来源，后续接入真实配置监听器也不改业务代码。</code></pre>
+
+  <h2>排查 DCC 问题时看哪里</h2>
+  <ol>
+    <li>先看接口有没有调用 <code>/api/v1/gbm/dcc/update_config</code>。</li>
+    <li>再看 Redis Topic 配置是否正常，<code>dynamicConfigCenterRedisTopic</code> 这个 Bean 是否存在。</li>
+    <li>再看 <code>DCCService</code> 字段是否被更新。</li>
+    <li>最后看业务方法是否真的调用了 <code>isXXX()</code>。</li>
+  </ol>
+
+  <h2>深度补充：动态配置和普通配置的区别</h2>
+  <table>
+    <thead>
+    <tr><th>类型</th><th>例子</th><th>修改后是否要重启</th><th>适合放什么</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>普通静态配置</td>
+      <td><code>application-dev.yml</code> 里的端口、数据库地址。</td>
+      <td>通常要重启。</td>
+      <td>基础设施连接、服务启动参数。</td>
+    </tr>
+    <tr>
+      <td>动态配置 DCC</td>
+      <td><code>scBlacklist</code>、<code>cutRange</code>、<code>downgradeSwitch</code>。</td>
+      <td>目标是不重启。</td>
+      <td>业务开关、灰度比例、临时黑名单。</td>
+    </tr>
+    </tbody>
+  </table>
+  <p>不要把所有配置都塞 DCC。数据库地址、MQ 地址这种基础配置改了本来就需要谨慎重启；DCC 更适合运行中频繁调整的小开关。</p>
+
+  <h2>深度补充：DCC 完整落地应该包括哪些部件</h2>
+  <p>当前项目能看到发布端和读取端，但一个完整动态配置中心通常还需要：</p>
+  <ol>
+    <li>配置发布接口：也就是现在的 <code>DCCController</code>。</li>
+    <li>配置传播通道：这里用 Redis Topic。</li>
+    <li>配置监听器：订阅 Topic，收到消息后更新本地字段。</li>
+    <li>字段绑定机制：扫描 <code>@DCCValue</code>，知道 key 对应哪个字段。</li>
+    <li>默认值机制：配置中心不可用时，用默认值兜底。</li>
+    <li>权限和审计：真实线上要记录谁改了什么，什么时候改的。</li>
+  </ol>
+  <p>学习时要注意：<code>DCCController</code> 不是全部 DCC，它只是发布配置变更的一端。</p>
+
+  <h2>深度补充：为什么 DCCService 要包装成 isXXX 方法</h2>
+  <p>业务代码直接读取字符串配置会很乱，比如到处写 <code>"1".equals(downgradeSwitch)</code>。项目把它包装成方法：</p>
+  <pre><code>dccService.isDowngradeSwitch()
+dccService.isCutRange(userId)
+dccService.isSCBlackIntercept(source, channel)
+dccService.isCacheOpenSwitch()</code></pre>
+  <p>这样业务层只关心语义，不关心配置格式。以后 <code>scBlacklist</code> 从逗号字符串改成 JSON 数组，也只改 <code>DCCService</code>，不用全项目搜索替换。</p>
+
+  <h2>深度补充：渠道黑名单为什么用 source + channel</h2>
+  <p><code>source</code> 和 <code>channel</code> 常用来表示流量来源和渠道。比如 source 是业务来源，channel 是投放渠道。两个字段拼起来，能定位“某个来源下的某个渠道”。</p>
+  <p>项目里黑名单判断是 <code>source + channel</code>，比如 <code>s02</code> + <code>c02</code> = <code>s02c02</code>。这适合短编码。如果真实业务里编码可能歧义，比如 <code>s0 + 2c02</code> 和 <code>s02 + c02</code> 混淆，就应该加分隔符，例如 <code>s02:c02</code>。</p>
+
+  <h2>深度补充：DCC 的风险</h2>
+  <section class="card warn">
+    <p><strong>1. 动态配置改错影响很快。</strong> 静态配置改错要发版，DCC 改错可能秒级影响线上，所以必须有权限、审批、审计、回滚。</p>
+    <p><strong>2. 多实例一致性要考虑。</strong> 配置消息发出去后，每台机器都要收到并更新。如果某台机器漏消息，可能出现不同实例行为不一致。</p>
+    <p><strong>3. 默认值要谨慎。</strong> 例如黑名单默认值、缓存开关默认值，决定了配置中心异常时系统是偏放行还是偏拦截。</p>
+    <p><strong>4. 配置读取要线程安全。</strong> 动态更新字段时，真实项目要考虑可见性和并发读写。</p>
+  </section>
+
+  <h2>深度补充：真实项目怎么增强</h2>
+  <ul>
+    <li>增加配置后台页面，不用手写 URL。</li>
+    <li>增加操作日志，记录修改人、旧值、新值。</li>
+    <li>增加配置版本号，支持回滚。</li>
+    <li>增加启动时拉取最新配置，避免只靠订阅消息。</li>
+    <li>增加健康检查，发现某实例配置版本落后。</li>
+  </ul>
+
+  <h2>代码定位：DCC 动态配置涉及哪些文件</h2>
+  <p>DCC 这条线要分清“配置怎么改”和“业务怎么读”。当前代码能看到发布配置和业务读取配置，监听并回填 <code>@DCCValue</code> 的底层能力来自动态配置组件。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>看哪部分代码</th><th>这部分代码讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-api/src/main/java/cn/bugstack/api/IDCCService.java</code></td>
+      <td>DCC 接口定义。</td>
+      <td>它规定外部可以调用动态配置更新接口。Controller 实现这个接口。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/DCCController.java</code></td>
+      <td><code>update_config</code> 接口：接收 <code>key</code> 和 <code>value</code>，调用 <code>dccTopic.publish(new AttributeVO(key, value))</code>。</td>
+      <td>这是运维入口。你访问一个 URL，就把“某个配置要改成某个值”的消息发到 Redis Topic。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-infrastructure/src/main/java/cn/bugstack/infrastructure/dcc/DCCService.java</code></td>
+      <td><code>@DCCValue("downgradeSwitch:0")</code>、<code>@DCCValue("cutRange:100")</code>、<code>@DCCValue("scBlacklist:s02c02")</code>。</td>
+      <td>这里定义业务能读取的动态配置字段。冒号前是配置 key，冒号后是默认值。</td>
+    </tr>
+    <tr>
+      <td><code>DCCService.java</code></td>
+      <td><code>isDowngradeSwitch</code>、<code>isCutRange</code>、<code>isSCBlackIntercept</code>。</td>
+      <td>业务代码不直接读字符串，而是调用这些方法。这样业务只关心“开关是否打开”“渠道是否黑名单”。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/trade/service/settlement/filter/SCRuleFilter.java</code></td>
+      <td><code>repository.isSCBlackIntercept(source, channel)</code>。</td>
+      <td>这是 DCC 真正影响主链路的地方。结算前会查 source+channel 是否命中黑名单。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>isSCBlackIntercept</code> 委托给 <code>dccService.isSCBlackIntercept</code>。</td>
+      <td>领域层通过 Repository 接口读配置，不直接依赖 infrastructure 的 DCC 实现。</td>
+    </tr>
+    <tr>
+      <td><code>cn.bugstack.wrench.dynamic.config.center.types.annotations.DCCValue</code></td>
+      <td><code>@DCCValue</code> 注解。</td>
+      <td>这是外部动态配置组件提供的注解。当前仓库主要使用它，不在业务代码里实现完整监听器。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>DCC 源码主线:
+DCCController.update_config
+  -> Redis Topic 发布 AttributeVO(key,value)
+  -> DCCValue 机制更新 DCCService 字段
+  -> 业务调用 DCCService.isSCBlackIntercept
+  -> SCRuleFilter 在结算责任链里拦截渠道</code></pre>
+
+  <p class="footer">上一页：<a href="07-人群标签-BitSet.html">07-人群标签-BitSet</a> ｜ 下一页：<a href="09-退款逆向链路.html">09-退款逆向链路</a></p>
+</main>
+</body>
+</html>

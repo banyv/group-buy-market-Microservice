@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00-团购交易项目学习路线总览</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #d8e0ea;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --code: #0f172a;
+      --soft: #ecfdf5;
+      --warn: #fff7ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.78;
+    }
+    .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+    header {
+      background: linear-gradient(135deg, #ffffff 0%, #eefcf8 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
+    h2 { margin: 34px 0 14px; font-size: 22px; border-left: 5px solid var(--accent); padding-left: 10px; }
+    h3 { margin: 22px 0 8px; font-size: 18px; }
+    p { margin: 8px 0; }
+    .lead { font-size: 17px; color: #334155; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .note { background: var(--soft); border-color: #bbf7d0; }
+    .warn { background: var(--warn); border-color: #fed7aa; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    a { color: var(--accent); text-decoration: none; font-weight: 650; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: Consolas, "JetBrains Mono", monospace;
+      background: #eef2f7;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    pre {
+      overflow-x: auto;
+      background: var(--code);
+      color: #e5e7eb;
+      padding: 16px;
+      border-radius: 8px;
+      line-height: 1.65;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 122px;
+    }
+    .step strong { display: block; color: var(--accent); margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; vertical-align: top; }
+    th { background: #f1f5f9; text-align: left; }
+    .footer { margin-top: 34px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 900px) {
+      .grid, .flow { grid-template-columns: 1fr; }
+      h1 { font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>00｜团购交易项目学习路线总览</h1>
+    <p class="lead">这页先回答一个核心问题：现有 docx 够不够？结论是，主链路已经比较完整，但长文不适合第一遍学习。最好拆成一页一个功能，边看业务、边看源码、边看表状态。</p>
+  </header>
+
+  <section class="card note">
+    <h2>一句话看懂项目</h2>
+    <p>这个项目不是普通商城本身，而是一个“团购营销交易引擎”。它帮商城做四件事：打开商品页时算团购价；用户下单时先占坑；支付成功后推进拼团进度；拼团成功后通知商城或下游业务。</p>
+    <p>用大白话说：商城负责“卖东西和收钱”，团购市场负责“算优惠、管拼团队伍、成团后发消息”。</p>
+  </section>
+
+  <h2>现有文档覆盖情况</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>已经讲得比较全的部分</h3>
+      <p><span class="tag">主链路</span>试算 -> 锁单 -> 结算 -> 通知。</p>
+      <p><span class="tag">设计模式</span>首页策略树、交易责任链。</p>
+      <p><span class="tag">基础设施</span>Redis、DCC、线程池、OkHttp、RabbitMQ。</p>
+      <p><span class="tag">数据库</span>拼团主表、个人订单子表、通知任务表、人群标签表。</p>
+    </div>
+    <div class="card warn">
+      <h3>还不够适合学习的地方</h3>
+      <p>docx 内容很长，适合复盘，不适合“打开一个功能就顺着代码看”。</p>
+      <p>有些细节需要按当前源码校准。例如当前 <code>GroupBuyNotifyJob</code> 的 cron 是 <code>0 0 0 * * ?</code>，也就是每天 0 点跑一次。</p>
+      <p>每个功能最好单独一页，把“业务含义、入口类、领域服务、仓储 SQL、状态变化”放在一起。</p>
+    </div>
+  </div>
+
+  <h2>第一批：业务主线 HTML 学习页（01~11）</h2>
+  <table>
+    <thead><tr><th>学习页</th><th>先学什么</th><th>看完应该会什么</th></tr></thead>
+    <tbody>
+    <tr><td><a href=”01-项目分层架构.html”>01-项目分层架构</a></td><td>六个模块各干什么，为什么要分 api/domain/infrastructure。</td><td>能说清楚请求为什么先进 Controller，再进 domain，最后才落到 Mapper。</td></tr>
+    <tr><td><a href=”02-首页试算-策略树.html”>02-首页试算-策略树</a></td><td>用户打开商品页，系统怎样算团购价。</td><td>能看懂 <code>MarketIndexController</code>、策略树节点、四种折扣策略源码、缓存模式。</td></tr>
+    <tr><td><a href=”03-锁单-责任链和事务.html”>03-锁单-责任链和事务</a></td><td>用户点击参团，系统怎样先占坑。</td><td>能看懂幂等检查、队伍满员拦截、锁单责任链、主表/子表写入、异常处理。</td></tr>
+    <tr><td><a href=”04-支付结算-成团推进.html”>04-支付结算-成团推进</a></td><td>支付成功之后，系统怎样把”占坑”变成”成交”。</td><td>能看懂结算责任链四个节点、订单状态更新、最后一人成团、通知任务异步发送。</td></tr>
+    <tr><td><a href=”05-通知任务-HTTP-MQ-补偿.html”>05-通知任务-HTTP-MQ-补偿</a></td><td>成团之后怎样通知下游，失败怎样重试。</td><td>能看懂 <code>notify_task</code>、<code>TradePort</code> 分布式锁细节、<code>EventPublisher</code>、MQ 配置。</td></tr>
+    <tr><td><a href=”06-Redis队伍库存-防超卖.html”>06-Redis队伍库存-防超卖</a></td><td>参老团时为什么要先抢 Redis 队伍库存。</td><td>能看懂 <code>TeamStockOccupyRuleFilter</code>、无锁化 incr、recovery 计数、8 种 Redis key。</td></tr>
+    <tr><td><a href=”07-人群标签-BitSet.html”>07-人群标签-BitSet</a></td><td>活动怎样限制只有部分用户可见/可买。</td><td>能看懂 <code>TagService</code>、Redis BitSet、userId 哈希映射、<code>TagScopeEnumVO</code>。</td></tr>
+    <tr><td><a href=”08-DCC动态配置.html”>08-DCC动态配置</a></td><td>线上配置怎样不用重启就影响业务。</td><td>能看懂 <code>DCCController</code>、<code>@DCCValue</code>、dccTopic 发布订阅、4 个配置字段。</td></tr>
+    <tr><td><a href=”09-退款逆向链路.html”>09-退款逆向链路</a></td><td>未支付超时、已支付未成团、已成团退款分别怎么处理。</td><td>能看懂退款责任链、三种退款策略源码、MQ 三层最终一致性设计。</td></tr>
+    <tr><td><a href=”10-支付商城和团购市场联动.html”>10-支付商城和团购市场联动</a></td><td>商城下单、支付回调、团购锁单/结算、成团通知怎样互相调用。</td><td>能把 <code>s-pay-mall-ddd</code> 和 <code>group-buy-market</code> 两个服务串起来，看懂 MQ 两端代码。</td></tr>
+    <tr><td><a href=”11-MyBatis表和SQL全景.html”>11-MyBatis表和SQL全景</a></td><td>核心表分别存什么，SQL 为什么这么写。</td><td>能把 11 张表、23 个 SQL id、全部状态机对应到业务流程。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>第二批：深度专题 HTML 学习页（12~23）</h2>
+  <table>
+    <thead><tr><th>学习页</th><th>专题内容</th><th>适合什么时候看</th></tr></thead>
+    <tbody>
+    <tr><td><a href=”12-项目启动与配置详解.html”>12-项目启动与配置详解</a></td><td>Application 入口、yml 逐段解析（Tomcat/线程池/MySQL/Redis/MQ/扳手）、8 个 Config 类源码。</td><td>看完 01 分层架构后，了解项目怎么”开机”。</td></tr>
+    <tr><td><a href=”13-策略树与责任链框架剖析.html”>13-策略树与责任链框架剖析</a></td><td>策略树 6 节点和执行模板、责任链 3 条链路 11 个 filter、两种框架的对比和适用场景。</td><td>看完 02+03 后，深入理解框架自身怎么工作。</td></tr>
+    <tr><td><a href=”14-多线程异步加载与线程池.html”>14-多线程异步加载与线程池</a></td><td>ThreadPoolConfig 参数决策、FutureTask 并行查询、CompletableFuture 升级方案、三处使用场景。</td><td>看完 02 后，理解试算为什么快。</td></tr>
+    <tr><td><a href=”15-Redis全方位运用详解.html”>15-Redis全方位运用详解</a></td><td>5 种角色（计数/锁/BitSet/Topic/缓存）、8 种 key 模式、RedissonService API 全景。</td><td>看完 06+07+08 后，把 Redis 知识串起来。</td></tr>
+    <tr><td><a href=”16-RabbitMQ消息队列详解.html”>16-RabbitMQ消息队列详解</a></td><td>交换机队列拓扑、两条 Topic 配置、EventPublisher 源码、两个 Listener 源码、4 个设计要点。</td><td>看完 05+09+10 后，理解 MQ 全貌。</td></tr>
+    <tr><td><a href=”17-数据库完整设计文档.html”>17-数据库完整设计文档</a></td><td>11 张表按性质分类、ER 关系图、4 个关键设计决策、索引规划、并发保护字段汇总。</td><td>看完 11 后，从设计视角理解表结构。</td></tr>
+    <tr><td><a href=”18-设计模式全景总结.html”>18-设计模式全景总结</a></td><td>9 种设计模式逐一讲解（策略树、责任链、策略、枚举策略、模板方法、工厂、端口适配器、本地消息表、缓存模板）。</td><td>全部业务看完后，面试前重点复习。</td></tr>
+    <tr><td><a href=”19-API接口与DTO全景.html”>19-API接口与DTO全景</a></td><td>4 个 Controller 和 6 个接口、9 个 DTO、统一 Response 模型、异常处理模板。</td><td>看完 02+03+04 后，了解接口全貌。</td></tr>
+    <tr><td><a href=”20-测试用例与调试指南.html”>20-测试用例与调试指南</a></td><td>13 个测试类逐个说明、怎么跑、测试数据准备、3 个学习技巧。</td><td>想动手跑代码时看。</td></tr>
+    <tr><td><a href=”21-枚举异常与常量全景.html”>21-枚举异常与常量全景</a></td><td>ResponseCode 20 个错误码、AppException、Constants、9 个业务枚举、BaseEvent。</td><td>看任何业务代码时当字典查。</td></tr>
+    <tr><td><a href=”22-项目面试速答手册.html”>22-项目面试速答手册</a></td><td>7 大类 20+ 面试题（架构/并发/DB/设计模式/场景/简历），每题附即答参考。</td><td>面试前重点看。</td></tr>
+    <tr><td><a href=”23-扩展思路与进阶方案.html”>23-扩展思路与进阶方案</a></td><td>6 个功能扩展方向、6 个性能优化、4 个可靠性增强、运维监控、代码重构建议。</td><td>学完后想深入时看。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>第三批：微服务架构与高并发专题（24~26）</h2>
+  <table>
+    <thead><tr><th>学习页</th><th>专题内容</th><th>适合什么时候看</th></tr></thead>
+    <tbody>
+    <tr><td><a href="24-s-pay-mall-ddd商城微服务详解.html">24-商城微服务详解</a></td><td>s-pay-mall-ddd 完整剖析：6 模块、3 Controller、下单链路、AbstractOrderService 模板方法、ProductPort 桥梁、商城的 MQ 和 Job、pay_order 状态机、两服务交互时序。</td><td>看完 10 后，深入了解商城内部实现。</td></tr>
+    <tr><td><a href="25-高并发场景与性能分析.html">25-高并发场景与性能分析</a></td><td>4 层并发防线、两个线程池对比、无锁化 vs 分布式锁、MySQL 并发保护、试算性能分析、热点 key 优化、QPS 理论估算。</td><td>看完 06+14 后，系统理解高并发方案。</td></tr>
+    <tr><td><a href="26-微服务架构全景总结.html">26-微服务架构全景总结</a></td><td>完整拓扑图、拆分原则、5 种通信方式、分布式一致性方案、中间件全景、DDD 分层对比、部署架构、加第三个微服务的思路。</td><td>全部学完后，总结复盘用。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>第四批：前端、登录、DAO、测试、部署、依赖专题（27~32）</h2>
+  <table>
+    <thead><tr><th>学习页</th><th>专题内容</th><th>适合什么时候看</th></tr></thead>
+    <tbody>
+    <tr><td><a href="27-前端页面交互详解.html">27-前端页面交互详解</a></td><td>两套前端（团购+商城）的全部页面、JS 试算→锁单→结算全流程、微信扫码轮询、支付宝表单自动提交、Cookie 方案。</td><td>想看完整用户操作流程时。</td></tr>
+    <tr><td><a href="28-商城微信登录全链路.html">28-商城微信登录全链路</a></td><td>7 步扫码登录、LoginPort 调微信 API、IWeixinApiService Retrofit 接口、WeixinPortalController 收事件、Guava 缓存存储、前端轮询。</td><td>看完 24 后，深入登录细节。</td></tr>
+    <tr><td><a href="29-商城DAO与Mapper详解.html">29-商城DAO与Mapper详解</a></td><td>pay_order 表 13 字段、IOrderDao 10 个方法、pay_order_mapper.xml 10 条 SQL、OrderRepository 编排、6 种状态流转。</td><td>看完 24 后，深入商城数据层。</td></tr>
+    <tr><td><a href="30-商城测试用例详解.html">30-商城测试用例详解</a></td><td>ApiTest 冒烟测试、OrderServiceTest 下单测试、两个项目的测试对比、建议补充的测试。</td><td>看完 20 后，了解商城测试。</td></tr>
+    <tr><td><a href="31-部署运维配置详解.html">31-部署运维配置详解</a></td><td>Docker Compose 三大文件、Prometheus 抓取配置、Grafana 面板配置、ELK 日志收集、MySQL 种子数据、完整启动流程。</td><td>想部署项目时看。</td></tr>
+    <tr><td><a href="32-Maven多模块依赖与框架装配.html">32-Maven多模块依赖与框架装配</a></td><td>两个 pom.xml 对比、6 模块依赖图、xfg-wrench 扳手组件来源、Spring Boot 装配顺序、JVM 参数、商城和团购的依赖差异。</td><td>想理解项目骨架时看。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>推荐学习路线</h2>
+  <pre><code>新手路线：00 → 01 → 02 → 03 → 04 → 05 → 09（主链路 7 页）
+进阶路线：上面 7 页 + 06 → 07 → 08 → 10 → 11 → 24 → 28 → 29（辅助能力 + 商城全貌，8 页）
+深度路线：上面 15 页 + 12 → 13 → 14 → 15 → 16 → 17（专题深挖 6 页）
+前端路线：27（前端页面交互）
+架构路线：上面 21 页 + 25 → 26 → 31 → 32（高并发 + 微服务 + 部署 + Maven，4 页）
+面试路线：上面全部 + 18 → 19 → 21 → 22 → 30（总结面试 + 测试，5 页）
+扩展路线：23（扩展思路）
+
+总共 32 个 HTML 文件，覆盖了两个微服务 263 个 Java 文件 + 前端 HTML/JS + DevOps 配置 + Maven 依赖。</code></pre>
+
+  <h2>项目主流程</h2>
+  <div class="flow">
+    <div class="step"><strong>1. 试算</strong>用户打开商品页，后端查活动、查 SKU、算优惠、判断人群资格。</div>
+    <div class="step"><strong>2. 锁单</strong>用户点参团，后端先防重、再校验规则、再占队伍坑位。</div>
+    <div class="step"><strong>3. 支付</strong>商城侧生成支付单，用户向支付宝或其他支付渠道付款。</div>
+    <div class="step"><strong>4. 结算</strong>支付成功回调团购服务，个人订单从 CREATE 变 COMPLETE。</div>
+    <div class="step"><strong>5. 成团</strong>如果最后一个人也支付完成，拼团主单变完成。</div>
+    <div class="step"><strong>6. 通知</strong>写通知任务，走 HTTP 或 MQ 通知下游，失败后补偿重试。</div>
+  </div>
+
+  <h2>学习时抓住这 5 个关键词</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 试算不是下单</h3>
+      <p>试算只是告诉前端“这个用户现在看到什么价、能不能买”。它不写交易订单。</p>
+    </div>
+    <div class="card">
+      <h3>2. 锁单不是支付成功</h3>
+      <p>锁单只是占坑，状态是 <code>CREATE</code>。用户可能后面支付，也可能超时或退款。</p>
+    </div>
+    <div class="card">
+      <h3>3. 主表管队伍，子表管个人</h3>
+      <p><code>group_buy_order</code> 记录一个团的进度；<code>group_buy_order_list</code> 记录每个用户在这个团里的订单。</p>
+    </div>
+    <div class="card">
+      <h3>4. 最后一人支付才成团</h3>
+      <p>结算时会增加 <code>complete_count</code>。如果这次支付刚好让人数达标，才会把团状态改完成并生成通知任务。</p>
+    </div>
+    <div class="card">
+      <h3>5. 通知靠任务表兜底</h3>
+      <p>通知不是只发一次就算完，而是先写 <code>notify_task</code>，成功改状态，失败可重试，最终失败也有记录。</p>
+    </div>
+    <div class="card">
+      <h3>6. 复杂规则往下沉</h3>
+      <p>Controller 不写复杂业务。试算走策略树，锁单和结算走责任链，数据库细节在 Repository 和 Mapper。</p>
+    </div>
+  </div>
+
+  <h2>一眼看懂调用链</h2>
+  <pre><code>页面查团购价:
+MarketIndexController
+  -> IndexGroupBuyMarketServiceImpl
+  -> DefaultActivityStrategyFactory / RootNode / MarketNode / TagNode / EndNode
+  -> ActivityRepository
+  -> MyBatis Mapper + Redis
+
+用户锁单:
+MarketTradeController.lockMarketPayOrder
+  -> 重新试算
+  -> TradeLockOrderService
+  -> tradeRuleFilter 责任链
+  -> TradeRepository.lockMarketPayOrder
+  -> group_buy_order + group_buy_order_list
+
+支付结算:
+MarketTradeController.settlementMarketPayOrder
+  -> TradeSettlementOrderService
+  -> tradeSettlementRuleFilter 责任链
+  -> TradeRepository.settlementMarketPayOrder
+  -> group_buy_order_list + group_buy_order + notify_task
+
+成团通知:
+TradeTaskService
+  -> TradePort
+  -> HTTP: GroupBuyNotifyService
+  -> MQ: EventPublisher
+  -> notify_task 状态更新</code></pre>
+
+  <section class="card soft">
+    <h2>HTML 讲解文件特色</h2>
+    <p>全部 32 个 HTML 文件，覆盖了两个微服务共 263 个 Java 文件 + 前端 HTML/JS + DevOps 配置 + Maven 依赖。每一页都做到了：</p>
+    <ul>
+      <li><strong>逐文件讲解：</strong> 每个功能涉及的 Java 文件都有独立行，告诉你文件位置、关键代码、大白话理解。</li>
+      <li><strong>源码片段：</strong> 关键类的方法逻辑用实际源码展示，不只看描述。</li>
+      <li><strong>对象一览表：</strong> Entity、VO、Aggregate、DTO、PO 都有清单，告诉你哪个领域对象干什么用。</li>
+      <li><strong>调用链主线：</strong> 每页末尾有完整调用链，从 Controller 到 Mapper 一眼看穿。</li>
+      <li><strong>深度补充：</strong> 不光讲"是什么"，还讲"为什么这么设计""面试怎么讲""真实项目怎么增强"。</li>
+      <li><strong>常见坑：</strong> 容易误解的点用醒目的 warn 卡片标出来。</li>
+    </ul>
+  </section>
+
+  <h2>代码定位总索引：每个功能先看哪些文件</h2>
+  <p>后面每一页都会继续展开。这里先给你一张“找源码地图”：想讲一个功能，不要一上来全项目乱翻，先按功能把入口、领域服务、仓储、Mapper 找出来。</p>
+  <table>
+    <thead>
+    <tr><th>功能</th><th>主要涉及文件</th><th>关键代码位置</th><th>大白话理解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>首页试算</td>
+      <td><code>MarketIndexController.java</code>、<code>IndexGroupBuyMarketServiceImpl.java</code>、<code>MarketNode.java</code>、<code>TagNode.java</code>、<code>ActivityRepository.java</code></td>
+      <td>Controller 的 <code>query_group_buy_market_config</code>，Service 的 <code>indexMarketTrial</code>，策略树节点的 <code>doApply</code>。</td>
+      <td>页面问“这个商品我能不能团购，多少钱”，后端临时算一遍，不直接相信前端价格。</td>
+    </tr>
+    <tr>
+      <td>锁单占坑</td>
+      <td><code>MarketTradeController.java</code>、<code>TradeLockOrderService.java</code>、<code>TeamStockOccupyRuleFilter.java</code>、<code>TradeRepository.java</code>、<code>group_buy_order_mapper.xml</code></td>
+      <td><code>lockMarketPayOrder</code>、<code>tradeRuleFilter.apply</code>、<code>occupyTeamStock</code>、<code>updateAddLockCount</code>。</td>
+      <td>用户还没付款，系统先给他占一个坑，避免付款后才发现队伍满了。</td>
+    </tr>
+    <tr>
+      <td>防超卖</td>
+      <td><code>TeamStockOccupyRuleFilter.java</code>、<code>TradeRepository.java</code>、<code>group_buy_order_mapper.xml</code>、<code>RefundSuccessTopicListener.java</code></td>
+      <td>Redis <code>incr</code> 抢坑，MySQL <code>where lock_count &lt; target_count</code> 兜底，退款后恢复 <code>recovery</code> key。</td>
+      <td>Redis 负责先拦住大部分并发，数据库负责最终不让人数超过目标。</td>
+    </tr>
+    <tr>
+      <td>支付结算</td>
+      <td><code>MarketTradeController.java</code>、<code>TradeSettlementOrderService.java</code>、<code>TradeRepository.java</code>、<code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>settlementMarketPayOrder</code>、<code>updateOrderStatus2COMPLETE</code>、<code>updateAddCompleteCount</code>。</td>
+      <td>锁单只是占坑，支付成功后才把个人订单变成已完成，并推进团队成团进度。</td>
+    </tr>
+    <tr>
+      <td>通知补偿</td>
+      <td><code>TradeTaskService.java</code>、<code>TradePort.java</code>、<code>GroupBuyNotifyJob.java</code>、<code>notify_task_mapper.xml</code></td>
+      <td><code>execNotifyJob</code>、<code>group_buy_notify_job_exec</code> 分布式锁、<code>notify_status in (0,2)</code> 查询。</td>
+      <td>成团通知不只发一次，失败了会把任务留在表里，定时任务继续补。</td>
+    </tr>
+    <tr>
+      <td>退款逆向</td>
+      <td><code>TimeoutRefundJob.java</code>、<code>TradeRefundOrderService.java</code>、<code>RefundOrderNodeFilter.java</code>、<code>Unpaid2RefundStrategy.java</code>、<code>RefundSuccessTopicListener.java</code></td>
+      <td>退款责任链加载订单、判断是否重复、选择策略，再通过 MQ 恢复 Redis 锁单量。</td>
+      <td>正向链路占了坑、改了状态，退款就要按订单所处阶段把这些影响倒着修回来。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <p class="footer">本页只新增讲解文档，不改动任何项目源码。建议从 01 开始顺序阅读，每页末尾有上一页/下一页导航。</p>
+</main>
+</body>
+</html>

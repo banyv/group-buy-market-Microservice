@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09-退款逆向链路</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#be123c;--soft:#fff1f2;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff1f2 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fecdd3}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>09｜退款逆向链路：把锁单和成团状态倒着修回来</h1>
+    <p>退款不是一句“订单关闭”就完了。团购里有队伍人数、锁单数、完成数、Redis 占坑、下游通知，所以退款链路比普通订单复杂。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>正向链路是：锁单占坑 -> 支付完成 -> 成团通知。退款逆向链路就是把这些影响按情况倒回去。</p>
+    <p>但不同阶段退款，倒回去的动作不一样：未支付超时只需要释放占坑；已支付但未成团要减少占坑和完成人数；已经成团再退款，队伍状态还要考虑是“成团后含退款”还是“整个团失败”。</p>
+  </section>
+
+  <h2>退款入口有两类</h2>
+  <table>
+    <thead>
+    <tr><th>入口</th><th>触发方式</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>MarketTradeController.refundMarketPayOrder</code></td>
+      <td>外部主动调用退款接口。</td>
+      <td>传 <code>userId/outTradeNo/source/channel</code>，走退款领域服务。</td>
+    </tr>
+    <tr>
+      <td><code>TimeoutRefundJob</code></td>
+      <td>每分钟扫描一次。</td>
+      <td>查超时未支付订单，自动发起退款/释放占坑。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>TimeoutRefundJob 怎么扫</h2>
+  <p>当前定时任务是：</p>
+  <pre><code>@Scheduled(cron = "0 */1 * * * ?")</code></pre>
+  <p>也就是每分钟执行一次。它先拿全局 Redis 锁 <code>group_buy_market_timeout_refund_job_exec</code>，避免多实例重复扫，然后查：</p>
+  <pre><code>select ...
+from group_buy_order_list
+where status = 0
+  and out_trade_time is null
+  and now() > end_time
+limit 10</code></pre>
+  <p>大白话：找那些“占了坑但一直没支付，并且已经超过拼团有效期”的个人订单。</p>
+
+  <h2>退款责任链</h2>
+  <pre><code>TradeRefundOrderService.refundOrder()
+  -> tradeRefundRuleFilter.apply(...)
+      1. DataNodeFilter
+      2. UniqueRefundNodeFilter
+      3. RefundOrderNodeFilter</code></pre>
+  <table>
+    <thead>
+    <tr><th>节点</th><th>职责</th><th>大白话</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>DataNodeFilter</code></td>
+      <td>按 <code>userId + outTradeNo</code> 查个人订单，再查队伍主单。</td>
+      <td>先把“要退的是谁、在哪个团、现在什么状态”查清楚。</td>
+    </tr>
+    <tr>
+      <td><code>UniqueRefundNodeFilter</code></td>
+      <td>如果订单已经是 <code>CLOSE</code>，直接返回重复退款。</td>
+      <td>防止一笔订单退两遍。</td>
+    </tr>
+    <tr>
+      <td><code>RefundOrderNodeFilter</code></td>
+      <td>根据队伍状态 + 个人订单状态选择退款策略。</td>
+      <td>不同阶段退款，不同处理方式。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>退款策略怎么选</h2>
+  <p><code>RefundTypeEnumVO.getRefundStrategy(groupBuyOrderStatus, tradeOrderStatus)</code> 根据两个状态组合选择策略：</p>
+  <table>
+    <thead>
+    <tr><th>队伍状态</th><th>个人订单状态</th><th>退款类型</th><th>策略 Bean</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>PROGRESS</code> 进行中</td>
+      <td><code>CREATE</code> 未支付</td>
+      <td><code>unpaid_unlock</code></td>
+      <td><code>unpaid2RefundStrategy</code></td>
+    </tr>
+    <tr>
+      <td><code>PROGRESS</code> 进行中</td>
+      <td><code>COMPLETE</code> 已支付</td>
+      <td><code>paid_unformed</code></td>
+      <td><code>paid2RefundStrategy</code></td>
+    </tr>
+    <tr>
+      <td><code>COMPLETE</code> 或 <code>COMPLETE_FAIL</code></td>
+      <td><code>COMPLETE</code> 已支付</td>
+      <td><code>paid_formed</code></td>
+      <td><code>paidTeam2RefundStrategy</code></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>三种退款场景分别干什么</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 未支付，未成团</h3>
+      <p>策略：<code>Unpaid2RefundStrategy</code></p>
+      <p>数据库动作：个人子单 <code>status 0 -> 2</code>，队伍 <code>lock_count - 1</code>。</p>
+      <p>含义：用户只是占坑，没有付款，所以释放占坑即可。</p>
+    </div>
+    <div class="card">
+      <h3>2. 已支付，未成团</h3>
+      <p>策略：<code>Paid2RefundStrategy</code></p>
+      <p>数据库动作：个人子单 <code>status 1 -> 2</code>，队伍 <code>lock_count - 1</code>、<code>complete_count - 1</code>。</p>
+      <p>含义：用户已经付款，所以既要减少占坑，也要减少已完成人数。</p>
+    </div>
+    <div class="card">
+      <h3>3. 已支付，已成团</h3>
+      <p>策略：<code>PaidTeam2RefundStrategy</code></p>
+      <p>数据库动作：个人子单退单，队伍完成人数减少；如果最后一个人也退了，队伍可能变失败，否则变“完成含退单”。</p>
+      <p>含义：成团后的退款不再简单恢复成普通进行中队伍。</p>
+    </div>
+    <div class="card">
+      <h3>4. 已经 CLOSE</h3>
+      <p>节点：<code>UniqueRefundNodeFilter</code></p>
+      <p>动作：直接返回 <code>REPEAT</code>。</p>
+      <p>含义：这笔退款已经处理过，不能重复扣减队伍人数。</p>
+    </div>
+  </div>
+
+  <h2>退款为什么还要发 MQ</h2>
+  <p>退款策略更新数据库后，会写通知任务，再异步调用 <code>TradeTaskService.execNotifyJob</code> 发 MQ。<code>RefundSuccessTopicListener</code> 消费消息后，会恢复 Redis 锁单库存。</p>
+  <pre><code>退款策略
+  -> repository.unpaid2Refund / paid2Refund / paidTeam2Refund
+  -> 插入 notify_task，routing key = topic_team_refund
+  -> AbstractRefundOrderStrategy.sendRefundNotifyMessage
+  -> TradeTaskService
+  -> EventPublisher 发 MQ
+  -> RefundSuccessTopicListener
+  -> restoreTeamLockStock
+  -> refund2AddRecovery</code></pre>
+  <p>为什么不在数据库事务里直接改 Redis？因为项目把”数据库状态变更”和”Redis 恢复库存”通过本地消息任务解耦，保证最终一致。数据库先稳住，消息失败可以补偿。</p>
+
+  <h2>退款链路全部涉及的对象一览</h2>
+  <table>
+    <thead><tr><th>对象</th><th>位置</th><th>类型</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>GroupBuyRefundAggregate</code></td><td><code>domain/trade/model/aggregate/</code></td><td>Aggregate</td><td>退款聚合：包含 OrderEntity + TeamEntity，一次退款需要同时知道订单状态和队伍状态。</td></tr>
+    <tr><td><code>TradeRefundCommandEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>退款命令：userId、outTradeNo、source、channel。Controller 或定时任务组装。</td></tr>
+    <tr><td><code>TradeRefundOrderEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>退款订单实体：从 group_buy_order_list 查出的订单。</td></tr>
+    <tr><td><code>TradeRefundBehaviorEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>退款行为实体：退款类型、退款策略、退款结果。</td></tr>
+    <tr><td><code>RefundTypeEnumVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>Enum</td><td>退款类型枚举：unpaid_unlock / paid_unformed / paid_formed，根据团状态+订单状态组合得出。</td></tr>
+    <tr><td><code>TeamRefundSuccess</code></td><td><code>domain/trade/model/valobj/</code></td><td>VO</td><td>退款成功的 MQ 消息体：teamId、orderId、recoveryTeamStockKey。</td></tr>
+    <tr><td><code>TradeOrderStatusEnumVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>Enum</td><td>订单状态枚举：CREATE(0)、COMPLETE(1)、CLOSE(2)。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>退款策略模式——“状态组合 → 策略”的映射</h2>
+  <p><code>RefundOrderNodeFilter</code> 不是自己写 if/else，而是委托给 <code>RefundTypeEnumVO.getRefundStrategy(groupBuyOrderStatus, tradeOrderStatus)</code>，从 Map 里拿对应策略执行：</p>
+  <pre><code>// RefundOrderNodeFilter 的逻辑：
+RefundTypeEnumVO refundType = RefundTypeEnumVO.getRefundStrategy(
+    groupBuyOrder.getStatus(),   // 队伍状态: PROGRESS / COMPLETE
+    tradeOrder.getStatus()       // 个人订单状态: CREATE / COMPLETE
+);
+IRefundOrderStrategy strategy = refundOrderStrategyMap.get(refundType.getStrategy());
+strategy.refundOrder(refundContext);
+
+// 策略执行完后，通过 sendRefundNotifyMessage 写通知任务发 MQ
+// MQ 消费后才恢复 Redis 锁单库存</code></pre>
+  <p>这种模式的好处：以后加一种新的退款场景（比如部分退款、风控退款），只需要新增一个策略实现类，不改 <code>RefundOrderNodeFilter</code>。</p>
+
+  <h3>TradeRefundOrderService 中策略 Map 的注入方式</h3>
+  <p><code>TradeRefundOrderService</code> 用了构造函数注入 + Spring 自动装配：</p>
+  <pre><code>@Service
+public class TradeRefundOrderService implements ITradeRefundOrderService {
+    @Resource
+    private BusinessLinkedList tradeRefundRuleFilter;  // @Resource 注入责任链
+
+    private final ITradeRepository repository;
+    private final Map<String, IRefundOrderStrategy> refundOrderStrategyMap;  // Spring 自动把 IRefundOrderStrategy 的所有实现类注入
+
+    // 构造函数注入 repository 和策略 Map
+    public TradeRefundOrderService(ITradeRepository repository,
+                                   Map<String, IRefundOrderStrategy> refundOrderStrategyMap) {
+        this.repository = repository;
+        this.refundOrderStrategyMap = refundOrderStrategyMap;  // key=Bean名, value=策略实例
+    }
+}</code></pre>
+  <p>这里有两种注入方式混用：责任链用 <code>@Resource</code> 字段注入，策略 Map 和 Repository 用构造函数注入。Spring 会自动扫描所有 <code>implements IRefundOrderStrategy</code> 的 Bean，按 Bean 名放进 Map。<code>RefundTypeEnumVO</code> 里的 <code>strategy</code> 字段（如 <code>”unpaid2RefundStrategy”</code>）就是这个 Bean 名。</p>
+
+  <h3>restoreTeamLockStock：MQ 消费后的库存恢复调度</h3>
+  <p>退款成功 MQ 被 <code>RefundSuccessTopicListener</code> 消费后，会调用 <code>TradeRefundOrderService.restoreTeamLockStock</code>：</p>
+  <pre><code>public void restoreTeamLockStock(TeamRefundSuccess teamRefundSuccess) {
+    String type = teamRefundSuccess.getType();  // “unpaid_unlock” / “paid_unformed” / “paid_formed”
+
+    // 1. 根据枚举值获取对应的退单类型
+    RefundTypeEnumVO refundTypeEnumVO = RefundTypeEnumVO.getRefundTypeEnumVOByCode(type);
+    // 2. 从策略 Map 中取出对应策略
+    IRefundOrderStrategy refundOrderStrategy = refundOrderStrategyMap.get(refundTypeEnumVO.getStrategy());
+    // 3. 执行逆向库存操作，恢复锁单量
+    refundOrderStrategy.reverseStock(teamRefundSuccess);
+}</code></pre>
+  <p>这个方法本身不处理库存，而是再次委托给策略对象的 <code>reverseStock</code> 方法。不同的退款类型会调用不同策略的 <code>reverseStock</code>。</p>
+
+  <h2>AbstractRefundOrderStrategy：三个策略的共用基类</h2>
+  <p><code>AbstractRefundOrderStrategy</code>（<code>domain/trade/service/refund/business/AbstractRefundOrderStrategy.java</code>）是 <strong>模板方法模式</strong>的抽象基类，三个具体策略（Unpaid2Refund、Paid2Refund、PaidTeam2Refund）都继承它。</p>
+  <pre><code>@Slf4j
+public abstract class AbstractRefundOrderStrategy implements IRefundOrderStrategy {
+
+    @Resource
+    protected ITradeRepository repository;       // 子类可直接用
+
+    @Resource
+    protected ITradeTaskService tradeTaskService; // 子类可直接用
+
+    @Resource
+    protected ThreadPoolExecutor threadPoolExecutor; // 子类可直接用
+
+    // 模板方法 1：异步发 MQ 通知
+    protected void sendRefundNotifyMessage(NotifyTaskEntity notifyTaskEntity, String refundType) {
+        if (null != notifyTaskEntity) {
+            threadPoolExecutor.execute(() -> {
+                Map<String, Integer> notifyResultMap = null;
+                try {
+                    notifyResultMap = tradeTaskService.execNotifyJob(notifyTaskEntity);
+                    log.info(“回调通知交易退单({}) result:{}”, refundType, JSON.toJSONString(notifyResultMap));
+                } catch (Exception e) {
+                    log.error(“回调通知交易退单失败({})”, refundType, e);
+                    throw new AppException(e.getMessage());
+                }
+            });
+        }
+    }
+
+    // 模板方法 2：恢复 Redis 库存（所有子类共用的逻辑）
+    protected void doReverseStock(TeamRefundSuccess teamRefundSuccess, String refundType) throws Exception {
+        // 1. 通过 TradeLockRuleFilterFactory 生成恢复 key
+        String recoveryTeamStockKey = TradeLockRuleFilterFactory.generateRecoveryTeamStockKey(
+            teamRefundSuccess.getActivityId(), teamRefundSuccess.getTeamId());
+        // 2. 调仓储恢复库存（内部有 orderId 级别幂等锁）
+        repository.refund2AddRecovery(recoveryTeamStockKey, teamRefundSuccess.getOrderId());
+    }
+}</code></pre>
+  <p>关键点：</p>
+  <ul>
+    <li>三个 <code>@Resource protected</code> 字段让子类不用自己声明就能用 repository、taskService、线程池。</li>
+    <li><code>sendRefundNotifyMessage</code> 是异步的——用线程池 execute，数据库事务提交后再投递 MQ。</li>
+    <li><code>doReverseStock</code> 调用 <code>TradeLockRuleFilterFactory.generateRecoveryTeamStockKey</code> 生成 recovery key，和锁单时用的是同一个工厂方法，保证 key 格式一致。</li>
+    <li>注意：已成团退款策略（<code>PaidTeam2RefundStrategy.reverseStock</code>）只打日志，不调 <code>doReverseStock</code>。因为已成团的队伍不应该再被恢复成可加入。</li>
+  </ul>
+
+  <h2>恢复 Redis 库存为什么还要加锁</h2>
+  <p><code>TradeRepository.refund2AddRecovery</code> 用 <code>refund_lock_orderId</code> 做幂等：</p>
+  <pre><code>lockKey = "refund_lock_" + orderId
+lockAcquired = redis.setNx(lockKey, 30天)
+if (!lockAcquired) return
+redis.incr(recoveryTeamStockKey)</code></pre>
+  <p>大白话：MQ 可能重试，同一条退款消息可能被消费多次。没有这把锁，恢复库存会被加多次，导致队伍容量被错误放大。</p>
+
+  <h2>RefundSuccessTopicListener：最终一致性的三层保障</h2>
+  <p><code>RefundSuccessTopicListener</code>（<code>trigger/listener/RefundSuccessTopicListener.java</code>）是退款 MQ 的消费者，源码注释里直接写明了三层最终一致性设计：</p>
+  <pre><code>@Component
+public class RefundSuccessTopicListener {
+    @Resource
+    private ITradeRefundOrderService tradeRefundOrderService;
+
+    @RabbitListener(bindings = @QueueBinding(
+        value = @Queue(value = "${spring.rabbitmq.config.producer.topic_team_refund.queue}"),
+        exchange = @Exchange(value = "${spring.rabbitmq.config.producer.exchange}", type = ExchangeTypes.TOPIC),
+        key = "${spring.rabbitmq.config.producer.topic_team_refund.routing_key}"
+    ))
+    public void listener(String message) {
+        log.info("接收消息（退单成功）- 恢复拼团队伍锁单量:{}", message);
+        TeamRefundSuccess teamRefundSuccess = JSON.parseObject(message, TeamRefundSuccess.class);
+        try {
+            tradeRefundOrderService.restoreTeamLockStock(teamRefundSuccess);
+        } catch (Exception e) {
+            log.info("接收消息（退单成功）- 恢复拼团队伍锁单量失败:{}", message, e);
+            throw new RuntimeException(e);  // 抛异常让 MQ 重试
+        }
+    }
+}</code></pre>
+
+  <h3>源码注释里的三层最终一致性设计</h3>
+  <div class="grid">
+    <div class="card">
+      <h3>第 1 层：本地消息表保证 MQ 必发</h3>
+      <p>数据库退款成功后写 <code>notify_task</code>。即使 MQ 发送失败，任务表还在，定时任务会补偿重发。不会出现"数据库退款了但 MQ 没发"的情况。</p>
+    </div>
+    <div class="card">
+      <h3>第 2 层：MQ 消费时加分布式锁</h3>
+      <p><code>refund2AddRecovery</code> 里用 <code>refund_lock_{orderId}</code> 做 <code>setNx</code>，同一笔订单的库存恢复只能执行一次。MQ 重复消费也不会重复加库存。</p>
+    </div>
+    <div class="card">
+      <h3>第 3 层：MQ 重试机制兜底</h3>
+      <p>消费失败时 <code>throw new RuntimeException(e)</code> 让 RabbitMQ 自动重试。配合第 2 层的分布式锁，重试也不会造成重复恢复。</p>
+    </div>
+  </div>
+  <p>这三层串起来就是：<strong>本地消息表保证必达 + 分布式锁保证幂等 + MQ 重试保证成功</strong>。这是一个非常经典的微服务最终一致性方案。</p>
+
+  <section class="card warn">
+    <h2>容易误解的点</h2>
+    <p><strong>1. 退款不是只有用户主动退。</strong> 超时未支付也会通过定时任务走退款/释放占坑。</p>
+    <p><strong>2. 不同阶段退款动作不同。</strong> 未支付只减锁单数，已支付还要减完成数。</p>
+    <p><strong>3. 已成团退款不一定恢复 Redis 队伍库存。</strong> <code>PaidTeam2RefundStrategy.reverseStock</code> 当前只是记录日志，不恢复锁单量。</p>
+    <p><strong>4. MQ 是为了最终一致。</strong> 数据库退款成功后，Redis 库存恢复通过消息补偿，重复消费靠锁兜住。</p>
+  </section>
+
+  <h2>深度补充：退款为什么比正向更复杂</h2>
+  <p>正向流程通常是单向推进：CREATE -> COMPLETE -> 成团。逆向流程要看“退的时候走到哪一步了”。这就像你买火车票：刚占座没付款，取消很简单；付款了但还没发车，要退款；车已经发了再退，规则完全不同。</p>
+  <p>团购退款也一样。它影响的不只是个人订单，还影响整支队伍的人数、状态、Redis 坑位、下游通知。你不能写一个统一的 <code>refund()</code> 方法把所有状态都改成关闭，那会把队伍数据搞乱。</p>
+
+  <h2>深度补充：退款策略模式的好处</h2>
+  <p>项目不是在 <code>RefundOrderNodeFilter</code> 里写一大堆 if/else 直接处理，而是先算出退款类型，再从 Map 里拿策略：</p>
+  <pre><code>RefundTypeEnumVO refundType = RefundTypeEnumVO.getRefundStrategy(groupBuyOrderStatus, tradeOrderStatus);
+IRefundOrderStrategy strategy = refundOrderStrategyMap.get(refundType.getStrategy());
+strategy.refundOrder(...);</code></pre>
+  <p>这样做的好处是：状态判断和退款执行分开。以后新增一种退款类型，比如“部分退款”“风控退款”“人工退款”，可以新增策略，而不是把一个方法越写越长。</p>
+
+  <h2>深度补充：退款里的本地消息表和正向通知一样吗</h2>
+  <p>思想一样，业务不同。正向成团通知告诉商城“团成了”；退款通知告诉系统“退款状态已经落库，后续可以恢复 Redis 锁单库存”。</p>
+  <p>退款策略里调用 <code>sendRefundNotifyMessage</code>，其实也是用 <code>TradeTaskService</code> 执行 <code>NotifyTaskEntity</code>。这说明项目把通知任务抽成了通用能力：成团可以通知，退款也可以通知。</p>
+
+  <h2>深度补充：为什么已成团退款不恢复锁单库存</h2>
+  <p><code>PaidTeam2RefundStrategy.reverseStock</code> 当前只打日志，不恢复 Redis 锁单量。原因是：已成团的队伍已经结束，不应该再把它变成可加入的进行中队伍。</p>
+  <p>未成团退款释放坑位，是因为队伍还在进行中，别人还可以补进来。已成团退款发生在团完成之后，这时队伍生命周期已经进入完成/完成含退单/失败，不再对外开放坑位。</p>
+
+  <h2>深度补充：超时未支付为什么由团购服务扫</h2>
+  <p>商城也有超时关单任务，团购服务也有超时退款任务。它们关注的对象不同：</p>
+  <ul>
+    <li>商城关心 <code>pay_order</code>：支付单等太久没支付，要关闭。</li>
+    <li>团购关心 <code>group_buy_order_list</code>：占了拼团坑但没支付，要释放队伍坑位。</li>
+  </ul>
+  <p>这两个任务都需要，因为商城订单关闭不自动等于团购队伍人数恢复。跨服务状态必须通过接口或消息协调。</p>
+
+  <h2>深度补充：退款链路里的幂等点</h2>
+  <table>
+    <thead>
+    <tr><th>位置</th><th>幂等手段</th><th>防什么</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>UniqueRefundNodeFilter</code></td>
+      <td>订单状态已是 <code>CLOSE</code> 直接返回重复。</td>
+      <td>防止同一订单重复退款。</td>
+    </tr>
+    <tr>
+      <td>数据库更新 SQL</td>
+      <td>带 <code>status = 0/1</code> 条件。</td>
+      <td>防止状态已经变了还重复扣减。</td>
+    </tr>
+    <tr>
+      <td><code>refund2AddRecovery</code></td>
+      <td><code>refund_lock_orderId</code> 的 Redis <code>setNx</code>。</td>
+      <td>防止 MQ 重复消费导致 Redis 库存恢复多次。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <section class="card warn">
+    <h2>深度补充：真实项目还缺什么</h2>
+    <p>当前项目主要讲团购市场内部退款状态。真实支付退款还要对接支付渠道退款接口，比如支付宝退款、退款回调、退款单号、退款失败补偿。也就是说，“团购内部释放坑位”和“支付渠道把钱退给用户”是两件事，生产环境要把两者串成完整退款流程。</p>
+  </section>
+
+  <h2>代码定位：退款逆向功能涉及哪些文件</h2>
+  <p>退款要按订单所处阶段分策略。未支付、已支付未成团、已支付已成团，数据库改法和 Redis 恢复逻辑都不一样。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>看哪部分代码</th><th>这部分代码讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>refundMarketPayOrder</code>。</td>
+      <td>人工或外部系统发起退款时走这个入口。它校验参数后调用退单领域服务。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/job/TimeoutRefundJob.java</code></td>
+      <td><code>@Scheduled</code> 扫描超时未支付订单，逐条组装 <code>TradeRefundCommandEntity</code>。</td>
+      <td>这是自动退款入口。用户占坑后一直不支付，定时任务会把这些坑释放掉。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRefundOrderService.java</code></td>
+      <td><code>refundOrder</code> 执行退单责任链；<code>restoreTeamLockStock</code> 根据 MQ 消息恢复 Redis 锁单量。</td>
+      <td>它是退款总控。一个方法负责发起退款，一个方法负责消费退款成功后的库存恢复。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRefundRuleFilterFactory.java</code></td>
+      <td>组装 <code>DataNodeFilter</code>、<code>UniqueRefundNodeFilter</code>、<code>RefundOrderNodeFilter</code>。</td>
+      <td>退款责任链先加载数据，再防重复退款，最后选择具体退款策略。</td>
+    </tr>
+    <tr>
+      <td><code>DataNodeFilter.java</code></td>
+      <td>查询 <code>MarketPayOrderEntity</code> 和 <code>GroupBuyTeamEntity</code>，放入上下文。</td>
+      <td>要退款，先得知道这笔外部单对应哪个团、哪个订单、当前什么状态。</td>
+    </tr>
+    <tr>
+      <td><code>UniqueRefundNodeFilter.java</code></td>
+      <td>如果订单状态已经是 <code>CLOSE</code>，直接返回重复退款结果。</td>
+      <td>这是幂等。退款请求重复来，不应该重复扣减锁单数或完成数。</td>
+    </tr>
+    <tr>
+      <td><code>RefundOrderNodeFilter.java</code></td>
+      <td>用 <code>RefundTypeEnumVO.getRefundStrategy</code> 根据团状态和订单状态选择策略。</td>
+      <td>这是退款分流。不同状态组合，走不同策略类。</td>
+    </tr>
+    <tr>
+      <td><code>Unpaid2RefundStrategy.java</code></td>
+      <td><code>refundOrder</code> 调用 <code>repository.unpaid2Refund</code>，再发送退款 MQ 通知。</td>
+      <td>未支付未成团，只需要关闭个人子单、减少团队锁单量，并恢复 Redis 可用坑位。</td>
+    </tr>
+    <tr>
+      <td><code>Paid2RefundStrategy.java</code></td>
+      <td><code>refundOrder</code> 调用 <code>repository.paid2Refund</code>。</td>
+      <td>已支付但未成团，不只减锁单量，还要减完成量，因为之前已经结算过。</td>
+    </tr>
+    <tr>
+      <td><code>PaidTeam2RefundStrategy.java</code></td>
+      <td><code>refundOrder</code> 调用 <code>repository.paidTeam2Refund</code>。</td>
+      <td>已成团退款要更谨慎。当前代码不会把已成团队伍重新变成可加入队伍。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>unpaid2Refund</code>、<code>paid2Refund</code>、<code>paidTeam2Refund</code>、<code>refund2AddRecovery</code>、<code>queryTimeoutUnpaidOrderList</code>。</td>
+      <td>这里是真正改数据库和 Redis 恢复量的地方。不同退款策略最终都落到这些仓储方法。</td>
+    </tr>
+    <tr>
+      <td><code>RefundSuccessTopicListener.java</code></td>
+      <td>监听退款成功 MQ，调用 <code>tradeRefundOrderService.restoreTeamLockStock</code>。</td>
+      <td>数据库退款成功后，再通过 MQ 最终恢复 Redis 可用库存。MQ 重试也不会重复恢复，因为后面有 orderId 锁。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_mapper.xml</code>、<code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>unpaid2Refund</code>、<code>paid2Refund</code>、<code>paidTeam2Refund</code>。</td>
+      <td>退款最终靠 SQL 把订单状态改成关闭，并按场景扣减 <code>lock_count/complete_count</code>。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>退款源码主线:
+MarketTradeController.refundMarketPayOrder 或 TimeoutRefundJob
+  -> TradeRefundOrderService.refundOrder
+  -> DataNodeFilter 加载订单和团队
+  -> UniqueRefundNodeFilter 防重复
+  -> RefundOrderNodeFilter 选策略
+  -> Unpaid2Refund/Paid2Refund/PaidTeam2Refund
+  -> TradeRepository 改 group_buy_order/group_buy_order_list
+  -> 写退款通知任务并发 MQ
+  -> RefundSuccessTopicListener 恢复 Redis recovery key</code></pre>
+
+  <p class="footer">上一页：<a href="08-DCC动态配置.html">08-DCC动态配置</a> ｜ 下一页：<a href="10-支付商城和团购市场联动.html">10-支付商城和团购市场联动</a></p>
+</main>
+</body>
+</html>

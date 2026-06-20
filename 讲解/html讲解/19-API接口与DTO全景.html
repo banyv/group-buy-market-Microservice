@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>19-API接口与DTO全景</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#2563eb;--soft:#eff6ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#eff6ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bfdbfe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>19｜API 接口与 DTO 全景：4 个 Controller 和 9 个 DTO</h1>
+    <p>项目对外暴露了哪些 HTTP 接口？请求和响应长什么样？这一页把 4 个 Controller、9 个 DTO、3 个 API 接口类全部列出来。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>DTO 是接口合同——调用方按它传参，服务方按它返回。Controller 是门口接待——校验参数、调用领域服务、组装 DTO 返回。这个项目有 4 个 Controller（3 个业务 + 1 个测试），对外暴露约 6 个接口。</p>
+  </section>
+
+  <h2>4 个 Controller 和所有接口</h2>
+  <table>
+    <thead><tr><th>Controller</th><th>方法</th><th>路径</th><th>HTTP 方法</th><th>干什么</th></tr></thead>
+    <tbody>
+    <tr><td rowspan="1"><code>MarketIndexController</code></td><td><code>queryGroupBuyMarketConfig</code></td><td><code>/api/v1/gbm/index/query_group_buy_market_config</code></td><td>POST</td><td>首页试算：返回团购价、队伍列表、活动统计</td></tr>
+    <tr><td rowspan="3"><code>MarketTradeController</code></td><td><code>lockMarketPayOrder</code></td><td><code>/api/v1/gbm/trade/lock_market_pay_order</code></td><td>POST</td><td>锁单：占坑，返回 orderId 和价格</td></tr>
+    <tr><td><code>settlementMarketPayOrder</code></td><td><code>/api/v1/gbm/trade/settlement_market_pay_order</code></td><td>POST</td><td>结算：支付成功回调，推进成团</td></tr>
+    <tr><td><code>refundMarketPayOrder</code></td><td><code>/api/v1/gbm/trade/refund_market_pay_order</code></td><td>POST</td><td>退款：释放订单和队伍坑位</td></tr>
+    <tr><td rowspan="1"><code>DCCController</code></td><td><code>updateConfig</code></td><td><code>/api/v1/gbm/dcc/update_config</code></td><td>GET</td><td>DCC：动态更新配置（调试用）</td></tr>
+    <tr><td rowspan="1"><code>TestApiClientController</code></td><td><code>test</code></td><td>测试用</td><td>GET</td><td>快速测试接口连通性</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9 个 DTO 和 1 个 Response</h2>
+  <table>
+    <thead><tr><th>DTO</th><th>类别</th><th>关键字段</th></tr></thead>
+    <tbody>
+    <tr><td><code>GoodsMarketRequestDTO</code></td><td>首页请求</td><td>userId, source, channel, goodsId</td></tr>
+    <tr><td><code>GoodsMarketResponseDTO</code></td><td>首页响应</td><td>activityId, Goods(内嵌类,含价格), Team列表, TeamStatistic</td></tr>
+    <tr><td><code>LockMarketPayOrderRequestDTO</code></td><td>锁单请求</td><td>userId, teamId, activityId, goodsId, source, channel, outTradeNo, NotifyConfigVO(内嵌)</td></tr>
+    <tr><td><code>LockMarketPayOrderResponseDTO</code></td><td>锁单响应</td><td>orderId, originalPrice, deductionPrice, payPrice, tradeOrderStatus, teamId</td></tr>
+    <tr><td><code>SettlementMarketPayOrderRequestDTO</code></td><td>结算请求</td><td>userId, source, channel, outTradeNo, outTradeTime</td></tr>
+    <tr><td><code>SettlementMarketPayOrderResponseDTO</code></td><td>结算响应</td><td>userId, teamId, activityId, outTradeNo</td></tr>
+    <tr><td><code>RefundMarketPayOrderRequestDTO</code></td><td>退款请求</td><td>userId, outTradeNo, source, channel</td></tr>
+    <tr><td><code>RefundMarketPayOrderResponseDTO</code></td><td>退款响应</td><td>userId, orderId, teamId, code, info</td></tr>
+    <tr><td><code>NotifyRequestDTO</code></td><td>通知请求</td><td>teamId, outTradeNoList（给下游回调用）</td></tr>
+    <tr><td><code>Response&lt;T&gt;</code></td><td>统一响应</td><td>code(String), info(String), data(T)</td></tr>
+  </tbody>
+  </table>
+
+  <h2>3 个 API Service 接口</h2>
+  <table>
+    <thead><tr><th>接口</th><th>方法</th><th>谁实现</th></tr></thead>
+    <tbody>
+    <tr><td><code>IMarketIndexService</code></td><td><code>queryGroupBuyMarketConfig</code></td><td><code>MarketIndexController</code></td></tr>
+    <tr><td><code>IMarketTradeService</code></td><td><code>lockMarketPayOrder, settlementMarketPayOrder, refundMarketPayOrder</code></td><td><code>MarketTradeController</code></td></tr>
+    <tr><td><code>IDCCService</code></td><td><code>updateConfig</code></td><td><code>DCCController</code></td></tr>
+  </tbody>
+  </table>
+  <p>这些接口定义在 <code>group-buy-market-api</code> 模块，Controller 在 <code>group-buy-market-trigger</code> 模块实现。这是 DDD 分层的体现——API 模块只定义"接口合同"，不关心谁实现。</p>
+
+  <h2>统一 Response 模型</h2>
+  <pre><code>public class Response<T> {
+    private String code;   // "0000"=成功, "E0001"~"E0106"=各类业务错误
+    private String info;   // 中文提示
+    private T data;        // 泛型，按接口不同带上不同的 DTO
+}</code></pre>
+  <p>所有 Controller 方法都返回 <code>Response&lt;XXXDTO&gt;</code>。业务异常在 Controller 的 catch 块里转成统一格式——<code>AppException</code> 的错误码和提示直接放进 Response，未知异常放 <code>UN_ERROR("0001")</code>。</p>
+
+  <h2>接口的异常处理模式</h2>
+  <pre><code>// 每个 Controller 方法的统一模板：
+try {
+    // 1. 日志记录入参
+    // 2. 参数校验（空值直接返回 ILLEGAL_PARAMETER）
+    // 3. 组装领域对象
+    // 4. 调用领域服务
+    // 5. 组装 Response DTO 返回
+} catch (AppException e) {
+    return Response.builder().code(e.getCode()).info(e.getInfo()).build();
+} catch (Exception e) {
+    return Response.builder().code(ResponseCode.UN_ERROR.getCode()).build();
+}</code></pre>
+
+  <p class="footer">上一页：<a href="18-设计模式全景总结.html">18-设计模式全景总结</a> ｜ 下一页：<a href="20-测试用例与调试指南.html">20-测试用例与调试指南</a></p>
+</main>
+</body>
+</html>

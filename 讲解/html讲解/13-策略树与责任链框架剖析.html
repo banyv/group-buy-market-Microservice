@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13-策略树与责任链框架剖析</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#7c3aed;--soft:#f5f3ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#f5f3ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#ddd6fe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>13｜策略树与责任链框架：两个核心设计模式怎么工作的</h1>
+    <p>这个项目用了两个最重要的流程控制框架：策略树（试算）和责任链（锁单/结算/退款）。这一页不重复讲业务，专门讲框架本身怎么设计、怎么跑的。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>策略树像一条流水线，每个工位（节点）处理一件事，处理完传给下一个工位。责任链像安检通道，一关一关过，任何一关不过就拦下来。</p>
+    <p>这两个框架都来自外部扳手组件（cn.bugstack.wrench），作为 JAR 依赖引入。项目代码不包含框架源码，但大量使用了框架。理解使用方式就等于理解了框架。</p>
+  </section>
+
+  <h2>一、策略树：1 条线用了 6 个节点</h2>
+  <p>策略树的执行模板是：每个节点先 <code>multiThread()</code>（并行准备数据），再 <code>doApply()</code>（执行业务逻辑），再通过 <code>nextNode()</code> 决定下一个节点。</p>
+
+  <h3>框架核心概念</h3>
+  <table>
+    <thead><tr><th>概念</th><th>项目里的体现</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>StrategyHandler</code>（框架接口）</td><td>被 <code>AbstractGroupBuyMarketSupport</code> 间接实现</td><td>每个节点都是一个 Handler，规定了"输入→处理→输出→下一节点"的模板。</td></tr>
+    <tr><td><code>AbstractMultiThreadStrategyRouter</code>（框架抽象类）</td><td><code>AbstractGroupBuyMarketSupport</code> 继承它</td><td>提供了多线程模板：先 multiThread 并行加载数据，再 doApply 执行逻辑，再 router 决定下一节点。</td></tr>
+    <tr><td><code>DynamicContext</code></td><td>每个节点的进出参数载体</td><td>一个可变的上下文对象，节点往里写、后面节点往外读。相当于流水线上的"工件"。</td></tr>
+    <tr><td><code>DefaultActivityStrategyFactory</code></td><td>策略树的总入口</td><td>持有 RootNode，外部调它就启动整棵树。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6 个节点的职责和流转</h3>
+  <pre><code>DefaultActivityStrategyFactory.process(request)
+  -> RootNode: 参数校验（userId/source/channel/goodsId 不能为空）
+      -> SwitchNode: 路由分发（当前直接转到 MarketNode）
+          -> MarketNode: 并行查活动折扣 + SKU，选折扣策略算价格
+              -> TagNode: 查 Redis BitSet 判断人群 visible/enable
+                  -> EndNode: 组装 TrialBalanceEntity 返回
+                      -> null（结束）
+
+  任何节点数据缺失 -> ErrorNode: 抛异常终止</code></pre>
+
+  <h3>每个节点的代码骨架都一样</h3>
+  <pre><code>// 以 MarketNode 为例：
+@Component
+public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, DynamicContext, TrialBalanceEntity> {
+
+    @Resource private ThreadPoolExecutor threadPoolExecutor;
+    @Resource private Map<String, IDiscountCalculateService> discountCalculateServiceMap;
+
+    @Override
+    protected void multiThread(MarketProductEntity request, DynamicContext dynamicContext) throws Exception {
+        // 1. 创建两个 FutureTask，并行查询活动和 SKU
+        // 2. 执行两个线程
+        // 3. 超时获取结果，放入 dynamicContext
+    }
+
+    @Override
+    protected TrialBalanceEntity doApply(MarketProductEntity request, DynamicContext dynamicContext) throws Exception {
+        // 1. 从 dynamicContext 取出活动VO和SKUVO
+        // 2. 按 marketPlan 从 Map 里找折扣计算器
+        // 3. 调用 calculator.calculate() 算价格
+        // 4. 结果塞回 dynamicContext
+        return router(request, dynamicContext);  // 返回下一个节点
+    }
+
+    @Override
+    public StrategyHandler<MarketProductEntity, DynamicContext, TrialBalanceEntity> get(
+            MarketProductEntity request, DynamicContext dynamicContext) {
+        // 如果数据不全 → 返回 errorNode
+        // 否则 → 返回 tagNode
+    }
+}</code></pre>
+  <p><strong>关键理解：</strong><code>doApply</code> 返回值并不是最终结果，而是调用 <code>router()</code> 继续往下走。只有最后一个节点（EndNode）返回的结果才是最终输出。</p>
+
+  <h2>二、责任链：3 条链路用了 11 个节点</h2>
+  <p>责任链的核心类是框架提供的 <code>BusinessLinkedList</code>。它不是每个节点持有 next 指针，而是外层循环驱动：遍历 List，每个 filter 返回 null 就继续，返回非 null 就中断。</p>
+
+  <h3>框架核心概念</h3>
+  <table>
+    <thead><tr><th>概念</th><th>项目里的体现</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>BusinessLinkedList</code>（框架）</td><td>每条链都是一个 <code>BusinessLinkedList</code> Bean</td><td>它内部维护了一个 filter 列表，按顺序执行。外层循环 + 内层 filter 的设计让链路和节点解耦。</td></tr>
+    <tr><td><code>ILogicHandler</code>（框架接口）</td><td>每个 Filter 实现这个接口</td><td>每个节点实现 <code>apply(入参, 出参)</code>，返回 null 继续，返回非 null 中断。</td></tr>
+    <tr><td>Factory（项目代码）</td><td><code>TradeLockRuleFilterFactory</code> 等</td><td>负责创建 <code>BusinessLinkedList</code> Bean，按正确顺序组装 filter。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3 条责任链对比</h3>
+  <table>
+    <thead><tr><th>链路</th><th>节点数</th><th>节点顺序</th><th>核心规则</th></tr></thead>
+    <tbody>
+    <tr><td>锁单链</td><td>3</td><td>活动可用 → 用户限购 → 队伍库存</td><td>便宜的校验放前面（查库），有副作用的操作放后面（Redis 抢坑）</td></tr>
+    <tr><td>结算链</td><td>4</td><td>SC 黑名单 → 查锁单 → 支付时间 → 收口</td><td>先排除不合规的请求，再确认订单存在，再校验支付时效</td></tr>
+    <tr><td>退款链</td><td>3</td><td>加载数据 → 防重复 → 选策略</td><td>先查清楚当前状态，再判断该走哪种退款策略</td></tr>
+    </tbody>
+  </table>
+
+  <h3>锁单链的工厂代码</h3>
+  <pre><code>@Component
+public class TradeLockRuleFilterFactory {
+    @Resource private ActivityUsabilityRuleFilter activityUsabilityRuleFilter;
+    @Resource private UserTakeLimitRuleFilter userTakeLimitRuleFilter;
+    @Resource private TeamStockOccupyRuleFilter teamStockOccupyRuleFilter;
+
+    @Bean("tradeRuleFilter")
+    public BusinessLinkedList<TradeLockRuleCommandEntity, DynamicContext, TradeLockRuleFilterBackEntity>
+    tradeRuleFilter() {
+        List<ILogicHandler<...>> filters = new LinkedList<>();
+        filters.add(activityUsabilityRuleFilter);   // 1. 活动是否可用
+        filters.add(userTakeLimitRuleFilter);       // 2. 用户是否超限购
+        filters.add(teamStockOccupyRuleFilter);     // 3. Redis 抢队伍坑位
+        return new BusinessLinkedList<>(filters);
+    }
+}</code></pre>
+
+  <h3>每个 Filter 的代码骨架都一样</h3>
+  <pre><code>// 以 ActivityUsabilityRuleFilter 为例：
+@Component
+public class ActivityUsabilityRuleFilter implements ILogicHandler<...> {
+
+    @Resource private ITradeRepository repository;
+
+    @Override
+    public TradeLockRuleFilterBackEntity apply(TradeLockRuleCommandEntity command,
+                                                DynamicContext dynamicContext) {
+        // 1. 从 command 拿 activityId
+        // 2. 调 repository 查活动状态
+        // 3. 如果活动无效/过期 → 抛 AppException
+        // 4. 把活动信息放进 dynamicContext（供后面的节点用）
+        // 5. return null ← 表示通过，继续下一个节点
+    }
+}</code></pre>
+
+  <p><strong>关键规则：</strong>返回 null = 通过，继续下一个 filter。抛异常或返回非 null = 中断，链停止。这个设计和传统的"每个 handler 有 next 引用"不同——节点不需要知道自己的下游是谁，由 Factory 统一管理顺序。</p>
+
+  <h2>策略树 vs 责任链：什么时候用哪个</h2>
+  <table>
+    <thead><tr><th>对比维度</th><th>策略树</th><th>责任链</th></tr></thead>
+    <tbody>
+    <tr><td>数据流向</td><td>每个节点往里加数据，后面节点用</td><td>每个节点校验规则，可以中断</td></tr>
+    <tr><td>终止方式</td><td>最后一个节点返回结果</td><td>任一节点抛异常或返回非 null</td></tr>
+    <tr><td>并行能力</td><td>每个节点可以并行加载数据（multiThread）</td><td>串行执行</td></tr>
+    <tr><td>适合场景</td><td>数据组装、逐步计算、多步骤构建</td><td>多规则校验、层层过滤、准入判断</td></tr>
+    <tr><td>项目用法</td><td>首页试算：查活动→查SKU→算价格→判人群→打包</td><td>锁单/结算/退款：逐一过规则</td></tr>
+  </tbody>
+  </table>
+
+  <div class="card soft">
+    <h3>面试速记</h3>
+    <p><strong>问：策略树和责任链有什么区别？</strong><br>答：策略树用于数据组装类流程，节点之间协作构建最终结果，支持多线程并行加载数据。责任链用于规则校验类流程，每个节点是独立判断，任一节点不通过就中断。两个框架都来自扳手组件，节点的顺序由 Factory 统一管理，新增节点不需要改已有的节点代码。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="12-项目启动与配置详解.html">12-项目启动与配置详解</a> ｜ 下一页：<a href="14-多线程异步加载与线程池.html">14-多线程异步加载与线程池</a></p>
+</main>
+</body>
+</html>

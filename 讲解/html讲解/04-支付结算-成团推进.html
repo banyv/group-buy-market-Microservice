@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04-支付结算-成团推进</title>
+  <style>
+    :root { --bg:#f6f8fb; --panel:#fff; --ink:#1f2937; --muted:#64748b; --line:#d8e0ea; --accent:#b45309; --soft:#fff7ed; --warn:#fef2f2; --code:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.78; }
+    .page { max-width:1160px; margin:0 auto; padding:32px 20px 56px; }
+    header { background:linear-gradient(135deg,#ffffff 0%,#fff7ed 100%); border:1px solid var(--line); border-radius:8px; padding:26px 30px; margin-bottom:22px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.25; }
+    h2 { margin:34px 0 14px; font-size:22px; border-left:5px solid var(--accent); padding-left:10px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    a { color:var(--accent); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    code { font-family:Consolas,"JetBrains Mono",monospace; background:#eef2f7; padding:2px 5px; border-radius:4px; color:#0f172a; }
+    pre { overflow-x:auto; background:var(--code); color:#e5e7eb; padding:16px; border-radius:8px; line-height:1.65; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:14px 0; }
+    .soft { background:var(--soft); border-color:#fed7aa; }
+    .warn { background:var(--warn); border-color:#fecaca; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th,td { border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+    th { background:#f1f5f9; text-align:left; }
+    .nav { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .footer { margin-top:34px; color:var(--muted); font-size:14px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} h1{font-size:25px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>04｜支付结算：把“占坑订单”推进成“有效成交”</h1>
+    <p>锁单只是占坑，支付成功以后还要结算。结算要做校验、改个人订单、推进队伍进度，如果刚好满员，还要生成通知任务。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话总结</h2>
+    <p>结算就是“用户真的付钱了，把之前占的坑变成正式成交”。如果这是最后一个需要付款的人，系统就宣布成团，并写一条通知任务，让下游知道这批订单可以继续处理。</p>
+  </section>
+
+  <h2>结算入口</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>项目</th>
+      <th>内容</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Controller</td>
+      <td><code>MarketTradeController.settlementMarketPayOrder</code></td>
+    </tr>
+    <tr>
+      <td>接口地址</td>
+      <td><code>POST /api/v1/gbm/trade/settlement_market_pay_order</code></td>
+    </tr>
+    <tr>
+      <td>入参重点</td>
+      <td><code>userId</code>、<code>source</code>、<code>channel</code>、<code>outTradeNo</code>、<code>outTradeTime</code></td>
+    </tr>
+    <tr>
+      <td>领域服务</td>
+      <td><code>TradeSettlementOrderService.settlementMarketPayOrder</code></td>
+    </tr>
+    <tr>
+      <td>仓储事务</td>
+      <td><code>TradeRepository.settlementMarketPayOrder</code></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>结算总流程</h2>
+  <pre><code>MarketTradeController.settlementMarketPayOrder()
+  -> 参数校验
+  -> 组装 TradePaySuccessEntity(userId, source, channel, outTradeNo, outTradeTime)
+  -> TradeSettlementOrderService.settlementMarketPayOrder()
+      -> 结算责任链校验
+      -> 组装 GroupBuyTeamSettlementAggregate
+      -> TradeRepository.settlementMarketPayOrder()
+          -> 个人子单 status: 0 -> 1
+          -> 拼团主单 complete_count + 1
+          -> 如果这次刚好满员: 主单 status -> 1，插入 notify_task
+      -> 如果有 notify_task: 线程池异步立刻通知一次
+  -> 返回 teamId/activityId/outTradeNo</code></pre>
+
+  <h2>结算链路涉及的所有领域对象</h2>
+  <table>
+    <thead><tr><th>对象</th><th>位置</th><th>类型</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>TradePaySuccessEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>支付成功事件：userId、source、channel、outTradeNo、outTradeTime（支付时间）。Controller 收到支付回调后包装成这样传给结算服务。</td></tr>
+    <tr><td><code>TradeSettlementRuleCommandEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>结算责任链入参：userId、source、channel、outTradeNo、outTradeTime。</td></tr>
+    <tr><td><code>TradeSettlementRuleFilterBackEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>结算责任链出参：teamId、activityId、targetCount、completeCount、notifyConfig，以及 outTradeNoList。</td></tr>
+    <tr><td><code>GroupBuyTeamSettlementAggregate</code></td><td><code>domain/trade/model/aggregate/</code></td><td>Aggregate</td><td>结算聚合：拼团队伍信息 + 用户支付成功信息 + 通知配置，打包给仓储做事务更新。</td></tr>
+    <tr><td><code>TradePaySettlementEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td><strong>结算最终返回值</strong>：source、channel、userId、teamId、activityId、outTradeNo。Controller 用它来组装 SettlementMarketPayOrderResponseDTO 返回给调用方。</td></tr>
+    <tr><td><code>MarketPayOrderEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>查出来的锁单记录：userId、outTradeNo、orderId、teamId、status、价格。</td></tr>
+    <tr><td><code>GroupBuyTeamEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>队伍实体：teamId、activityId、targetCount、lockCount、completeCount、status、有效期。</td></tr>
+    <tr><td><code>NotifyTaskEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>通知任务实体：activityId、teamId、notifyType、notifyUrl、notifyMq、parameterJson、uuid。</td></tr>
+    <tr><td><code>NotifyConfigVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>VO</td><td>通知配置：notifyType（HTTP/MQ）、notifyUrl、notifyMq routingKey。锁单时由商城传来。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>结算责任链每个节点的输入输出</h2>
+  <pre><code>SCRuleFilter:
+  输入: source, channel
+  处理: 调 DCCService.isSCBlackIntercept(source, channel)
+  输出: 命中则中断返回 E0004
+
+OutTradeNoRuleFilter:
+  输入: userId, outTradeNo
+  处理: 查 MarketPayOrderEntity，找到对应锁单
+  输出: 没找到则抛 E0002
+
+SettableRuleFilter:
+  输入: outTradeTime, team.validEndTime
+  处理: 比较支付时间是否超过团有效期
+  输出: 超时则抛 E0003
+
+EndRuleFilter:
+  输入: 上面各节点的输出
+  处理: 收口 teamId、targetCount、completeCount、notifyConfig、outTradeNoList
+  输出: TradeSettlementRuleFilterBackEntity</code></pre>
+
+  <table>
+    <thead>
+    <tr>
+      <th>节点</th>
+      <th>检查什么</th>
+      <th>失败后意味着什么</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>SCRuleFilter</code></td>
+      <td>source + channel 是否在 DCC 渠道黑名单中。</td>
+      <td>这个渠道来的支付不允许结算。</td>
+    </tr>
+    <tr>
+      <td><code>OutTradeNoRuleFilter</code></td>
+      <td>根据用户和外部单号查锁单记录。</td>
+      <td>没锁过单，不能凭空结算。</td>
+    </tr>
+    <tr>
+      <td><code>SettableRuleFilter</code></td>
+      <td>支付时间是否超过拼团有效期。</td>
+      <td>付晚了，团已经过期，不能算入成团。</td>
+    </tr>
+    <tr>
+      <td><code>EndRuleFilter</code></td>
+      <td>收口上下文，返回结算所需的队伍信息。</td>
+      <td>为后面的事务聚合准备完整数据。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>事务里改了哪些表</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>第一步：个人子单支付完成</h3>
+      <p>更新 <code>group_buy_order_list</code>：</p>
+      <pre><code>set status = 1,
+    out_trade_time = 支付时间
+where out_trade_no = ?
+  and user_id = ?
+  and status = 0</code></pre>
+      <p>这里的 <code>status = 0</code> 是防重条件，避免重复结算同一笔订单。</p>
+    </div>
+    <div class="card">
+      <h3>第二步：队伍完成数 +1</h3>
+      <p>更新 <code>group_buy_order</code>：</p>
+      <pre><code>set complete_count = complete_count + 1
+where team_id = ?
+  and complete_count < target_count</code></pre>
+      <p>这一步表示“又有一个占坑用户真正付款了”。</p>
+    </div>
+  </div>
+
+  <h2>什么时候才算成团</h2>
+  <p>当前源码判断：</p>
+  <pre><code>if (targetCount - completeCount == 1) {
+  update group_buy_order set status = 1
+  query outTradeNoList
+  insert notify_task
+}</code></pre>
+  <p>注意这里的 <code>completeCount</code> 来自结算责任链查出来的旧队伍数据。假设目标 2 人，当前已完成 1 人，那么这次支付就是最后一人，所以 <code>targetCount - completeCount == 1</code>。</p>
+
+  <h2>成团后为什么要写 notify_task</h2>
+  <p>因为交易完成和下游收到通知不是一回事。数据库里先把成团这件事记下来，再尝试通知。就算通知失败，也能靠任务表补偿。</p>
+  <table>
+    <thead>
+    <tr>
+      <th>字段</th>
+      <th>含义</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>activity_id</code>、<code>team_id</code></td>
+      <td>哪一个活动、哪一个团成团了。</td>
+    </tr>
+    <tr>
+      <td><code>notify_type</code></td>
+      <td>通知方式：HTTP 或 MQ。</td>
+    </tr>
+    <tr>
+      <td><code>notify_mq</code>、<code>notify_url</code></td>
+      <td>不同通知方式需要的地址或 routing key。</td>
+    </tr>
+    <tr>
+      <td><code>notify_status = 0</code></td>
+      <td>待执行。</td>
+    </tr>
+    <tr>
+      <td><code>parameter_json</code></td>
+      <td>通知内容，当前主要放 <code>teamId</code> 和 <code>outTradeNoList</code>。</td>
+    </tr>
+    <tr>
+      <td><code>uuid</code></td>
+      <td>通知任务唯一标识，避免重复任务。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>为什么结算后还开线程池通知一次</h2>
+  <p><code>TradeSettlementOrderService</code> 拿到 <code>notifyTaskEntity</code> 后，会用 <code>threadPoolExecutor.execute</code> 异步调用 <code>tradeTaskService.execNotifyJob(notifyTaskEntity)</code>。</p>
+  <p>这表示成团后马上通知一次，提高时效性。即使这次失败，任务表里仍然有记录，后面 <code>GroupBuyNotifyJob</code> 还会补偿。</p>
+
+  <section class="card warn">
+    <h2>容易看错的点</h2>
+    <p><strong>1. lock_count 和 complete_count 不一样。</strong> lock_count 是占坑人数；complete_count 是实际支付成功人数。</p>
+    <p><strong>2. 子单完成不等于整团完成。</strong> 个人支付成功，只能让 complete_count 加 1。只有达到目标人数，主单才完成。</p>
+    <p><strong>3. 通知任务只在成团时生成。</strong> 还没成团时，结算只更新个人订单和队伍完成数，不会通知下游“成团”。</p>
+  </section>
+
+  <h2>看源码路线</h2>
+  <ol>
+    <li><code>MarketTradeController.settlementMarketPayOrder</code>：看支付回调进入团购侧的入口。</li>
+    <li><code>TradeSettlementOrderService.settlementMarketPayOrder</code>：看责任链、聚合对象、异步通知。</li>
+    <li><code>TradeSettlementRuleFilterFactory</code>：看结算责任链节点顺序。</li>
+    <li><code>SCRuleFilter</code>、<code>OutTradeNoRuleFilter</code>、<code>SettableRuleFilter</code>、<code>EndRuleFilter</code>：逐个看校验点。</li>
+    <li><code>TradeRepository.settlementMarketPayOrder</code>：看数据库事务和成团判断。</li>
+    <li><code>notify_task_mapper.xml</code>：看通知任务的状态流转。</li>
+  </ol>
+
+  <h2>深度补充：结算为什么不能省略</h2>
+  <p>锁单只是“占坑”，支付成功才是“成交”。如果没有结算这一步，系统只知道有多少人占了坑，不知道有多少人真的付款。团购判断是否成团，必须看 <code>complete_count</code>，不能看 <code>lock_count</code>。</p>
+  <p>举个例子：2 人团，A 和 B 都锁单了，<code>lock_count=2</code>。如果 B 一直没付款，这个团不能成团。如果系统只看锁单数，就会错误成团。所以结算一定要在支付成功后推进。</p>
+
+  <h2>深度补充：结算责任链和锁单责任链为什么不同</h2>
+  <p>锁单是在付款前，重点是活动、限购、队伍坑位；结算是在付款后，重点是这笔付款是否能被团购市场承认。</p>
+  <table>
+    <thead>
+    <tr><th>链路</th><th>发生时间</th><th>重点问题</th><th>典型节点</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>锁单责任链</td>
+      <td>用户创建支付单前</td>
+      <td>能不能占坑？</td>
+      <td>活动可用、限购、队伍库存。</td>
+    </tr>
+    <tr>
+      <td>结算责任链</td>
+      <td>用户支付成功后</td>
+      <td>这笔付款能不能算进拼团？</td>
+      <td>渠道黑名单、订单存在、支付是否超时。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：为什么要检查支付时间</h2>
+  <p><code>SettableRuleFilter</code> 会比较支付时间和队伍有效期。这个设计很重要。假设团有效期是 30 分钟，用户第 31 分钟才支付成功。如果仍然让他结算，可能会导致已经过期的团重新成团，破坏活动规则。</p>
+  <p>所以支付成功不等于一定可以结算。支付成功只是外部支付渠道告诉商城“钱到了”；团购市场还要根据自己的队伍有效期判断这笔钱能不能算进团。</p>
+
+  <h2>深度补充：为什么用旧 completeCount 判断最后一人</h2>
+  <p>当前代码里判断成团是：</p>
+  <pre><code>if (targetCount - completeCount == 1) {
+  updateOrderStatus2COMPLETE(teamId)
+  insert notify_task
+}</code></pre>
+  <p>这里的 <code>completeCount</code> 是结算前查出来的旧值。假设目标 3 人，当前已支付 2 人，这次支付是第 3 人。那么结算前 <code>targetCount - completeCount = 1</code>，说明“再来这一人就满了”。所以这次结算后要把主单状态改成完成。</p>
+  <p>如果你用结算后的 completeCount，也可以判断 <code>completeCount == targetCount</code>。项目选择旧值判断，本质是一样的，但阅读时要记住它拿的是结算前上下文。</p>
+
+  <h2>深度补充：事务里为什么先改子单再改主单</h2>
+  <p>结算时先把个人子单从 <code>status=0</code> 改成 <code>status=1</code>，再让主单 <code>complete_count + 1</code>。这个顺序符合业务语义：先确认“这个人付款成功”，再推进“这个团多了一个完成人”。</p>
+  <p>如果先加主单完成数，后改子单失败，就会出现团进度增加了，但找不到对应的个人完成订单。事务可以回滚，但代码顺序仍然应该表达清楚业务因果。</p>
+
+  <h2>深度补充：为什么成团通知不放在事务里直接发</h2>
+  <p>如果在数据库事务里直接发 HTTP 或 MQ，会有几个问题：</p>
+  <ol>
+    <li>外部调用慢，会拖长数据库事务时间。</li>
+    <li>外部调用成功了，但数据库事务后面回滚，会出现“下游收到成团，但本地没成团”。</li>
+    <li>外部调用失败了，数据库到底回滚还是提交，会很难取舍。</li>
+  </ol>
+  <p>所以项目先在事务里写 <code>notify_task</code>，事务提交后再异步执行通知。这是本地消息表思想：本地状态和待发送消息在同一个事务里落库，后面慢慢投递。</p>
+
+  <section class="card warn">
+    <h2>深度补充：结算链路常见坑</h2>
+    <p><strong>1. 支付成功回调可能重复。</strong> 所以更新子单时带 <code>status=0</code> 条件，防止重复结算。</p>
+    <p><strong>2. 成团通知可能失败。</strong> 所以写 <code>notify_task</code>，不是只靠一次 HTTP/MQ。</p>
+    <p><strong>3. 渠道黑名单放在结算链路很有现实意义。</strong> 某些渠道可能临时风控，付款到了也不让进入团购结算。</p>
+    <p><strong>4. 结算返回成功不等于下游已收到成团通知。</strong> 通知是后续异步投递。</p>
+  </section>
+
+  <h2>代码定位：支付结算功能涉及哪些文件</h2>
+  <p>结算的核心是把“已锁单未支付”推进成“已支付完成”，并判断这次支付是不是最后一人。看源码时要把入口、责任链、事务 SQL、通知任务一起看。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>哪部分代码实现结算</th><th>大白话讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-api/src/main/java/cn/bugstack/api/IMarketTradeService.java</code></td>
+      <td><code>settlementMarketPayOrder</code> 方法定义。</td>
+      <td>这是支付成功后，外部商城通知团购市场“钱到了”的接口合同。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>settlementMarketPayOrder</code>：校验 <code>userId/source/channel/outTradeNo/outTradeTime</code>，组装 <code>TradePaySuccessEntity</code>。</td>
+      <td>入口层不直接改表，只把支付成功事件翻译成领域对象，交给结算服务处理。</td>
+    </tr>
+    <tr>
+      <td><code>TradeSettlementOrderService.java</code></td>
+      <td><code>settlementMarketPayOrder</code>：执行结算责任链，组装 <code>GroupBuyTeamSettlementAggregate</code>，调用仓储事务。</td>
+      <td>这是结算总控。它先确认这笔支付能不能被团购承认，再真正推进团队状态。</td>
+    </tr>
+    <tr>
+      <td><code>TradeSettlementRuleFilterFactory.java</code></td>
+      <td>组装 <code>SCRuleFilter</code>、<code>OutTradeNoRuleFilter</code>、<code>SettableRuleFilter</code>、<code>EndRuleFilter</code>。</td>
+      <td>结算责任链和锁单责任链不同。锁单看活动和坑位，结算看渠道、订单、支付时间和团队状态。</td>
+    </tr>
+    <tr>
+      <td><code>SCRuleFilter.java</code></td>
+      <td><code>apply</code> 里调用 <code>repository.isSCBlackIntercept(source, channel)</code>。</td>
+      <td>这是渠道黑名单校验。某个来源渠道被临时拦截，支付成功也不继续结算。</td>
+    </tr>
+    <tr>
+      <td><code>OutTradeNoRuleFilter.java</code></td>
+      <td>按 <code>userId + outTradeNo</code> 查询锁单记录。</td>
+      <td>它确认“这笔支付到底对应哪条锁单”。没有锁单记录，就不能凭空结算。</td>
+    </tr>
+    <tr>
+      <td><code>SettableRuleFilter.java</code></td>
+      <td>比较支付时间和团队有效期。</td>
+      <td>用户太晚支付时，团可能已经过期。这个节点负责挡住过期支付。</td>
+    </tr>
+    <tr>
+      <td><code>EndRuleFilter.java</code></td>
+      <td>把团队信息、目标人数、已完成人数、通知配置收口到返回对象。</td>
+      <td>责任链前面查到的数据，最后在这里整理好，给后面的事务更新用。</td>
+    </tr>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>settlementMarketPayOrder</code>：更新子单完成、主单完成数 +1、满员时更新团状态并插入 <code>notify_task</code>。</td>
+      <td>这里是真正改数据库的地方，也是事务边界。个人订单、团队进度、通知任务要保持一致。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>updateOrderStatus2COMPLETE</code>。</td>
+      <td>把个人子单从 <code>CREATE</code> 改成 <code>COMPLETE</code>，通常会带旧状态条件防重复结算。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>updateAddCompleteCount</code>、<code>updateOrderStatus2COMPLETE</code>。</td>
+      <td>先让 <code>complete_count + 1</code>，最后一人支付时再把团队状态改为完成。</td>
+    </tr>
+    <tr>
+      <td><code>notify_task_mapper.xml</code></td>
+      <td><code>insert</code> 新增成团通知任务。</td>
+      <td>成团后不直接依赖一次 HTTP/MQ，而是先落任务表，后续可补偿。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>结算源码主线:
+MarketTradeController.settlementMarketPayOrder
+  -> TradeSettlementOrderService.settlementMarketPayOrder
+  -> SCRuleFilter 渠道黑名单
+  -> OutTradeNoRuleFilter 查锁单
+  -> SettableRuleFilter 校验支付时间
+  -> EndRuleFilter 收口团队信息
+  -> TradeRepository.settlementMarketPayOrder
+  -> 子单 COMPLETE + 主单 complete_count + 1
+  -> 满员则 group_buy_order 完成 + notify_task 插入</code></pre>
+
+  <p class="footer">上一页：<a href="03-锁单-责任链和事务.html">03-锁单-责任链和事务</a> ｜ 下一页：<a href="05-通知任务-HTTP-MQ-补偿.html">05-通知任务-HTTP-MQ-补偿</a></p>
+</main>
+</body>
+</html>

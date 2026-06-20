@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>31-部署运维配置详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#4f46e5;--soft:#eef2ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#eef2ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#c7d2fe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>31｜部署运维配置详解：Docker、Nginx、Prometheus、Grafana、ELK</h1>
+    <p>代码写完了不代表项目能跑。这一页把 <code>docs/dev-ops/</code> 下所有配置文件拆开讲——Docker Compose 怎么编排容器、Prometheus 怎么采集指标、Grafana 怎么展示、ELK 怎么收日志、Nginx 怎么服务前端。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>开发环境靠本地 IDEA 启动，但演示和生产环境靠 Docker Compose 编排。用 docker-compose 一条命令能把 MySQL、Redis、RabbitMQ、Prometheus、Grafana 全拉起来。应用本身也打成 Docker 镜像，通过 docker-compose-app.yml 部署。</p>
+  </section>
+
+  <h2>一、所有运维配置文件清单</h2>
+  <table>
+    <thead><tr><th>文件</th><th>位置</th><th>干什么</th></tr></thead>
+    <tbody>
+    <tr><td><code>docker-compose-environment.yml</code></td><td><code>docs/dev-ops/</code></td><td>启动基础设施：MySQL、Redis、phpMyAdmin、Redis Commander</td></tr>
+    <tr><td><code>docker-compose-app.yml</code></td><td><code>docs/dev-ops/</code></td><td>启动团购市场应用容器</td></tr>
+    <tr><td><code>compose-grafana-aliyun.yml</code></td><td><code>docs/dev-ops/</code></td><td>启动 Prometheus + Grafana + Grafana MCP 监控栈</td></tr>
+    <tr><td><code>prometheus/prometheus.yml</code></td><td><code>docs/dev-ops/prometheus/</code></td><td>Prometheus 抓取配置：每 15 秒抓一次团购市场指标</td></tr>
+    <tr><td><code>grafana/grafana.ini</code></td><td><code>docs/dev-ops/grafana/</code></td><td>Grafana 服务器配置：端口 4000、MySQL 存储</td></tr>
+    <tr><td><code>grafana/provisioning/datasources/datasource.yml</code></td><td><code>docs/dev-ops/grafana/provisioning/</code></td><td>Grafana 自动配置 Prometheus 数据源</td></tr>
+    <tr><td><code>mysql/sql/group_buy_market.sql</code></td><td><code>docs/dev-ops/mysql/sql/</code></td><td>建库建表 + 种子数据（活动 100123、折扣 25120207）</td></tr>
+    <tr><td><code>app/start.sh</code>、<code>stop.sh</code></td><td><code>docs/dev-ops/app/</code></td><td>启动/停止团购市场应用容器</td></tr>
+    <tr><td><code>nginx/html/*</code></td><td><code>docs/dev-ops/nginx/html/</code></td><td>团购前端静态文件（Nginx 服务）</td></tr>
+    <tr><td><code>docker-compose-environment-aliyun.yml</code></td><td><code>docs/dev-ops/</code></td><td>阿里云镜像版（国内拉镜像更快）</td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、docker-compose-environment.yml —— 基础设施</h2>
+  <pre><code>version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0.32
+    ports: "13306:3306"                # 宿主机 13306 映射到容器 3306
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+    volumes:
+      - ./mysql/sql:/docker-entrypoint-initdb.d  # 启动时自动执行建表 SQL
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.1
+    ports: "8899:80"                   # 浏览器访问 localhost:8899 管理数据库
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+
+  redis:
+    image: redis:6.2
+    ports: "16379:6379"               # 宿主机 16379 映射到容器 6379
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    ports: "8081:8081"                # 浏览器访问 localhost:8081 查看 Redis 数据
+    environment:
+      REDIS_HOSTS: local:redis:6379</code></pre>
+
+  <h2>三、docker-compose-app.yml —— 应用部署</h2>
+  <pre><code>version: '3.8'
+services:
+  group-buy-market:
+    image: system/group-buy-market:1.0-SNAPSHOT  # 本地构建的镜像
+    container_name: group-buy-market
+    ports: "8091:8091"
+    volumes:
+      - ./log:/data/log               # 日志挂载到宿主机
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"               # 单个日志文件最大 10MB
+        max-file: "3"                 # 最多保留 3 个日志文件
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge</code></pre>
+
+  <h2>四、Prometheus —— 指标采集</h2>
+  <pre><code># prometheus.yml
+global:
+  scrape_interval: 15s                # 每 15 秒抓一次
+
+scrape_configs:
+  - job_name: 'group-buy-market-app'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['36.133.45.36:8091']  # 团购市场地址（线上云服务器）</code></pre>
+  <p>关键：Spring Boot 的 <code>/actuator/prometheus</code> 端点需要开启。yml 里已经配了 <code>management.endpoints.web.exposure.include: "*"</code> 和 <code>metrics.export.prometheus.enabled: true</code>。所以 Prometheus 每 15 秒来抓一次数据，包括 JVM 内存、线程池、HTTP 请求耗时等。</p>
+
+  <h2>五、Grafana —— 可视化面板</h2>
+  <pre><code># grafana.ini
+[server]
+http_port = 4000                      # Grafana 跑在 4000 端口
+
+[database]
+type = mysql
+host = "host.docker.internal:3306"    # 用宿主机 MySQL（Grafana 自己的数据库）
+name = grafana
+user = root
+password = 20001015
+
+# datasource.yml（自动配置数据源）
+datasources:
+  - name: Prometheus
+    type: prometheus
+    url: http://prometheus:9090        # 指向同网络下的 Prometheus 容器
+    isDefault: true</code></pre>
+
+  <h2>六、compose-grafana-aliyun.yml —— 监控栈</h2>
+  <pre><code>services:
+  prometheus:
+    image: registry.cn-hangzhou.aliyuncs.com/.../prometheus:2.47.2
+    ports: "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: registry.cn-hangzhou.aliyuncs.com/.../grafana:10.2.0
+    ports: "4000:4000", "3000:3000"
+    volumes:
+      - ./grafana:/var/lib/grafana
+
+  grafana-mcp-server:
+    image: grafana-mcp-server:latest
+    ports: "8000:8000"
+    environment:
+      GRAFANA_URL: http://grafana:4000
+      GRAFANA_API_KEY: glsa_xxx      # API Key 用于 AI MCP 自动分析</code></pre>
+
+  <h2>七、ELK 日志收集</h2>
+  <p>项目 yml 里配了 Logstash 地址（<code>logstash.host: 36.133.45.36</code>），日志通过 <code>logstash-logback-encoder</code> 发送到 ELK：</p>
+  <pre><code>应用 → Logstash（36.133.45.36:5044）→ Elasticsearch → Kibana 查询
+
+logback-spring.xml 里配置了 LogstashAppender，
+按 JSON 格式输出日志（含 traceId、timestamp、level、message）</code></pre>
+
+  <h2>八、MySQL 种子数据 —— 让项目跑起来的最小数据集</h2>
+  <pre><code>-- group_buy_market.sql
+CREATE DATABASE IF NOT EXISTS group_buy_market DEFAULT CHARSET utf8mb4;
+
+CREATE TABLE group_buy_activity (
+    activity_id BIGINT PRIMARY KEY,
+    activity_name VARCHAR(64),
+    discount_id VARCHAR(16),
+    target INT COMMENT '目标成团人数',
+    valid_time INT COMMENT '有效期(分钟)',
+    status INT DEFAULT 0,
+    start_time DATETIME, end_time DATETIME,
+    tag_id VARCHAR(16), tag_scope VARCHAR(16)
+);
+
+INSERT INTO group_buy_activity VALUES(
+    100123, '测试活动', '25120207', 1, 15, 1, '2025-01-01', '2030-12-31', NULL, NULL
+);
+
+CREATE TABLE group_buy_discount (
+    discount_id VARCHAR(16) PRIMARY KEY,
+    discount_name VARCHAR(32),
+    discount_type INT DEFAULT 0,
+    market_plan VARCHAR(4) COMMENT 'ZJ=直减, MJ=满减, N=N元购',
+    market_expr VARCHAR(128) COMMENT '折扣表达式',
+    tag_id VARCHAR(16)
+);
+
+INSERT INTO group_buy_discount VALUES(
+    '25120207', '直减20元', 0, 'ZJ', '20', NULL
+);</code></pre>
+  <p>这条种子数据让项目有了一个基础测试活动：目标 1 人成团，直减 20 元，有效期 15 分钟。</p>
+
+  <h2>九、完整启动流程</h2>
+  <pre><code># 1. 启动基础设施
+docker-compose -f docker-compose-environment.yml up -d
+# → MySQL(13306) + Redis(16379) + phpMyAdmin(8899) + Redis Commander(8081)
+
+# 2. 构建应用镜像
+mvn clean package -DskipTests
+docker build -t system/group-buy-market:1.0-SNAPSHOT .
+
+# 3. 启动应用
+docker-compose -f docker-compose-app.yml up -d
+# → 团购市场(8091)
+
+# 4. 启动监控栈（可选）
+docker-compose -f compose-grafana-aliyun.yml up -d
+# → Prometheus(9090) + Grafana(4000)
+
+# 5. 启动 Nginx 服务前端
+# 把 docs/dev-ops/nginx/html/ 配为 Nginx 的 root 目录
+# 浏览器访问 index.html</code></pre>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：项目怎么部署的？</strong><br>答：用 Docker Compose 编排。基础设施（MySQL 8.0、Redis 6.2、RabbitMQ）一个 compose 文件，应用镜像一个 compose 文件，监控栈（Prometheus 2.47 + Grafana 10.2 + MCP Server）一个 compose 文件。Prometheus 每 15 秒从 /actuator/prometheus 抓 JVM 和业务指标，Grafana 用 MySQL 存储仪表板配置。日志通过 Logstash 上报 ELK，按 traceId 串联完整请求链路。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="30-商城测试用例详解.html">30-商城测试用例详解</a> ｜ 下一页：<a href="32-Maven多模块依赖与框架装配.html">32-Maven多模块依赖与框架装配</a></p>
+</main>
+</body>
+</html>

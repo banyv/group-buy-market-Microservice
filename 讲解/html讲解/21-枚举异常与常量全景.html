@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>21-枚举异常与常量全景</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0e7490;--soft:#ecfeff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfeff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#a5f3fc}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>21｜枚举、异常、常量：项目的"基本词汇表"</h1>
+    <p>types 模块只有 7 个文件，却是全项目引用最多的模块。每一个 Controller、Service、Repository 都在用它。这一页把每个枚举和常量的含义讲清楚。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>如果把项目比成一本书，types 模块就是书里的"标点符号和基本词汇"——ResponseCode 告诉调用方"发生了什么"，AppException 让业务层能优雅地报错，各种枚举让业务状态有了统一的名字。没有它们，代码里全是魔法数字和字符串。</p>
+  </section>
+
+  <h2>ResponseCode —— 20 个错误码全集</h2>
+  <pre><code>public enum ResponseCode {
+    // 通用错误码
+    SUCCESS("0000", "成功"),
+    UN_ERROR("0001", "未知失败"),
+    ILLEGAL_PARAMETER("0002", "非法参数"),
+    INDEX_EXCEPTION("0003", "唯一索引冲突"),
+    UPDATE_ZERO("0004", "更新记录为0"),
+    HTTP_EXCEPTION("0005", "HTTP接口调用异常"),
+    RATE_LIMITER("0006", "接口限流"),
+
+    // 业务错误码 —— 试算
+    E0001("E0001", "不存在对应的折扣计算服务"),
+    E0002("E0002", "无拼团营销配置"),
+
+    // 业务错误码 —— DCC
+    E0003("E0003", "拼团活动降级拦截"),
+    E0004("E0004", "拼团活动切量拦截"),
+
+    // 业务错误码 —— 锁单
+    E0005("E0005", "拼团组队失败，记录更新为0"),
+    E0006("E0006", "拼团组队完结，锁单量已达成"),
+    E0007("E0007", "拼团人群限定，不可参与"),
+    E0008("E0008", "拼团组队失败，缓存库存不足"),
+
+    // 业务错误码 —— 锁单责任链
+    E0101("E0101", "拼团活动未生效"),
+    E0102("E0102", "不在拼团活动有效时间内"),
+    E0103("E0103", "当前用户参与此拼团次数已达上限"),
+
+    // 业务错误码 —— 结算
+    E0104("E0104", "不存在的外部交易单号或用户已退单"),
+    E0105("E0105", "SC渠道黑名单拦截"),
+    E0106("E0106", "订单交易时间不在拼团有效时间范围内"),
+}</code></pre>
+  <p>错误码命名规律：<code>000x</code> 是通用/技术类错误，<code>E00xx</code> 是主链路业务错误，<code>E01xx</code> 是责任链校验错误。从错误码就能判断大概是哪个环节出了问题。</p>
+
+  <h2>AppException —— 业务异常的载体</h2>
+  <pre><code>public class AppException extends RuntimeException {
+    private String code;  // 来自 ResponseCode 的 code
+    private String info;  // 来自 ResponseCode 的 info
+
+    public AppException(ResponseCode responseCode) {
+        this.code = responseCode.getCode();
+        this.info = responseCode.getInfo();
+    }
+
+    public AppException(String message) {
+        this.code = ResponseCode.UN_ERROR.getCode();
+        this.info = message;
+    }
+}</code></pre>
+  <p>两种构造方式：① 传 <code>ResponseCode</code> 枚举，自动带 code+info；② 传自定义字符串，code 用 <code>UN_ERROR</code>。业务层抛 <code>throw new AppException(ResponseCode.E0006)</code>，Controller 层 catch 后直接 <code>e.getCode()/e.getInfo()</code> 转成 Response 返回。</p>
+
+  <h2>Constants —— 全局常量</h2>
+  <pre><code>public class Constants {
+    public static final String SPLIT = ",";       // 分隔符（折扣表达式、黑名单都用它拆）
+    public static final String UNDERLINE = "_";   // 下划线（Redis key 拼接用）
+}</code></pre>
+  <p>只有两个常量，但全项目都在用。<code>SPLIT</code> 被满减折扣（拆 "100,20"）、DCC 黑名单（拆 "s02c02,s03c03"）共用。<code>UNDERLINE</code> 用来拼 Redis key。</p>
+
+  <h2>5 个业务枚举</h2>
+  <table>
+    <thead><tr><th>枚举</th><th>模块</th><th>值</th><th>用途</th></tr></thead>
+    <tbody>
+    <tr><td><code>ActivityStatusEnumVO</code></td><td>types</td><td>CREATE, EFFECTIVE, OVERDUE, ABANDONED</td><td>活动生命周期（创建→生效→过期→废弃）</td></tr>
+    <tr><td><code>GroupBuyOrderEnumVO</code></td><td>types</td><td>PROGRESS(0), COMPLETE(1), FAIL(2), COMPLETE_FAIL(3)</td><td>拼团主单状态（进行中→完成/失败）</td></tr>
+    <tr><td><code>NotifyTaskHTTPEnumVO</code></td><td>types</td><td>SUCCESS, ERROR, NULL</td><td>通知任务执行结果（给 TradeTaskService 用）</td></tr>
+    <tr><td><code>DiscountTypeEnum</code></td><td>domain</td><td>ZJ(直减), MJ(满减), ZK(折扣), N(N元购), TAG(人群折扣)</td><td>折扣类型路由</td></tr>
+    <tr><td><code>TradeOrderStatusEnumVO</code></td><td>domain</td><td>CREATE(0), COMPLETE(1), CLOSE(2)</td><td>个人订单状态</td></tr>
+    <tr><td><code>RefundTypeEnumVO</code></td><td>domain</td><td>unpaid_unlock, paid_unformed, paid_formed</td><td>退款场景分类</td></tr>
+    <tr><td><code>NotifyTypeEnumVO</code></td><td>domain</td><td>HTTP, MQ</td><td>通知方式</td></tr>
+    <tr><td><code>TagScopeEnumVO</code></td><td>domain</td><td>VISIBLE, ENABLE, BOTH</td><td>标签影响范围</td></tr>
+    <tr><td><code>TaskNotifyCategoryEnumVO</code></td><td>domain</td><td>trade_settlement, refund</td><td>通知任务类别</td></tr>
+  </tbody>
+  </table>
+
+  <h2>BaseEvent —— MQ 消息基类</h2>
+  <pre><code>public abstract class BaseEvent<T> {
+    private String topic;  // MQ topic 名称
+    private EventMessage<T> eventMessage;
+
+    // 内嵌类
+    public static class EventMessage<T> {
+        private String id;        // 消息 ID
+        private Date timestamp;   // 时间戳
+        private T data;           // 消息体（泛型）
+    }
+}</code></pre>
+  <p>所有发到 MQ 的消息体都继承这个结构，保证 id、timestamp、data 的格式统一。</p>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：错误码怎么设计的？</strong><br>答：分三层——通用错误（000x）、主链路业务错误（E00xx）、责任链校验错误（E01xx）。业务层抛 AppException(ResponseCode)，Controller 捕获后把 code/info 转进统一 Response。枚举覆盖了活动状态、订单状态、折扣类型、退款类型、通知方式等所有业务概念，避免了代码里的魔法数字。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="20-测试用例与调试指南.html">20-测试用例与调试指南</a> ｜ 下一页：<a href="22-项目面试速答手册.html">22-项目面试速答手册</a></p>
+</main>
+</body>
+</html>

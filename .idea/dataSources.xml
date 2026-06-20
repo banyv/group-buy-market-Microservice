@@ -13,7 +13,7 @@
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="@localhost [2]" uuid="5e31d5d8-0ee2-4f5c-ad59-b9a001ffaa34">
+    <data-source source="LOCAL" name="@localhost [3]" uuid="356d15d5-0616-4aad-a60a-a389b60f7726">
       <driver-ref>mysql_aurora.aws_wrapper</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>software.amazon.jdbc.Driver</jdbc-driver>
@@ -25,7 +25,7 @@
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="@localhost [3]" uuid="356d15d5-0616-4aad-a60a-a389b60f7726">
+    <data-source source="LOCAL" name="@localhost [2]" uuid="b6195a20-ce60-4112-8d1e-f6a6ce18e456">
       <driver-ref>mysql_aurora.aws_wrapper</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>software.amazon.jdbc.Driver</jdbc-driver>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18-设计模式全景总结</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#9333ea;--soft:#faf5ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#faf5ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#e9d5ff}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>18｜设计模式全景总结：9 种模式怎么用在这个项目里</h1>
+    <p>这个项目是一个活生生的设计模式教科书。从策略树、责任链，到模板方法、策略模式、工厂模式、枚举策略、适配器、端口-适配器，全都有。这一页帮你一次看完。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>设计模式不是"为了用而用"。这个项目里的每一个设计模式都解决了一个具体的问题：if/else 太长了用策略树，校验步骤太多了用责任链，一堆相似的代码用模板方法，根据不同类型做不同处理用策略模式。看完这一页，你能跟面试官说清楚每个模式在哪个文件、解决什么问题。</p>
+  </section>
+
+  <h2>9 种设计模式速查</h2>
+  <table>
+    <thead><tr><th>模式</th><th>项目中哪里</th><th>解决什么问题</th><th>关键文件</th></tr></thead>
+    <tbody>
+    <tr><td><strong>策略树</strong></td><td>首页试算</td><td>把试算流程（校验→查数据→算价格→判人群→打包）拆成独立节点，每个节点只做一件事</td><td><code>RootNode, SwitchNode, MarketNode, TagNode, EndNode, ErrorNode</code></td></tr>
+    <tr><td><strong>责任链</strong></td><td>锁单/结算/退款</td><td>把多步规则校验拆成独立 filter，顺序由工厂控制，新增规则不入侵已有代码</td><td><code>ActivityUsabilityRuleFilter, SCRuleFilter, OutTradeNoRuleFilter</code> 等 11 个 Filter</td></tr>
+    <tr><td><strong>策略模式</strong></td><td>折扣计算</td><td>不同折扣算法（直减/满减/折扣/N元购）各自独立，通过 Spring Bean 名路由</td><td><code>ZJCalculateService, MJCalculateService, ZKCalculateService, NCalculateService</code></td></tr>
+    <tr><td><strong>枚举策略</strong></td><td>退款</td><td>根据团状态+订单状态组合选择退款策略，新增退款场景只需加枚举值+实现类</td><td><code>RefundTypeEnumVO, Unpaid2RefundStrategy, Paid2RefundStrategy, PaidTeam2RefundStrategy</code></td></tr>
+    <tr><td><strong>模板方法</strong></td><td>折扣计算基类、退款策略基类</td><td>公共逻辑（人群过滤、异步通知、库存恢复）放父类，子类只实现差异化逻辑</td><td><code>AbstractDiscountCalculateService, AbstractRefundOrderStrategy</code></td></tr>
+    <tr><td><strong>工厂模式</strong></td><td>责任链组装、策略树入口</td><td>创建并组装复杂对象（责任链的 filter 列表、策略树的节点链），隐藏构造细节</td><td><code>TradeLockRuleFilterFactory, TradeSettlementRuleFilterFactory, TradeRefundRuleFilterFactory, DefaultActivityStrategyFactory</code></td></tr>
+    <tr><td><strong>端口-适配器</strong></td><td>整个分层架构</td><td>领域层只依赖接口，基础设施层提供实现，换技术组件不改业务逻辑</td><td><code>ITradeRepository→TradeRepository, ITradePort→TradePort, IActivityRepository→ActivityRepository</code></td></tr>
+    <tr><td><strong>本地消息表</strong></td><td>通知/退款补偿</td><td>业务状态和待发送消息在同一个本地事务里落库，后续异步投递，保证最终一致性</td><td><code>notify_task 表 + TradeTaskService + GroupBuyNotifyJob + RefundSuccessTopicListener</code></td></tr>
+    <tr><td><strong>缓存模板</strong></td><td>数据访问</td><td>统一的缓存降级模板：DCC开关→Redis缓存→DB回源，所有查询共用</td><td><code>AbstractRepository.getFromCacheOrDb</code></td></tr>
+  </tbody>
+  </table>
+
+  <h2>模式 1：策略树——试算流水线</h2>
+  <p><strong>在哪：</strong><code>domain/activity/service/trial/node/*</code></p>
+  <p><strong>解决什么问题：</strong>如果不用策略树，试算逻辑会是一个超大方法：先校验参数，再查活动，再查商品，再算 4 种折扣，再判断 2 种人群，再打包 10 个字段。任何一步出问题，整个方法都要改。策略树把流程切成 6 个节点，新增一个"秒杀活动"节点不影响其他节点。</p>
+  <p><strong>面试怎么讲：</strong>"首页试算用策略树模式把数据加载、价格计算、人群判断拆成独立节点。每个节点继承统一基类，通过模板方法先并行加载数据再执行业务逻辑。新增业务环节只需新增节点类并调整路由，不修改已有节点。"</p>
+
+  <h2>模式 2：责任链——3 条安检通道</h2>
+  <p><strong>在哪：</strong><code>domain/trade/service/lock/filter/*</code>, <code>settlement/filter/*</code>, <code>refund/filter/*</code></p>
+  <p><strong>解决什么问题：</strong>锁单前要校验活动状态、用户限购、队伍库存。如果全写在一个方法里，后面加"风控校验""实名认证"会很痛苦。责任链让每个校验独立成 filter，顺序由 Factory 管理，新增 filter 加一行 <code>filters.add()</code> 就行。</p>
+  <p><strong>面试怎么讲：</strong>"锁单、结算、退款三条链路都用责任链模式。每个 filter 只做一件事，返回 null 通过、返回非 null 中断。过滤器顺序遵循'便宜校验放前面，副作用操作放后面'原则。Factory 模式组装链，<code>BusinessLinkedList</code> 外层循环驱动。"</p>
+
+  <h2>模式 3：策略模式——折扣计算器</h2>
+  <p><strong>在哪：</strong><code>domain/activity/service/discount/impl/*</code></p>
+  <p><strong>解决什么问题：</strong>折扣有直减、满减、折扣、N元购 4 种算法。不用策略模式就得写 if(marketPlan=="ZJ")...else if(marketPlan=="MJ")...。用策略模式后，每种算法独立成一个类，通过 Spring Bean 名（"ZJ"/"MJ"/"ZK"/"N"）路由。</p>
+  <p><strong>面试怎么讲：</strong>"折扣计算用策略模式+模板方法模式。模板方法在父类统一处理 TAG 人群过滤，子类只写具体算法。Spring 自动把实现类注入 Map<String, IDiscountCalculateService>，按 marketPlan 路由。新增折扣类型只需加一个 @Service('NEW') 实现类，不改 MarketNode。"</p>
+
+  <h2>模式 4：枚举策略——退款分流</h2>
+  <p><strong>在哪：</strong><code>RefundTypeEnumVO + 3 个 RefundStrategy 实现类</code></p>
+  <p><strong>解决什么问题：</strong>退款有 3 种场景（未付未成团、已付未成团、已付已成团），不同场景动不同的表字段。枚举策略把状态组合映射到策略类，让判断和执行的代码完全分开。</p>
+  <pre><code>// 不用 if/else：
+RefundTypeEnumVO type = RefundTypeEnumVO.getRefundStrategy(teamStatus, orderStatus);
+IRefundOrderStrategy strategy = refundOrderStrategyMap.get(type.getStrategy());
+strategy.refundOrder(context);</code></pre>
+
+  <h2>模式 5：模板方法——代码复用</h2>
+  <p><strong>在哪：</strong><code>AbstractDiscountCalculateService</code>（折扣计算基类），<code>AbstractRefundOrderStrategy</code>（退款策略基类）</p>
+  <p><strong>解决什么问题：</strong>多个子类有完全相同的公共逻辑（比如折扣计算前要判断 TAG 人群、退款后要异步发 MQ），如果每个子类都写一遍就太重复了。模板方法把这些公共逻辑提取到父类，子类只写差异化部分。</p>
+  <pre><code>// AbstractDiscountCalculateService:
+public BigDecimal calculate(userId, originalPrice, discount) {
+    if (discountType == TAG && !filterTagId(userId, tagId)) {
+        return originalPrice;  // 公共逻辑：人群过滤
+    }
+    return doCalculate(originalPrice, discount);  // 模板方法：留给子类
+}</code></pre>
+
+  <h2>模式 6：工厂模式——链条组装</h2>
+  <p><strong>在哪：</strong>3 个 <code>FilterFactory</code> + 1 个 <code>DefaultActivityStrategyFactory</code></p>
+  <p><strong>解决什么问题：</strong>责任链的 filter 顺序很重要（便宜的校验放前面，副作用的放后面），策略树的节点顺序也很重要。工厂模式把这些组装逻辑集中管理，调用方只需拿到工厂造好的对象直接用。</p>
+
+  <h2>模式 7：端口-适配器（六边形架构）</h2>
+  <p><strong>在哪：</strong>整个项目的分层设计</p>
+  <p><strong>解决什么问题：</strong>领域层不知道 MyBatis 的存在，也不知道通知是走 HTTP 还是 MQ。领域层只说"我要查活动""我要发通知"，基础设施层提供具体实现。好处是换技术栈不影响业务逻辑。</p>
+
+  <h2>模式 8：本地消息表——最终一致性</h2>
+  <p><strong>在哪：</strong><code>notify_task 表 + TradeTaskService + 定时任务 + MQ 消费</code></p>
+  <p><strong>解决什么问题：</strong>成团时要同时改数据库状态和发通知，这两个操作做不到强一致分布式事务。解决方案：在同一个本地事务里既改团状态又插入 notify_task，事务提交后再异步发通知。失败由定时任务补偿重试。</p>
+
+  <h2>模式 9：缓存模板——统一降级</h2>
+  <p><strong>在哪：</strong><code>AbstractRepository.getFromCacheOrDb</code></p>
+  <p><strong>解决什么问题：</strong>每个查询都要写一遍"查缓存→未命中查DB→回写缓存"太重复。模板方法把流程固定下来，业务只需传 cacheKey 和查 DB 的 lambda。</p>
+
+  <h2>面试速记：一个项目用 9 种设计模式</h2>
+  <div class="card soft">
+    <p>策略树（试算流程编排）、责任链（锁单/结算/退款规则过滤）、策略模式（折扣计算）、枚举策略（退款分流）、模板方法（公共逻辑复用）、工厂模式（链条组装）、端口-适配器（分层解耦）、本地消息表（最终一致性）、缓存模板（统一降级）。每种模式都有明确的文件和业务场景对应，不是"为了用而用"。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="17-数据库完整设计文档.html">17-数据库完整设计文档</a> ｜ 下一页：<a href="19-API接口与DTO全景.html">19-API接口与DTO全景</a></p>
+</main>
+</body>
+</html>

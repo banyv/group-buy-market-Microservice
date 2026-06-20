@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07-人群标签-BitSet</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#16a34a;--soft:#f0fdf4;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>07｜人群标签 BitSet：这个活动谁能看、谁能买</h1>
+    <p>这一页讲“人群门禁”。同一个团购活动，不一定所有用户都能享受。项目用数据库记录人群明细，用 Redis BitSet 做快速判断。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>人群标签就是“名单”。比如活动只给新用户、会员用户、某个渠道用户。最直观的做法是在数据库里存一张名单表，判断时查 <code>where tag_id=? and user_id=?</code>。</p>
+    <p>但如果名单很大，比如几百万用户，每次打开商品页都查数据库会很慢。项目的做法是：数据库保留明细，Redis BitSet 做快速判断。BitSet 可以理解成一排开关，每个用户根据 userId 算出一个位置，这个位置是 1 就在名单里，是 0 就不在。</p>
+  </section>
+
+  <h2>它影响哪个业务</h2>
+  <p>人群标签主要影响首页试算和锁单：</p>
+  <pre><code>首页试算:
+MarketNode 算出价格
+  -> TagNode 判断 tagId
+  -> ActivityRepository.isTagCrowdRange(tagId, userId)
+  -> 返回 visible / enable
+
+锁单:
+MarketTradeController 重新试算
+  -> 如果 !visible 或 !enable
+  -> 返回 E0007，不允许锁单</code></pre>
+  <p>所以它不是单纯“页面展示逻辑”。如果用户不在人群里，锁单也会被拦住。</p>
+
+  <h2>相关表</h2>
+  <table>
+    <thead>
+    <tr><th>表</th><th>用途</th><th>关键字段</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>crowd_tags</code></td>
+      <td>标签主表，表示一个人群包。</td>
+      <td><code>tag_id</code>、<code>tag_name</code>、<code>statistics</code></td>
+    </tr>
+    <tr>
+      <td><code>crowd_tags_detail</code></td>
+      <td>标签明细，记录哪些用户属于这个标签。</td>
+      <td><code>tag_id</code>、<code>user_id</code></td>
+    </tr>
+    <tr>
+      <td><code>crowd_tags_job</code></td>
+      <td>标签任务，描述一次人群计算任务。</td>
+      <td><code>tag_id</code>、<code>batch_id</code>、<code>tag_rule</code>、统计时间</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_activity</code></td>
+      <td>活动配置也有标签字段。</td>
+      <td><code>tag_id</code>、<code>tag_scope</code></td>
+    </tr>
+    <tr>
+      <td><code>group_buy_discount</code></td>
+      <td>折扣规则也可带标签。</td>
+      <td><code>tag_id</code>、<code>discount_type</code></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>标签任务怎么把用户写进名单</h2>
+  <p>当前 <code>TagService.execTagBatchJob(tagId, batchId)</code> 的实现比较简化，用两个写死用户模拟采集：</p>
+  <pre><code>repository.queryCrowdTagsJobEntity(tagId, batchId)
+
+userIdList = ["wangqin", "niuzi"]
+
+for userId in userIdList:
+  repository.addCrowdTagUserId(tagId, userId)
+
+repository.updateCrowdTagsStatistics(tagId, userIdList.size())</code></pre>
+  <p>真实项目里，<code>userIdList</code> 应该来自标签规则计算，比如“近 30 天下过单的人”“新注册用户”“某渠道用户”。当前项目把规则位置留出来了，但采集逻辑是演示版。</p>
+
+  <h2>TagRepository 写了两份数据</h2>
+  <p><code>TagRepository.addCrowdTagUserId</code> 做了两件事：</p>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 写数据库明细</h3>
+      <pre><code>insert into crowd_tags_detail(
+  tag_id, user_id, create_time, update_time
+) values (?, ?, now(), now())</code></pre>
+      <p>数据库是可追溯账本。以后要查这个标签到底有哪些用户，或者重新构建 Redis，都靠它。</p>
+    </div>
+    <div class="card">
+      <h3>2. 写 Redis BitSet</h3>
+      <pre><code>RBitSet bitSet = redisService.getBitSet(tagId);
+int index = redisService.getIndexFromUserId(userId);
+bitSet.set(index, true);</code></pre>
+      <p>Redis 是高性能判断。商品页试算时，不用查数据库明细，直接看这个 bit 是不是 true。</p>
+    </div>
+  </div>
+
+  <h2>userId 怎么变成 BitSet 下标</h2>
+  <p><code>IRedisService.getIndexFromUserId</code> 用 MD5 算用户 ID 的哈希，再对 <code>Integer.MAX_VALUE</code> 取模：</p>
+  <pre><code>MD5(userId)
+  -> BigInteger
+  -> mod(Integer.MAX_VALUE)
+  -> int index</code></pre>
+  <p>大白话：用户 ID 可能是字符串，不能直接当数组下标。哈希就是把字符串稳定地变成一个数字。只要同一个 <code>userId</code> 每次算出来的位置一样，就能写入和查询同一个 bit。</p>
+  <p>这种方式理论上会有哈希碰撞，但在学习这个项目时先抓核心思想：用一个稳定下标表示用户是否在人群中。</p>
+
+  <h2>RedissonService：Redis 操作的真正执行者</h2>
+  <p><code>IRedisService</code> 是接口，<code>RedissonService</code>（<code>infrastructure/redis/RedissonService.java</code>）是 Redisson 框架的具体实现。人群标签里用到的关键方法：</p>
+  <table>
+    <thead><tr><th>方法</th><th>功能</th></tr></thead>
+    <tbody>
+    <tr><td><code>getBitSet(tagId)</code></td><td>获取或创建 <code>RBitSet</code>，key 就是 <code>tagId</code>。</td></tr>
+    <tr><td><code>getIndexFromUserId(userId)</code></td><td>MD5 → BigInteger → mod(Integer.MAX_VALUE) 得到 bit 下标。</td></tr>
+    <tr><td><code>incr(key)</code></td><td>原子自增，用于队伍库存抢占。</td></tr>
+    <tr><td><code>setNx(lockKey, time, unit)</code></td><td>分布式锁，用于通知去重、库存恢复幂等。</td></tr>
+    <tr><td><code>getAtomicLong(key)</code></td><td>获取 Redisson AtomicLong，用于 recoveryCount 读取。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>人群标签全部涉及的对象一览</h2>
+  <table>
+    <thead><tr><th>对象</th><th>位置</th><th>类型</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>CrowdTagsJobEntity</code></td><td><code>domain/Tag/model/entity/</code></td><td>Entity</td><td>标签批处理任务：tagId、batchId、tagRule、统计时间。</td></tr>
+    <tr><td><code>TagScopeEnumVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>Enum</td><td>标签范围：VISIBLE（只影响可见性）/ ENABLE（只影响可下单）/ BOTH（都影响）。</td></tr>
+    <tr><td><code>DiscountTypeEnum.TAG</code></td><td><code>domain/activity/model/valobj/</code></td><td>Enum</td><td>折扣类型可以是 TAG，表示这个折扣本身也要判断人群资格。</td></tr>
+    <tr><td><code>CrowdTags</code> (PO)</td><td><code>infrastructure/dao/po/</code></td><td>PO</td><td>标签主表映射：tagId、tagName、statistics。</td></tr>
+    <tr><td><code>CrowdTagsDetail</code> (PO)</td><td><code>infrastructure/dao/po/</code></td><td>PO</td><td>标签明细表映射：tagId、userId。</td></tr>
+    <tr><td><code>CrowdTagsJob</code> (PO)</td><td><code>infrastructure/dao/po/</code></td><td>PO</td><td>标签任务表映射：tagId、batchId、tagRule。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>TagNode 怎么判断 visible 和 enable</h2>
+  <pre><code>String tagId = groupBuyActivityDiscountVO.getTagId();
+boolean visible = groupBuyActivityDiscountVO.isVisible();
+boolean enable = groupBuyActivityDiscountVO.isEnable();
+
+if (tagId 为空) {
+  dynamicContext.setVisible(true);
+  dynamicContext.setEnable(true);
+}
+
+boolean isWithin = repository.isTagCrowdRange(tagId, userId);
+dynamicContext.setVisible(visible || isWithin);
+dynamicContext.setEnable(enable || isWithin);</code></pre>
+  <p>这里有个很重要的理解：<code>visible</code> 和 <code>enable</code> 本身可以由活动配置给默认值。如果配置已经允许所有人可见，那么即使不在人群里也可见；如果配置不允许，就看 <code>isWithin</code>。</p>
+
+  <h2>ActivityRepository.isTagCrowdRange 的兜底逻辑</h2>
+  <pre><code>RBitSet bitSet = redisService.getBitSet(tagId);
+if (!bitSet.isExists()) return true;
+return bitSet.get(redisService.getIndexFromUserId(userId));</code></pre>
+  <p>这段代码说明：如果 Redis 里根本没有这个 BitSet，项目默认放行。大白话就是“名单系统没准备好时，不要误伤用户”。</p>
+  <p>这个兜底策略是业务选择，不是唯一正确答案。有些公司会反过来：名单不存在就全部拦截，避免优惠泄露。这里项目选择了更宽松的放行。</p>
+
+  <h2>人群标签和折扣计算的关系</h2>
+  <p>这个项目里有两层和标签相关：</p>
+  <ol>
+    <li>折扣规则里可能有标签，用来决定“这个人能不能享受这个折扣”。</li>
+    <li>活动配置里也有标签，用来决定“这个活动能不能看、能不能买”。</li>
+  </ol>
+  <p>所以你看代码时不要以为标签只出现一次。一个是优惠层面的标签，一个是活动可见/可下单层面的标签。</p>
+
+  <section class="card warn">
+    <h2>容易误解的点</h2>
+    <p><strong>1. BitSet 不是替代数据库。</strong> 数据库保留明细，Redis 提供快速判断。</p>
+    <p><strong>2. 不在人群里不一定完全看不到。</strong> 还要看活动配置里的 <code>visible</code> 和 <code>enable</code> 默认值。</p>
+    <p><strong>3. BitSet 不存在时当前代码默认放行。</strong> 这点很关键，别讲成默认拦截。</p>
+    <p><strong>4. 当前 TagService 的用户采集是演示逻辑。</strong> 真实项目应该按 <code>tag_rule</code> 计算用户列表。</p>
+  </section>
+
+  <h2>深度补充：为什么不用 Redis Set 存 userId</h2>
+  <p>人群判断也可以用 Redis Set：把所有 userId 加到一个 Set，判断时 <code>SISMEMBER tagId userId</code>。这也很直观。但当人群很大时，Set 存的是完整字符串，占用内存会比较高。BitSet 存的是位，理论上更省。</p>
+  <table>
+    <thead>
+    <tr><th>方案</th><th>优点</th><th>缺点</th><th>适合场景</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>数据库明细表</td>
+      <td>准确、可追溯、可查询明细。</td>
+      <td>高频判断慢，压力大。</td>
+      <td>离线统计、管理后台、对账。</td>
+    </tr>
+    <tr>
+      <td>Redis Set</td>
+      <td>实现简单，直接存 userId。</td>
+      <td>大人群内存占用高。</td>
+      <td>人群不大、开发速度优先。</td>
+    </tr>
+    <tr>
+      <td>Redis BitSet</td>
+      <td>判断快，内存低。</td>
+      <td>需要把 userId 映射成数字下标，存在碰撞/稀疏问题。</td>
+      <td>大人群、高频判断。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：BitSet 的“位”怎么想</h2>
+  <p>你可以把 BitSet 想象成一个很长的开关数组：</p>
+  <pre><code>下标:  0 1 2 3 4 5 6 7 8 ...
+值:    0 0 1 0 0 1 0 0 0 ...
+
+第 2 位是 1  -> 映射到第 2 位的用户在人群里
+第 5 位是 1  -> 映射到第 5 位的用户在人群里
+其他是 0      -> 不在人群里</code></pre>
+  <p>项目里不是直接用用户数字 ID，而是用 MD5 把 <code>userId</code> 变成一个大数字，再取模得到下标。这种方式让字符串用户 ID 也能映射到 BitSet。</p>
+
+  <h2>深度补充：哈希碰撞要不要担心</h2>
+  <p>理论上要担心。两个不同用户可能算到同一个下标。如果 A 在人群里，把某位设成 1；B 恰好映射到同一位，那么 B 查询时也会被认为在人群里。这就是碰撞带来的误判。</p>
+  <p>这个项目是教学项目，重点展示 BitSet 思路。真实项目里可以有几种改进：</p>
+  <ul>
+    <li>如果 userId 本身是可控数字 ID，尽量直接用数字 ID 或压缩后的用户序号。</li>
+    <li>使用更大的位空间，降低碰撞概率。</li>
+    <li>关键优惠场景在 BitSet 命中后再查数据库明细二次确认。</li>
+    <li>使用布隆过滤器时要接受“可能误判存在”的特性，但 BitSet 名单最好更谨慎。</li>
+  </ul>
+
+  <h2>深度补充：为什么 Redis BitSet 不存在时放行</h2>
+  <p><code>ActivityRepository.isTagCrowdRange</code> 里写的是：</p>
+  <pre><code>if (!bitSet.isExists()) return true;</code></pre>
+  <p>这表示“如果名单缓存不存在，就默认认为用户在人群范围内”。这是一种偏用户体验的兜底：缓存挂了或还没构建，不要让所有用户都无法参与活动。</p>
+  <p>但这有风险：如果活动本来是强限制活动，缓存不存在却放行，优惠可能被非目标用户拿到。真实项目里要根据业务定策略：</p>
+  <ul>
+    <li>强风控、强定向优惠：缓存不存在应该拦截或查 DB 兜底。</li>
+    <li>普通营销活动：缓存不存在可以放行，减少误伤。</li>
+  </ul>
+
+  <h2>深度补充：标签系统完整生产链路应该长什么样</h2>
+  <pre><code>运营创建标签规则
+  -> 写 crowd_tags / crowd_tags_job
+  -> 离线任务按规则计算用户列表
+  -> 批量写 crowd_tags_detail
+  -> 批量构建 Redis BitSet
+  -> 更新 crowd_tags.statistics
+  -> 活动配置绑定 tag_id
+  -> 首页试算 TagNode 快速判断用户资格</code></pre>
+  <p>当前项目里 <code>TagService</code> 只模拟了“采集用户列表”的部分，用固定用户 <code>wangqin</code>、<code>niuzi</code>。你学习时要知道它是简化版，不要误以为真实标签系统就是写死用户。</p>
+
+  <h2>深度补充：标签和活动的关系</h2>
+  <p>标签本身不等于活动。标签只是人群包，活动通过 <code>tag_id</code> 绑定它。一个标签可以被多个活动复用，一个活动也可以换不同标签。</p>
+  <p>这就是为什么表拆成 <code>crowd_tags</code> 和 <code>group_buy_activity</code>。不要把“人群规则”和“营销活动”混成一张表，否则后续复用、统计、重算都会麻烦。</p>
+
+  <section class="card warn">
+    <h2>深度补充：面试可以怎么讲 BitSet</h2>
+    <p>可以说：项目用 Redis BitSet 做人群标签的快速判断，数据库保存标签明细和任务记录，Redis 保存可快速判断的位图。写入标签时同时写明细表和 BitSet；首页试算时根据 tagId 和 userId 计算 bit 下标，O(1) 判断用户是否在人群内。这种方案适合大人群高频判断，但要注意哈希下标碰撞、缓存不存在兜底策略、以及强一致场景是否需要 DB 二次确认。</p>
+  </section>
+
+  <h2>代码定位：人群标签功能涉及哪些文件</h2>
+  <p>人群标签分两段看：一段是“怎么把用户写进标签包”，另一段是“试算/锁单时怎么判断用户在不在人群里”。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>看哪部分代码</th><th>这部分代码讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/Tag/service/ITagService.java</code></td>
+      <td><code>execTagBatchJob</code> 接口。</td>
+      <td>标签批处理任务入口，表示“我要把一批用户算进某个标签”。</td>
+    </tr>
+    <tr>
+      <td><code>TagService.java</code></td>
+      <td><code>execTagBatchJob(String tagId, String batchId)</code>。</td>
+      <td>它先查标签任务，再遍历用户列表，逐个调用仓储写标签明细和 Redis BitSet，最后更新标签统计数。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/Tag/adapter/repository/ITagRepository.java</code></td>
+      <td><code>queryCrowdTagsJobEntity</code>、<code>addCrowdTagUserId</code>、<code>updateCrowdTagsStatistics</code>。</td>
+      <td>领域层只定义“查任务、写用户、更新统计”这些能力，不关心底下是 MySQL 还是 Redis。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-infrastructure/src/main/java/cn/bugstack/infrastructure/adapter/repository/TagRepository.java</code></td>
+      <td><code>addCrowdTagUserId</code>：先插 <code>crowd_tags_detail</code>，再取 <code>RBitSet</code> 设置 bit 位。</td>
+      <td>这是标签写入的核心。一份写数据库，方便查明细；一份写 Redis BitSet，方便高频快速判断。</td>
+    </tr>
+    <tr>
+      <td><code>crowd_tags_job_mapper.xml</code>、<code>crowd_tags_detail_mapper.xml</code>、<code>crowd_tags_mapper.xml</code></td>
+      <td>查批次任务、插入用户明细、更新标签统计。</td>
+      <td>这三张表分别管任务、明细、统计。不要把它们和活动表混在一起。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/activity/service/trial/node/TagNode.java</code></td>
+      <td><code>apply</code>：取 <code>tagId</code>，调用 <code>repository.isTagCrowdRange(tagId, userId)</code>，设置 <code>isVisible/isEnable</code>。</td>
+      <td>这是首页试算判断人群的节点。用户不在人群里，页面可能不可见，也可能可见但不能下单，取决于活动配置。</td>
+    </tr>
+    <tr>
+      <td><code>ActivityRepository.java</code></td>
+      <td><code>isTagCrowdRange</code>：通过 <code>redisService.getBitSet(tagId)</code> 查 Redis BitSet。</td>
+      <td>真正判断用户是否在人群包里的是这里。它把 userId 转成 bit 下标，然后读对应 bit。</td>
+    </tr>
+    <tr>
+      <td><code>GroupBuyActivityDiscountVO.java</code></td>
+      <td>和 <code>tagScope</code> 相关的可见、可用判断方法。</td>
+      <td>它解释活动配置里的标签范围：不只是“在不在人群”，还要看这个标签影响的是展示还是下单。</td>
+    </tr>
+    <tr>
+      <td><code>AbstractDiscountCalculateService.java</code></td>
+      <td><code>filterTagId</code>。</td>
+      <td>折扣计算也可能受标签影响。也就是说，人群不只影响页面门禁，还可能影响优惠资格。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>标签源码主线:
+TagService.execTagBatchJob
+  -> TagRepository.addCrowdTagUserId
+  -> crowd_tags_detail 插明细 + Redis BitSet 置位
+
+首页试算:
+TagNode
+  -> ActivityRepository.isTagCrowdRange
+  -> Redis BitSet 判断 userId 是否在 tagId 人群里
+  -> 设置 TrialBalanceEntity 的 visible/enable</code></pre>
+
+  <p class="footer">上一页：<a href="06-Redis队伍库存-防超卖.html">06-Redis队伍库存-防超卖</a> ｜ 下一页：<a href="08-DCC动态配置.html">08-DCC动态配置</a></p>
+</main>
+</body>
+</html>

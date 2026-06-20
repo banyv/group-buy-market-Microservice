@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01-项目分层架构</title>
+  <style>
+    :root { --bg:#f6f8fb; --panel:#fff; --ink:#1f2937; --muted:#64748b; --line:#d8e0ea; --accent:#2563eb; --soft:#eff6ff; --warn:#fff7ed; --code:#111827; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.78; }
+    .page { max-width:1160px; margin:0 auto; padding:32px 20px 56px; }
+    header { background:linear-gradient(135deg,#ffffff 0%,#eef4ff 100%); border:1px solid var(--line); border-radius:8px; padding:26px 30px; margin-bottom:22px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.25; }
+    h2 { margin:34px 0 14px; font-size:22px; border-left:5px solid var(--accent); padding-left:10px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    a { color:var(--accent); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    code { font-family:Consolas,"JetBrains Mono",monospace; background:#eef2f7; padding:2px 5px; border-radius:4px; color:#0f172a; }
+    pre { overflow-x:auto; background:var(--code); color:#e5e7eb; padding:16px; border-radius:8px; line-height:1.65; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:14px 0; }
+    .soft { background:var(--soft); border-color:#bfdbfe; }
+    .warn { background:var(--warn); border-color:#fed7aa; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th,td { border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+    th { background:#f1f5f9; text-align:left; }
+    .nav { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .footer { margin-top:34px; color:var(--muted); font-size:14px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} h1{font-size:25px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>01｜项目分层架构：先把“谁负责什么”讲清楚</h1>
+    <p>学这个项目不要一上来就钻 SQL。先搞清楚每一层的职责，否则你会觉得 Controller、Service、Repository、Mapper 都在“调来调去”，但不知道为什么这么绕。</p>
+  </header>
+
+  <section class=”card soft”>
+    <h2>大白话总结</h2>
+    <p>这个项目采用 DDD/六边形味道的分层。简单理解就是：入口层接请求，领域层做业务判断，基础设施层负责查库、发 MQ、调 HTTP，公共层放枚举和框架工具，启动层装配 Bean 和配置。</p>
+    <p>这样做的目的不是为了显得高级，而是为了让”业务规则”和”技术细节”分开。业务说”我要锁单”，不应该关心 SQL 怎么写；SQL 改了，也不应该反过来污染业务逻辑。</p>
+  </section>
+
+  <h2>项目启动链：从开机到接请求</h2>
+  <p>学习分层之前，先搞清楚一件事：项目从启动到能接请求，中间干了什么。这条链上每个文件都不是业务代码，但没有它们，业务代码跑不起来。</p>
+  <pre><code>Application.java（开机键）
+  -> application.yml 选 dev 环境
+  -> application-dev.yml（接水电：端口、MySQL、Redis、RabbitMQ、线程池参数）
+  -> ThreadPoolConfig.java（造线程池：给 MarketNode 并行查库用）
+  -> RedisClientConfig.java（接 Redis：分布式锁、BitSet、Topic 发布）
+  -> OKHttpClientConfig.java（接 HTTP：成团通知回调下游用）
+  -> GuavaConfig.java（造本地缓存：3 秒过期）
+  -> RabbitMQConfig.java（造交换机队列：成团通知 MQ 用）
+  -> TraceIdFilter.java（给每个请求打 TraceId）
+  -> 一切就绪，等 Controller 接请求</code></pre>
+
+  <h2>配置装配层细讲：每个 Config 类干什么</h2>
+  <table>
+    <thead>
+    <tr><th>配置类</th><th>位置</th><th>大白话干什么</th><th>被谁用</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>ThreadPoolConfig</code></td>
+      <td><code>group-buy-market-app/.../config/ThreadPoolConfig.java</code></td>
+      <td>创建 <code>ThreadPoolExecutor</code>，核心线程数、最大线程数、队列大小、拒绝策略都从 yml 读。还开了 <code>@EnableAsync</code>。</td>
+      <td><code>MarketNode</code> 并行查活动+SKU 时用这个线程池。</td>
+    </tr>
+    <tr>
+      <td><code>ThreadPoolConfigProperties</code></td>
+      <td><code>group-buy-market-app/.../config/ThreadPoolConfigProperties.java</code></td>
+      <td>把 yml 里的 <code>thread.pool.*</code> 参数映射成 Java 对象。支持 <code>AbortPolicy/DiscardPolicy/CallerRunsPolicy</code> 四种拒绝策略。</td>
+      <td>被 <code>ThreadPoolConfig</code> 读取。</td>
+    </tr>
+    <tr>
+      <td><code>RedisClientConfig</code></td>
+      <td><code>group-buy-market-app/.../config/RedisClientConfig.java</code></td>
+      <td>创建 Redisson Client，配置连接地址、密码、连接池。还创建了 <code>dccTopic</code> Bean。</td>
+      <td>分布式锁、BitSet、DCC Topic 发布、Recovery 计数。</td>
+    </tr>
+    <tr>
+      <td><code>RedisClientConfigProperties</code></td>
+      <td><code>group-buy-market-app/.../config/RedisClientConfigProperties.java</code></td>
+      <td>把 yml 里的 <code>redis.sdk.config.*</code> 映射成 Java 对象。</td>
+      <td>被 <code>RedisClientConfig</code> 读取。</td>
+    </tr>
+    <tr>
+      <td><code>OKHttpClientConfig</code></td>
+      <td><code>group-buy-market-app/.../config/OKHttpClientConfig.java</code></td>
+      <td>创建一个 OkHttpClient Bean，配置超时、连接池。</td>
+      <td><code>GroupBuyNotifyService</code> 发成团 HTTP 回调时用。</td>
+    </tr>
+    <tr>
+      <td><code>GuavaConfig</code></td>
+      <td><code>group-buy-market-app/.../config/GuavaConfig.java</code></td>
+      <td>创建 Google Guava Cache，写入后 3 秒过期。Bean 名叫 <code>cache</code>。</td>
+      <td>本地临时缓存，比如试算中间结果。</td>
+    </tr>
+    <tr>
+      <td><code>RabbitMQConfig</code></td>
+      <td><code>group-buy-market-app/.../config/RabbitMQConfig.java</code></td>
+      <td>声明 <code>TopicExchange</code> + <code>Queue</code> + <code>Binding</code>，用于成团成功通知。<code>@Configuration</code> 当前被注释了，说明 MQ 配置可能在其他地方或按需启用。</td>
+      <td><code>EventPublisher</code> 发消息、<code>TeamSuccessTopicListener</code> 收消息。</td>
+    </tr>
+    <tr>
+      <td><code>TraceIdFilter</code></td>
+      <td><code>group-buy-market-app/.../config/TraceIdFilter.java</code></td>
+      <td>实现 <code>javax.servlet.Filter</code>，给每个 HTTP 请求生成一个 TraceId 放到 MDC。</td>
+      <td>所有 HTTP 请求都经过它，方便日志追踪。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>模块总览</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>模块</th>
+      <th>职责</th>
+      <th>典型文件</th>
+      <th>一句话理解</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-app</code></td>
+      <td>应用启动、配置装配、资源文件。</td>
+      <td><code>Application.java</code>、<code>application-dev.yml</code>、MyBatis XML。</td>
+      <td>开机和接水电的地方。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger</code></td>
+      <td>HTTP Controller、定时任务、MQ 监听。</td>
+      <td><code>MarketIndexController</code>、<code>MarketTradeController</code>、<code>GroupBuyNotifyJob</code>。</td>
+      <td>外部请求进来的大门。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-api</code></td>
+      <td>接口契约、请求/响应 DTO、统一响应。</td>
+      <td><code>IMarketIndexService</code>、<code>GoodsMarketRequestDTO</code>、<code>Response</code>。</td>
+      <td>规定“你传什么，我回什么”。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain</code></td>
+      <td>核心业务规则。</td>
+      <td><code>IndexGroupBuyMarketServiceImpl</code>、<code>TradeLockOrderService</code>、<code>TradeSettlementOrderService</code>。</td>
+      <td>项目的大脑。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-infrastructure</code></td>
+      <td>Repository 实现、DAO、Redis、HTTP、MQ、DCC。</td>
+      <td><code>TradeRepository</code>、<code>ActivityRepository</code>、<code>TradePort</code>、<code>RedissonService</code>。</td>
+      <td>真正干脏活累活的手脚。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-types</code></td>
+      <td>通用类型、枚举、异常、事件基类。</td>
+      <td><code>ResponseCode</code>、<code>AppException</code>、<code>BaseEvent</code>。</td>
+      <td>大家共用的工具箱。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>一次请求怎么穿过这些层</h2>
+  <pre><code>前端/商城
+  -> trigger: Controller 接请求、校验参数、组装入参
+  -> domain: Service 执行业务规则
+  -> domain port/repository interface: 只声明“我要什么能力”
+  -> infrastructure: 实现查库、Redis、HTTP、MQ
+  -> app resources: Mapper XML 执行 SQL
+  -> api Response: 包成统一响应返回</code></pre>
+
+  <div class="grid">
+    <div class="card">
+      <h3>为什么 Controller 不直接写 SQL？</h3>
+      <p>因为 Controller 的职责是“接请求和返回响应”。如果它直接查库、算优惠、写状态，后面业务一复杂，接口层会变成一大坨，测试也困难。</p>
+      <p>例如首页查询在 <code>MarketIndexController</code> 里只做参数校验、调用 <code>indexGroupBuyMarketService</code>、组装 <code>GoodsMarketResponseDTO</code>。</p>
+    </div>
+    <div class="card">
+      <h3>为什么 domain 不直接依赖 MyBatis？</h3>
+      <p>domain 层只关心业务语义，比如“查询活动配置”“锁定营销订单”“结算拼团队伍”。具体是 MySQL、Redis 还是远程接口，是 infrastructure 的事。</p>
+      <p>所以你会看到 domain 里依赖的是 <code>ITradeRepository</code>，真正实现类在 <code>TradeRepository</code>。</p>
+    </div>
+  </div>
+
+  <h2>团购服务里的三个子业务</h2>
+  <div class="grid">
+    <div class="card">
+      <h3><code>domain/activity</code>：试算和首页展示</h3>
+      <p>负责商品详情页上的团购价、活动信息、队伍列表、活动统计。核心类是 <code>IndexGroupBuyMarketServiceImpl</code> 和策略树节点。</p>
+    </div>
+    <div class="card">
+      <h3><code>domain/trade</code>：锁单、结算、退款、通知任务</h3>
+      <p>负责交易主链路。用户下单占坑、支付成功推进成团、失败补偿、退款逆向，都在这里。</p>
+    </div>
+    <div class="card">
+      <h3><code>domain/Tag</code>：人群标签</h3>
+      <p>负责把人群标签导入 Redis BitSet，让活动可以限制“哪些用户可见、哪些用户可买”。</p>
+    </div>
+    <div class="card">
+      <h3><code>infrastructure/dcc</code>：动态配置</h3>
+      <p>DCC 不是核心交易，但它影响交易，比如渠道黑名单。业务层只问 <code>isSCBlackIntercept</code>，不用关心配置从哪里来。</p>
+    </div>
+  </div>
+
+  <h2>和支付商城的关系</h2>
+  <p>仓库里还有一个 <code>s-pay-mall-ddd</code>。它是商城服务，负责登录、下单、支付、发货。团购市场服务负责团购规则和成团通知。两者通过 HTTP 和 MQ 互相通信。</p>
+  <table>
+    <thead>
+    <tr>
+      <th>动作</th>
+      <th>商城做什么</th>
+      <th>团购市场做什么</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>用户打开商品页</td>
+      <td>展示页面，调用团购市场查询优惠。</td>
+      <td>试算价格，返回团购配置和队伍信息。</td>
+    </tr>
+    <tr>
+      <td>用户下单</td>
+      <td>创建商城订单，调用团购市场锁单。</td>
+      <td>校验活动、限购、队伍库存，写拼团订单。</td>
+    </tr>
+    <tr>
+      <td>支付成功</td>
+      <td>收到支付回调，再调用团购市场结算。</td>
+      <td>把个人订单改成完成，满员则成团。</td>
+    </tr>
+    <tr>
+      <td>成团成功</td>
+      <td>消费成团消息，推进商城订单状态。</td>
+      <td>写通知任务，通过 MQ 或 HTTP 通知。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>你看源码时的推荐顺序</h2>
+  <ol>
+    <li>先看 <code>Application.java</code> 和 <code>application-dev.yml</code>，知道端口、MySQL、Redis、RabbitMQ、线程池怎么配。</li>
+    <li>再看 <code>MarketIndexController</code>，理解首页接口返回什么。</li>
+    <li>再看 <code>IndexGroupBuyMarketServiceImpl</code> 和策略树节点，理解价格怎么试算。</li>
+    <li>再看 <code>MarketTradeController</code>，把锁单、结算、退款三个入口区分开。</li>
+    <li>最后看 <code>TradeRepository</code> 和 Mapper XML，理解状态真正怎么落表。</li>
+  </ol>
+
+  <section class="card warn">
+    <h2>容易误解的点</h2>
+    <p><strong>不是所有类名里带 Service 的都做核心业务。</strong> 例如 <code>GroupBuyNotifyService</code> 实际是 HTTP 出口服务，核心通知编排在 <code>TradeTaskService</code> 和 <code>TradePort</code>。</p>
+    <p><strong>不是所有数据对象都一样。</strong> DTO 面向接口，Entity/Aggregate 面向业务，PO 面向数据库表。看代码时先问：这个对象是给谁看的？</p>
+  </section>
+
+  <h2>深度补充：为什么这个项目要拆这么多层</h2>
+  <p>初学者看到这种多模块项目，第一反应通常是：“一个下单功能，为什么不 Controller 直接查表、算价、插订单？非要绕一圈？”这个问题问得对，因为如果只是一个 Demo，确实可以一把梭。但这个项目模拟的是更接近真实公司业务的结构：团购活动会变、优惠算法会变、通知方式会变、数据库表也可能会变。如果所有逻辑都写在 Controller，后面每改一次业务，入口层、数据库层、通知层都会搅在一起。</p>
+  <p>分层的真正目的不是“好看”，而是把变化隔离起来。比如优惠算法新增一种“买三免一”，应该只影响折扣计算策略，不应该影响 HTTP 入参格式；通知从 HTTP 改成 MQ，应该只影响 Port/Infrastructure，不应该让结算业务重新写一遍；数据库字段改名，最好只改 PO/Mapper/Repository，不影响领域服务。</p>
+
+  <h2>深度补充：DDD 里几个对象怎么区分</h2>
+  <table>
+    <thead>
+    <tr><th>对象类型</th><th>在项目里的例子</th><th>大白话理解</th><th>千万别怎么用</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>DTO</td>
+      <td><code>GoodsMarketRequestDTO</code>、<code>LockMarketPayOrderRequestDTO</code></td>
+      <td>接口合同。前端/商城传什么，后端回什么。</td>
+      <td>不要把 DTO 当数据库对象直接入库，也不要把复杂业务规则塞 DTO。</td>
+    </tr>
+    <tr>
+      <td>Entity</td>
+      <td><code>MarketProductEntity</code>、<code>TradePaySuccessEntity</code></td>
+      <td>业务里的“人、事、物”。它表达业务含义。</td>
+      <td>不要为了数据库字段完整，就把所有表字段原样搬进 Entity。</td>
+    </tr>
+    <tr>
+      <td>Aggregate</td>
+      <td><code>GroupBuyOrderAggregate</code>、<code>GroupBuyTeamSettlementAggregate</code></td>
+      <td>一次业务动作要整体保存的一组对象。</td>
+      <td>不要把聚合当万能大对象。它应该服务于一次事务边界。</td>
+    </tr>
+    <tr>
+      <td>VO</td>
+      <td><code>GroupBuyProgressVO</code>、<code>NotifyConfigVO</code></td>
+      <td>值对象，描述一个值或配置，没有独立生命周期。</td>
+      <td>不要让 VO 承担持久化身份，比如主键自增 ID。</td>
+    </tr>
+    <tr>
+      <td>PO</td>
+      <td><code>GroupBuyOrder</code>、<code>NotifyTask</code>、<code>PayOrder</code></td>
+      <td>数据库表的 Java 映射。</td>
+      <td>不要把 PO 泄露到 domain，让业务层依赖表结构。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：一条试算请求的真实分层穿透</h2>
+  <pre><code>HTTP 请求进来
+  -> trigger/MarketIndexController
+     只做：参数校验、调用领域服务、组装 DTO
+
+  -> domain/IndexGroupBuyMarketServiceImpl
+     只做：启动试算策略树、查询队伍列表、查询统计
+
+  -> domain/activity/service/trial/node/*
+     只做：每个节点处理一段业务规则
+
+  -> domain/activity/adapter/repository/IActivityRepository
+     只定义：我需要查活动、查商品、查人群
+
+  -> infrastructure/ActivityRepository
+     只实现：怎么查 MyBatis、怎么读 Redis、怎么用 DCC
+
+  -> app/resources/mybatis/mapper/*.xml
+     只负责：真正 SQL</code></pre>
+  <p>你以后读任何功能，都可以按这个套路反推：入口在哪？领域服务在哪？Repository 接口在哪？实现在哪？Mapper 在哪？这样不会迷路。</p>
+
+  <h2>深度补充：端口和适配器是什么</h2>
+  <p>项目里有 <code>adapter.repository</code> 和 <code>adapter.port</code> 两类接口。你可以这么理解：</p>
+  <ul>
+    <li><code>Repository</code> 是“我需要存取内部数据”。例如团购服务要查活动、写订单、查通知任务。</li>
+    <li><code>Port</code> 是“我需要和外部系统打交道”。例如团购服务通知商城，商城服务调用团购锁单。</li>
+  </ul>
+  <p>这样分的好处是：领域层只知道“我要通知下游”，不知道具体是 HTTP、MQ 还是 RPC；只知道“我要锁单”，不知道调用对方是 Retrofit 还是 Dubbo。这个思想在真实项目里非常常见，叫端口-适配器，也叫六边形架构。</p>
+
+  <h2>深度补充：面试可以怎么讲这个架构</h2>
+  <div class="card soft">
+    <p>可以这样说：这个项目按 DDD 分层组织，入口层负责 HTTP、Job、MQ Listener，领域层负责团购试算、锁单、结算、退款等核心规则，基础设施层实现 MyBatis、Redis、RabbitMQ、HTTP 调用。领域层通过 Repository/Port 接口依赖能力，而不是直接依赖 MyBatis 或 Retrofit。这样做的收益是业务规则和技术实现解耦，后续扩展折扣策略、通知方式、存储实现时影响面更小。</p>
+  </div>
+
+  <h2>代码定位：分层架构在源码里怎么看</h2>
+  <p>看分层时，不要只背“Controller、Service、Repository”。你要把一个请求从上到下串起来，看每层到底拿走了哪一部分职责。</p>
+  <table>
+    <thead>
+    <tr><th>层</th><th>代表文件</th><th>关键代码</th><th>这层到底负责什么</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>入口层 trigger</td>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>lockMarketPayOrder</code>、<code>settlementMarketPayOrder</code>、<code>refundMarketPayOrder</code>。</td>
+      <td>接 HTTP 请求，校验参数，组装领域对象，捕获异常后转成统一 <code>Response</code>。</td>
+    </tr>
+    <tr>
+      <td>领域层 domain</td>
+      <td><code>TradeLockOrderService.java</code>、<code>TradeSettlementOrderService.java</code>、<code>TradeRefundOrderService.java</code></td>
+      <td>调用责任链，组装聚合对象，决定业务下一步怎么走。</td>
+      <td>真正写业务规则。比如“锁单前要校验活动和限购”“支付后要推进成团”。</td>
+    </tr>
+    <tr>
+      <td>领域规则节点</td>
+      <td><code>ActivityUsabilityRuleFilter.java</code>、<code>UserTakeLimitRuleFilter.java</code>、<code>TeamStockOccupyRuleFilter.java</code></td>
+      <td>每个 <code>apply</code> 方法只处理一个小规则。</td>
+      <td>把一堆 if/else 拆开。后面要加风控、黑名单、库存规则，可以继续加节点。</td>
+    </tr>
+    <tr>
+      <td>仓储接口</td>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/trade/adapter/repository/ITradeRepository.java</code></td>
+      <td><code>lockMarketPayOrder</code>、<code>occupyTeamStock</code>、<code>settlementMarketPayOrder</code>。</td>
+      <td>领域层只说“我要锁单、我要占库存”，不关心底下是 MySQL 还是 Redis。</td>
+    </tr>
+    <tr>
+      <td>基础设施层 infrastructure</td>
+      <td><code>group-buy-market-infrastructure/src/main/java/cn/bugstack/infrastructure/adapter/repository/TradeRepository.java</code></td>
+      <td>调用 DAO、Redis、RabbitMQ，把领域对象转换成数据库 PO。</td>
+      <td>真正和技术组件打交道。这里才知道 MyBatis Mapper、Redis key、通知任务表怎么操作。</td>
+    </tr>
+    <tr>
+      <td>数据库映射</td>
+      <td><code>group-buy-market-app/src/main/resources/mybatis/mapper/*.xml</code></td>
+      <td><code>insert</code>、<code>updateAddLockCount</code>、<code>updateAddCompleteCount</code>、<code>queryUnExecutedNotifyTaskList</code>。</td>
+      <td>真正落到 SQL。并发保护、状态流转很多都藏在 SQL 条件里。</td>
+    </tr>
+    </tbody>
+  </table>
+  <div class="card warn">
+    <p><strong>怎么讲清楚这个架构：</strong> Controller 是门口接待，domain 是业务经理，Repository 接口是业务经理提出的能力要求，infrastructure 是具体干活的人，Mapper XML 是最后对数据库动手的 SQL。这样你讲任何功能，都能按“入口 -> 规则 -> 仓储 -> SQL”顺下来。</p>
+  </div>
+
+  <h2>深度补充：types 模块里有什么</h2>
+  <p><code>group-buy-market-types</code> 模块很小但很重要，它放的是全项目共用的"基本词汇"：</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>用途</th><th>大白话</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>Constants.java</code></td><td>全局常量，比如 <code>SPLIT=","</code>。</td><td>全项目统一的符号定义。</td></tr>
+    <tr><td><code>ResponseCode.java</code></td><td>错误码枚举：<code>E0001~E0009</code>。</td><td>每个错误码代表一种业务失败原因。</td></tr>
+    <tr><td><code>AppException.java</code></td><td>业务异常类，构造时传 <code>ResponseCode</code>。</td><td>业务层抛这个，Controller 捕获后转成统一返回。</td></tr>
+    <tr><td><code>BaseEvent.java</code></td><td>MQ 消息体基类。</td><td>所有发 MQ 的消息结构都继承它。</td></tr>
+    <tr><td><code>ActivityStatusEnumVO.java</code></td><td>活动状态枚举。</td><td>活动是有效还是无效。</td></tr>
+    <tr><td><code>GroupBuyOrderEnumVO.java</code></td><td>拼团订单状态枚举。</td><td>拼团进行中、完成、失败。</td></tr>
+    <tr><td><code>NotifyTaskHTTPEnumVO.java</code></td><td>通知任务 HTTP 返回枚举。</td><td>SUCCESS/ERROR/NULL。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：怎么看单元测试学业务</h2>
+  <p><code>group-buy-market-app/src/test/</code> 下面有十几个测试类，它们是学业务最好的"活文档"：</p>
+  <table>
+    <thead>
+    <tr><th>测试类</th><th>测什么功能</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>MarketIndexControllerTest</code></td><td>首页试算接口。</td></tr>
+    <tr><td><code>MarketTradeControllerTest</code></td><td>锁单、结算、退款接口。</td></tr>
+    <tr><td><code>DCCControllerTest</code></td><td>动态配置更新接口。</td></tr>
+    <tr><td><code>IIndexGroupBuyMarketServiceTest</code></td><td>首页领域服务。</td></tr>
+    <tr><td><code>ITradeLockOrderServiceTest</code></td><td>锁单领域服务。</td></tr>
+    <tr><td><code>TradeSettlementOrderServiceTest</code></td><td>结算领域服务。</td></tr>
+    <tr><td><code>ITradeRefundOrderServiceTest</code></td><td>退款领域服务。</td></tr>
+    <tr><td><code>ITradeReverseStockServiceTest</code></td><td>恢复 Redis 库存。</td></tr>
+    <tr><td><code>ITagServiceTest</code></td><td>人群标签写入。</td></tr>
+    <tr><td><code>GroupBuyActivityDaoTest</code></td><td>活动 DAO。</td></tr>
+    <tr><td><code>GroupBuyDiscountDaoTest</code></td><td>折扣 DAO。</td></tr>
+    <tr><td><code>Link01Test / Link02Test</code></td><td>责任链框架单元测试。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>面试速记：一句话说清这个架构</h2>
+  <div class="card soft">
+    <p>入口层接 HTTP/Job/MQ，领域层做试算/锁单/结算/退款四大业务，基础设施层实现 MyBatis/Redis/RabbitMQ/HTTP，公共层放错误码和异常。领域层通过 Repository 和 Port 接口依赖基础设施，不直接碰技术组件。这样将来换存储、换通知方式、加折扣类型，只需要改对应层，不用全量重写。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="00-学习路线总览.html">00-学习路线总览</a> ｜ 下一页：<a href="02-首页试算-策略树.html">02-首页试算-策略树</a></p>
+</main>
+</body>
+</html>

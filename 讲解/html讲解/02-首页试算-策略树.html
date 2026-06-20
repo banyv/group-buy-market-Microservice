@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02-首页试算-策略树</title>
+  <style>
+    :root { --bg:#f6f8fb; --panel:#fff; --ink:#1f2937; --muted:#64748b; --line:#d8e0ea; --accent:#0f766e; --soft:#ecfdf5; --warn:#fff7ed; --code:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.78; }
+    .page { max-width:1160px; margin:0 auto; padding:32px 20px 56px; }
+    header { background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%); border:1px solid var(--line); border-radius:8px; padding:26px 30px; margin-bottom:22px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.25; }
+    h2 { margin:34px 0 14px; font-size:22px; border-left:5px solid var(--accent); padding-left:10px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    a { color:var(--accent); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    code { font-family:Consolas,"JetBrains Mono",monospace; background:#eef2f7; padding:2px 5px; border-radius:4px; color:#0f172a; }
+    pre { overflow-x:auto; background:var(--code); color:#e5e7eb; padding:16px; border-radius:8px; line-height:1.65; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:14px 0; }
+    .soft { background:var(--soft); border-color:#bbf7d0; }
+    .warn { background:var(--warn); border-color:#fed7aa; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th,td { border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+    th { background:#f1f5f9; text-align:left; }
+    .nav { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .footer { margin-top:34px; color:var(--muted); font-size:14px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} h1{font-size:25px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>02｜首页试算：策略树怎样算出团购价</h1>
+    <p>这条线回答的是：用户打开商品页，后端怎么知道这个人能不能看到团购活动、能便宜多少钱、有哪些队伍可以加入。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话总结</h2>
+    <p>首页试算就是“先报价，不成交”。用户只是打开页面，系统不能写交易订单，只能查活动、查商品、算优惠、判断这个用户有没有资格，然后把结果返回给前端展示。</p>
+    <p>这条线的核心代码是 <code>MarketIndexController</code> -> <code>IndexGroupBuyMarketServiceImpl</code> -> 策略树节点。</p>
+  </section>
+
+  <h2>入口接口</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>项目</th>
+      <th>内容</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Controller</td>
+      <td><code>group-buy-market-trigger/.../MarketIndexController.java</code></td>
+    </tr>
+    <tr>
+      <td>接口地址</td>
+      <td><code>POST /api/v1/gbm/index/query_group_buy_market_config</code></td>
+    </tr>
+    <tr>
+      <td>入参</td>
+      <td><code>userId</code>、<code>source</code>、<code>channel</code>、<code>goodsId</code></td>
+    </tr>
+    <tr>
+      <td>返回</td>
+      <td><code>activityId</code>、商品价格信息、可加入队伍、活动统计。</td>
+    </tr>
+    <tr>
+      <td>额外能力</td>
+      <td>方法上有 <code>@RateLimiterAccessInterceptor</code>，按 <code>userId</code> 限流。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>Controller 做了哪三件事</h2>
+  <pre><code>MarketIndexController.queryGroupBuyMarketConfig()
+  1. 参数校验: userId/source/channel/goodsId 不能为空
+  2. indexMarketTrial(): 试算团购价和活动资格
+  3. queryInProgressUserGroupBuyOrderDetailList(): 查我的队伍 + 随机推荐队伍
+  4. queryTeamStatisticByActivityId(): 查活动统计
+  5. 组装 GoodsMarketResponseDTO 返回</code></pre>
+  <p>所以 Controller 不是算钱的地方。它更像页面接口的编排者：找不同的领域服务把页面需要的数据凑齐。</p>
+
+  <h2>策略树是什么</h2>
+  <p>如果不用策略树，试算很容易写成一堆 if/else：先查活动，再判断优惠类型，再判断人群，再组装结果。逻辑越加越多，一个方法会越来越长。</p>
+  <p>策略树把流程拆成节点，每个节点只做一段事情：</p>
+  <pre><code>RootNode
+  -> SwitchNode
+  -> MarketNode
+  -> TagNode
+  -> EndNode
+
+异常或数据缺失:
+  -> ErrorNode</code></pre>
+
+  <table>
+    <thead>
+    <tr>
+      <th>节点</th>
+      <th>大白话职责</th>
+      <th>技术职责</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>RootNode</code></td>
+      <td>门卫。</td>
+      <td>做基础参数校验，不合格直接抛业务异常。</td>
+    </tr>
+    <tr>
+      <td><code>SwitchNode</code></td>
+      <td>分发台。</td>
+      <td>当前主要转到 <code>MarketNode</code>，也给未来扩展预留位置。</td>
+    </tr>
+    <tr>
+      <td><code>MarketNode</code></td>
+      <td>真正算钱。</td>
+      <td>并行查活动折扣和 SKU，再按 <code>marketPlan</code> 找折扣策略计算价格。</td>
+    </tr>
+    <tr>
+      <td><code>TagNode</code></td>
+      <td>人群门禁。</td>
+      <td>根据 <code>tagId</code> 到 Redis BitSet 判断用户是否在人群范围内。</td>
+    </tr>
+    <tr>
+      <td><code>EndNode</code></td>
+      <td>打包报价单。</td>
+      <td>把上下文里的活动、商品、价格、资格组装为 <code>TrialBalanceEntity</code>。</td>
+    </tr>
+    <tr>
+      <td><code>ErrorNode</code></td>
+      <td>兜底报错。</td>
+      <td>活动或商品缺失时抛异常。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>最核心的 MarketNode</h2>
+  <p><code>MarketNode</code> 先用线程池并行查两类数据：</p>
+  <div class="grid">
+    <div class="card">
+      <h3>线程 1：查活动和折扣</h3>
+      <p>通过 <code>source + channel + goodsId</code> 找到这个渠道下的活动，再拿活动对应的折扣规则。</p>
+      <p>这里的关键点是：活动不是前端随便传一个 <code>activityId</code> 就信，而是通过 <code>sc_sku_activity</code> 映射。</p>
+    </div>
+    <div class="card">
+      <h3>线程 2：查商品 SKU</h3>
+      <p>通过 <code>goodsId</code> 查商品原价、商品名等信息。</p>
+      <p>商品数据和活动数据互不依赖，所以可以并行查，减少页面等待时间。</p>
+    </div>
+  </div>
+
+  <pre><code>MarketNode.multiThread()
+  -> QueryGroupBuyActivityDiscountVOThreadTask
+  -> QuerySkuVOFromDBThreadTask
+  -> dynamicContext.setGroupBuyActivityDiscountVO(...)
+  -> dynamicContext.setSkuVO(...)</code></pre>
+
+  <h2>折扣怎么算——四种计算器逐个看</h2>
+  <p>活动配置里有 <code>marketPlan</code>，比如直减、满减、折扣、N 元购。<code>MarketNode</code> 从 Spring 容器注入的 <code>Map&lt;String, IDiscountCalculateService&gt;</code> 里按名字找计算器。</p>
+  <p>所有计算器都继承 <code>AbstractDiscountCalculateService</code>，它做了两件公共的事：① 如果折扣类型是 <code>TAG</code>（人群标签折扣），先通过 <code>ActivityRepository.isTagCrowdRange</code> 判断用户是否在标签人群里，不在则不打折直接返回原价；② 调用子类的 <code>doCalculate</code> 执行具体算法。</p>
+  <pre><code>AbstractDiscountCalculateService.calculate(userId, originalPrice, discount):
+    if (discount.discountType == TAG) {
+        if (!repository.isTagCrowdRange(tagId, userId)) {
+            return originalPrice;  // 不在人群里，不打折
+        }
+    }
+    return doCalculate(originalPrice, discount);</code></pre>
+  <table>
+    <thead>
+    <tr>
+      <th>折扣类型</th>
+      <th>Bean 名</th>
+      <th>类</th>
+      <th>计算方式</th>
+      <th>marketExpr 示例</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>直减</td>
+      <td><code>ZJ</code></td>
+      <td><code>ZJCalculateService</code></td>
+      <td><code>原价 - marketExpr</code>，结果最低 0.01。</td>
+      <td><code>"50"</code> 表示减 50 元。</td>
+    </tr>
+    <tr>
+      <td>满减</td>
+      <td><code>MJ</code></td>
+      <td><code>MJCalculateService</code></td>
+      <td><code>marketExpr</code> 按逗号拆成 [门槛, 减额]，原价 ≥ 门槛才减，否则返回原价。</td>
+      <td><code>"100,20"</code> 表示满 100 减 20。</td>
+    </tr>
+    <tr>
+      <td>折扣</td>
+      <td><code>ZK</code></td>
+      <td><code>ZKCalculateService</code></td>
+      <td>原价乘折扣比例。</td>
+      <td><code>"0.85"</code> 表示打 85 折。</td>
+    </tr>
+    <tr>
+      <td>N 元购</td>
+      <td><code>N</code></td>
+      <td><code>NCalculateService</code></td>
+      <td>直接返回固定活动价。</td>
+      <td><code>"19.9"</code> 表示 19.9 元购。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h3>直减（ZJ）源码</h3>
+  <pre><code>@Service("ZJ")
+public class ZJCalculateService extends AbstractDiscountCalculateService {
+    @Override
+    protected BigDecimal doCalculate(BigDecimal originalPrice, GroupBuyDiscount discount) {
+        String marketExpr = discount.getMarketExpr();  // "50"
+        BigDecimal deductionPrice = originalPrice.subtract(new BigDecimal(marketExpr));
+        if (deductionPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return new BigDecimal("0.01");  // 最低 0.01
+        }
+        return deductionPrice;
+    }
+}</code></pre>
+
+  <h3>满减（MJ）源码</h3>
+  <pre><code>@Service("MJ")
+public class MJCalculateService extends AbstractDiscountCalculateService {
+    @Override
+    protected BigDecimal doCalculate(BigDecimal originalPrice, GroupBuyDiscount discount) {
+        String marketExpr = discount.getMarketExpr();  // "100,20"
+        String[] split = marketExpr.split(",");
+        BigDecimal x = new BigDecimal(split[0]);  // 门槛 100
+        BigDecimal y = new BigDecimal(split[1]);  // 减额 20
+        if (originalPrice.compareTo(x) < 0) {
+            return originalPrice;  // 不满足门槛，原价返回
+        }
+        BigDecimal deductionPrice = originalPrice.subtract(y);
+        if (deductionPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return new BigDecimal("0.01");
+        }
+        return deductionPrice;
+    }
+}</code></pre>
+
+  <h3>TAG 类型折扣：人群标签也能影响优惠</h3>
+  <p><code>AbstractDiscountCalculateService</code> 有一个 <code>filterTagId</code> 逻辑：如果折扣配置的 <code>discountType</code> 是 <code>TAG</code>，就先去 Redis BitSet 判断用户是否在标签人群里。不在人群里的话，这个折扣就不生效，直接返回原价。</p>
+  <p>这和 <code>TagNode</code> 的 visible/enable 判断是两层：<code>TagNode</code> 管"活动能不能看、能不能下单"；<code>filterTagId</code> 管"这个具体的优惠你能不能享受"。比如一个活动所有人可见，但"满减"只对会员生效——这就是 discount 级别的 TAG。</p>
+
+  <h2>MarketNode 并行查询的两个线程任务</h2>
+  <p><code>MarketNode</code> 用 <code>ThreadPoolExecutor</code> 并行执行两个任务：</p>
+  <div class="grid">
+    <div class="card">
+      <h3><code>QueryGroupBuyActivityDiscountVOThreadTask</code></h3>
+      <p>输入：<code>source + channel + goodsId</code></p>
+      <p>链路：<code>sc_sku_activity</code> 查 <code>activityId</code> → <code>group_buy_activity</code> 查活动 → <code>group_buy_discount</code> 查折扣规则</p>
+      <p>输出：<code>GroupBuyActivityDiscountVO</code></p>
+      <p>这是一个 <code>Callable</code>，实现并行查询。如果查不到活动或折扣，返回 null。</p>
+    </div>
+    <div class="card">
+      <h3><code>QuerySkuVOFromDBThreadTask</code></h3>
+      <p>输入：<code>goodsId</code></p>
+      <p>链路：<code>sku</code> 表查商品名、原价</p>
+      <p>输出：<code>SkuVO</code></p>
+      <p>同样是个 <code>Callable</code>。商品数据和活动数据互不依赖，所以并行查。</p>
+    </div>
+  </div>
+  <pre><code>MarketNode.multiThread():
+    FutureTask&lt;GroupBuyActivityDiscountVO&gt; activityTask = new FutureTask<>(
+        new QueryGroupBuyActivityDiscountVOThreadTask(...));
+    FutureTask&lt;SkuVO&gt; skuTask = new FutureTask<>(
+        new QuerySkuVOFromDBThreadTask(...));
+    threadPoolExecutor.execute(activityTask);
+    threadPoolExecutor.execute(skuTask);
+
+    GroupBuyActivityDiscountVO activityDiscountVO = activityTask.get(timeout, TimeUnit.MINUTES);
+    SkuVO skuVO = skuTask.get(timeout, TimeUnit.MINUTES);
+
+    dynamicContext.setGroupBuyActivityDiscountVO(activityDiscountVO);
+    dynamicContext.setSkuVO(skuVO);</code></pre>
+  <p class="warn"><strong>注意：</strong> <code>timeout=500</code> 配合的是 <code>TimeUnit.MINUTES</code>，不是毫秒。这个超时实际上很长，给数据库慢查询留了足够时间。初学者容易看错。</p>
+
+  <section class="card warn">
+    <h2>容易看错的点</h2>
+    <p><strong>1. 试算不代表能下单。</strong> 价格算出来之后，还要经过 <code>TagNode</code> 判断 <code>visible</code> 和 <code>enable</code>。</p>
+    <p><strong>2. 活动路由靠 source/channel/goodsId。</strong> 同一个商品在不同渠道可能命中不同活动。</p>
+    <p><strong>3. <code>DynamicContext</code> 是临时上下文。</strong> 它像流程中的临时文件夹，各节点把中间结果放进去，后面节点继续用。</p>
+    <p><strong>4. <code>@RateLimiterAccessInterceptor</code> 限流。</strong> Controller 上有限流注解，<code>permitsPerSecond=1.0</code>，<code>blacklistCount=1</code>，按 userId 限流。</p>
+  </section>
+
+  <h2>试算链路全部涉及的对象一览</h2>
+  <table>
+    <thead>
+    <tr><th>对象</th><th>位置</th><th>类型</th><th>大白话</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>MarketProductEntity</code></td><td><code>domain/activity/model/entity/</code></td><td>Entity</td><td>试算入参：userId、source、channel、goodsId。</td></tr>
+    <tr><td><code>GroupBuyActivityDiscountVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>VO</td><td>活动+折扣配置快照：activityId、marketPlan、discountId、tagId、tagScope、折扣表达式。</td></tr>
+    <tr><td><code>SkuVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>VO</td><td>商品快照：goodsId、goodsName、originalPrice。</td></tr>
+    <tr><td><code>SCSkuActivityVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>VO</td><td>渠道商品到活动的映射结果：source、channel、goodsId → activityId。</td></tr>
+    <tr><td><code>TrialBalanceEntity</code></td><td><code>domain/activity/model/entity/</code></td><td>Entity</td><td>试算最终输出：goodsId、goodsName、originalPrice、deductionPrice、payPrice、isVisible、isEnable。</td></tr>
+    <tr><td><code>DiscountTypeEnum</code></td><td><code>domain/activity/model/valobj/</code></td><td>Enum</td><td>折扣类型：ZJ直减、MJ满减、ZK折扣、N元购、TAG人群折扣。</td></tr>
+    <tr><td><code>TagScopeEnumVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>Enum</td><td>标签作用范围：影响 visible（可见性）还是 enable（可下单），还是两者都影响。</td></tr>
+    <tr><td><code>TeamStatisticVO</code></td><td><code>domain/activity/model/valobj/</code></td><td>VO</td><td>活动统计信息：队伍数、成团人数、参与人数。</td></tr>
+    <tr><td><code>UserGroupBuyOrderDetailEntity</code></td><td><code>domain/activity/model/entity/</code></td><td>Entity</td><td>用户参与的拼团队伍详情：teamId、activityId、队伍进度、价格。</td></tr>
+    <tr><td><code>DynamicContext</code></td><td>策略树框架</td><td>上下文</td><td>策略树节点间的临时数据载体，各节点往里写、往外读。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>策略树框架怎么把节点串起来</h2>
+  <p>项目里有三个框架级文件，它们定义了"策略树怎么跑"：</p>
+  <div class="grid">
+    <div class="card">
+      <h3><code>DefaultActivityStrategyFactory</code></h3>
+      <p>工厂类，用 <code>@Resource</code> 注入 RootNode。外部调用 <code>factory.process(...)</code> 就会从 RootNode 开始执行整棵树。</p>
+      <p>它相当于"流水线启动按钮"。谁要试算，就调这个工厂。</p>
+    </div>
+    <div class="card">
+      <h3><code>AbstractGroupBuyMarketSupport</code></h3>
+      <p>抽象基类，继承了框架的 <code>AbstractMultiThreadStrategyRouter</code>。框架规定了模板方法：先并行准备数据（multiThread），再执行当前节点（doApply），再决定下一个节点（nextNode）。</p>
+      <p>它让每个节点不需要从头写流程控制，只需要实现"我自己的 apply 逻辑"和"我后面的节点是谁"。</p>
+    </div>
+  </div>
+  <pre><code>策略树执行模板：
+每个节点:
+  1. multiThread()       // 并行查数据（MarketNode 查活动和SKU）
+  2. doApply(...)         // 执行本节点业务逻辑
+  3. nextNode(...)        // 返回下一个节点（或 null 表示结束）
+
+RootNode -> SwitchNode -> MarketNode -> TagNode -> EndNode
+异常: -> ErrorNode</code></pre>
+
+  <h2>TagNode：为什么价格算完还要查人群</h2>
+  <p>有些活动不是所有人都能看、都能买。比如“新用户专享”或“高价值用户专享”。<code>TagNode</code> 会根据活动里的 <code>tagId</code> 判断用户是否在人群包里。</p>
+  <pre><code>如果 tagId 为空:
+  visible = true
+  enable = true
+
+如果 tagId 不为空:
+  isWithin = repository.isTagCrowdRange(tagId, userId)
+  visible = 活动配置允许可见 || isWithin
+  enable = 活动配置允许下单 || isWithin</code></pre>
+  <p>这里的 <code>visible</code> 和 <code>enable</code> 要分开理解：可见是页面能不能展示团购价；可下单是按钮能不能点。</p>
+
+  <h2>试算结果返回给谁</h2>
+  <p>策略树最后返回 <code>TrialBalanceEntity</code>，Controller 再把它转成接口响应里的 <code>GoodsMarketResponseDTO</code>。</p>
+  <pre><code>TrialBalanceEntity
+  -> goodsId/goodsName
+  -> originalPrice/deductionPrice/payPrice
+  -> activity info
+  -> visible/enable
+  -> GroupBuyActivityDiscountVO</code></pre>
+  <p>这也是为什么 domain 不直接返回 DTO：领域层负责业务语义，接口层负责前端协议。</p>
+
+  <h2>ActivityRepository：试算的数据怎么从数据库取出来</h2>
+  <p><code>ActivityRepository</code>（<code>infrastructure/adapter/repository/ActivityRepository.java</code>）是首页试算的"数据库翻译官"。它有几个值得学的地方：</p>
+
+  <h3>1. 缓存穿透保护 —— getFromCacheOrDb 模板方法</h3>
+  <p>活动、折扣的查询用了统一的缓存模板，来自父类 <code>AbstractRepository</code>：</p>
+  <pre><code>// AbstractRepository 的通用缓存方法
+protected &lt;T&gt; T getFromCacheOrDb(String cacheKey, Supplier&lt;T&gt; dbFallback) {
+    if (dccService.isCacheOpenSwitch()) {           // DCC 动态开关控制
+        T cacheResult = redisService.getValue(cacheKey);
+        if (null != cacheResult) {
+            return cacheResult;                      // 缓存命中直接返回
+        }
+        T dbResult = dbFallback.get();               // 缓存未命中查库
+        if (null == dbResult) return null;
+        redisService.setValue(cacheKey, dbResult);   // 回写缓存
+        return dbResult;
+    } else {
+        return dbFallback.get();                     // 缓存开关关了，直接查库
+    }
+}
+
+// ActivityRepository 里这样用：
+GroupBuyActivity activity = getFromCacheOrDb(
+    GroupBuyActivity.cacheRedisKey(activityId),
+    () -> groupBuyActivityDao.queryValidGroupBuyActivityId(activityId)
+);
+GroupBuyDiscount discount = getFromCacheOrDb(
+    GroupBuyDiscount.cacheRedisKey(discountId),
+    () -> groupBuyDiscountDao.queryGroupBuyActivityDiscountByDiscountId(discountId)
+);</code></pre>
+  <p>核心思想：先用 DCC 判断"要不要开缓存"，开了就先查 Redis，没命中再查 DB 并回写缓存。缓存开关通过 DCC 动态控制，不用重启。</p>
+
+  <h3>2. Stream 流式数据处理 —— 查队伍列表</h3>
+  <p>查"我的队伍"时，需要跨三张表：<code>group_buy_order_list → teamIds → group_buy_order</code>，用 Java 8 Stream 简洁组装：</p>
+  <pre><code>// 1. 先查子表，拿到用户参与的订单
+List&lt;GroupBuyOrderList&gt; orderLists = groupBuyOrderListDao.queryInProgress...(...);
+
+// 2. 用 Stream 抽出所有 teamId，过滤空值，放进 Set 去重
+Set&lt;String&gt; teamIds = orderLists.stream()
+    .map(GroupBuyOrderList::getTeamId)
+    .filter(teamId -> teamId != null && !teamId.isEmpty())
+    .collect(Collectors.toSet());
+
+// 3. 用 teamIds 查主表，转成 Map&lt;teamId, GroupBuyOrder&gt;
+List&lt;GroupBuyOrder&gt; orders = groupBuyOrderDao.queryGroupBuyProgressByTeamIds(teamIds);
+Map&lt;String, GroupBuyOrder&gt; orderMap = orders.stream()
+    .collect(Collectors.toMap(GroupBuyOrder::getTeamId, order -> order));
+
+// 4. 遍历子表，从 Map 里取主表数据拼成返回实体
+for (GroupBuyOrderList orderList : orderLists) {
+    GroupBuyOrder order = orderMap.get(orderList.getTeamId());
+    if (null == order) continue;
+    userGroupBuyOrderDetailEntities.add(UserGroupBuyOrderDetailEntity.builder()
+        .userId(orderList.getUserId())
+        .teamId(order.getTeamId())
+        .targetCount(order.getTargetCount())
+        .completeCount(order.getCompleteCount())
+        .lockCount(order.getLockCount())
+        .validEndTime(order.getValidEndTime())
+        .outTradeNo(orderList.getOutTradeNo())
+        .build());
+}</code></pre>
+
+  <h3>3. 随机队伍 —— 查两倍再 shuffle</h3>
+  <p>查"别人可加入的队伍"时，先查 <code>randomCount * 2</code> 条，然后 <code>Collections.shuffle()</code> 打乱，再取前 randomCount 条：</p>
+  <pre><code>// 查 2 倍数量
+groupBuyOrderListReq.setCount(randomCount * 2);
+List&lt;GroupBuyOrderList&gt; lists = dao.queryInProgressUserGroupBuyOrderDetailListByRandom(req);
+
+// 随机打乱 + 截取
+if (lists.size() > randomCount) {
+    Collections.shuffle(lists);
+    lists = lists.subList(0, randomCount);
+}</code></pre>
+  <p>为什么先查两倍？因为后面过滤掉自己、过滤掉空 teamId、过滤掉主表查不到的队伍后，可能不够 randomCount 条。先多拿一些保证有足够数据。</p>
+
+  <h3>4. 活动统计 —— 三次聚合查询</h3>
+  <p><code>queryTeamStatisticByActivityId</code> 方法做三件事：统计全部队伍数、已成团队伍数、总参与人数。三个独立的 COUNT 查询，最后组装成 <code>TeamStatisticVO</code> 给 Controller。</p>
+
+  <h2>看源码路线</h2>
+  <ol>
+    <li><code>MarketIndexController.queryGroupBuyMarketConfig</code>：看接口怎样编排三类数据。</li>
+    <li><code>IndexGroupBuyMarketServiceImpl.indexMarketTrial</code>：看策略树如何启动。</li>
+    <li><code>DefaultActivityStrategyFactory</code>：看为什么入口是 <code>RootNode</code>。</li>
+    <li><code>MarketNode</code>：重点看并行查询和折扣策略选择。</li>
+    <li><code>TagNode</code>：重点看人群资格。</li>
+    <li><code>ActivityRepository</code> 和相关 Mapper：看活动、折扣、SKU、队伍统计怎样查出来。</li>
+  </ol>
+
+  <h2>深度补充：为什么首页必须“试算”，不能直接下单</h2>
+  <p>首页试算的本质是“报价”。报价和成交是两回事。用户打开页面时，系统只应该告诉他：当前能不能参与、能便宜多少钱、有哪些队伍。这个阶段不能占坑，也不能扣库存，因为用户可能只是看看。</p>
+  <p>这就像你去电商页面看价格，页面展示“券后 80 元”，但你没点下单之前，平台不能认为你已经买了。团购也一样，试算只给出一个“当前时刻的参考结果”。真正下单时还要重新试算一次，因为活动、人群、队伍状态都可能在几秒钟内变化。</p>
+
+  <h2>深度补充：Controller 返回的数据为什么那么多</h2>
+  <p><code>GoodsMarketResponseDTO</code> 不是只返回价格，而是返回页面需要的一整包数据：</p>
+  <table>
+    <thead>
+    <tr><th>返回部分</th><th>页面用途</th><th>来自哪里</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>商品价格</td>
+      <td>展示原价、优惠金额、团购价。</td>
+      <td><code>TrialBalanceEntity</code>，由策略树算出。</td>
+    </tr>
+    <tr>
+      <td>活动 ID</td>
+      <td>后续锁单时传回，标识参加哪个活动。</td>
+      <td><code>GroupBuyActivityDiscountVO.activityId</code></td>
+    </tr>
+    <tr>
+      <td>队伍列表</td>
+      <td>展示“可加入的团”和“我的团”。</td>
+      <td><code>queryInProgressUserGroupBuyOrderDetailList</code></td>
+    </tr>
+    <tr>
+      <td>队伍统计</td>
+      <td>展示已有多少队伍、多少人成团、多少人参与。</td>
+      <td><code>queryTeamStatisticByActivityId</code></td>
+    </tr>
+    </tbody>
+  </table>
+  <p>所以这个接口更像“团购商品详情页聚合接口”，不是单纯“查商品价格接口”。</p>
+
+  <h2>深度补充：策略树为什么比 if/else 好</h2>
+  <p>如果试算逻辑只有两三步，用 if/else 没问题。但这个项目里至少包含：参数校验、活动查询、商品查询、折扣计算、人群可见、结果打包、错误兜底。如果都写在一个方法里，后面再加“降级开关”“灰度切量”“秒杀活动”“会员活动”，方法会越来越长。</p>
+  <p>策略树的好处是把流程切成节点。每个节点只关心一件事。要新增一个环节，可以新增节点或调整路由，而不是在一个超长方法里插入一段逻辑。</p>
+  <table>
+    <thead>
+    <tr><th>写法</th><th>优点</th><th>缺点</th><th>适合场景</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>大 if/else</td>
+      <td>简单直观，上手快。</td>
+      <td>流程复杂后难维护，多个规则交织。</td>
+      <td>规则少、变化少的小功能。</td>
+    </tr>
+    <tr>
+      <td>策略树</td>
+      <td>节点职责清晰，可扩展，可复用路由框架。</td>
+      <td>初学者需要先理解框架，文件更多。</td>
+      <td>规则多、流程可分叉、后续会扩展的业务。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：DynamicContext 到底是什么</h2>
+  <p><code>DynamicContext</code> 可以理解成“试算流程里的临时背包”。前面的节点把查到的数据放进去，后面的节点从里面取。</p>
+  <pre><code>MarketNode 放进去:
+  groupBuyActivityDiscountVO  活动+折扣配置
+  skuVO                       商品信息
+  deductionPrice              优惠金额
+  payPrice                    实付价格
+
+TagNode 放进去:
+  visible                     是否可见
+  enable                      是否可下单
+
+EndNode 取出来:
+  组装 TrialBalanceEntity</code></pre>
+  <p>为什么不每个节点都重新查数据库？因为这会浪费性能，也会让每个节点都知道太多。上下文对象让数据在流程中传递，但每个节点只处理自己负责的字段。</p>
+
+  <h2>深度补充：MarketNode 并行查询的意义</h2>
+  <p><code>MarketNode</code> 同时查活动折扣和 SKU。活动查询链路是 <code>source/channel/goodsId -> activity -> discount</code>，SKU 查询链路是 <code>goodsId -> sku</code>。这两条链路没有依赖关系，所以可以并行。</p>
+  <p>假设查活动要 80ms，查 SKU 要 60ms：</p>
+  <ul>
+    <li>串行查：80 + 60 = 140ms。</li>
+    <li>并行查：大约 max(80, 60) = 80ms。</li>
+  </ul>
+  <p>页面试算是高频接口，少几十毫秒也有意义。不过并行不是白来的，它需要线程池、超时控制、异常处理。项目里用 <code>FutureTask</code> 和 <code>threadPoolExecutor</code> 做这件事。</p>
+
+  <h2>深度补充：折扣策略还能怎么扩展</h2>
+  <p>现在折扣计算器通过 <code>Map&lt;String, IDiscountCalculateService&gt;</code> 注入。Spring 会把实现类按 Bean 名放进 Map。活动配置里的 <code>marketPlan</code> 就是路由键。</p>
+  <pre><code>marketPlan = "ZJ"
+  -> discountCalculateServiceMap.get("ZJ")
+  -> ZJCalculateService.calculate(...)</code></pre>
+  <p>如果要新增“买二赠一”，大致做法是：</p>
+  <ol>
+    <li>新增一个实现类，比如 <code>MZCalculateService implements IDiscountCalculateService</code>。</li>
+    <li>给它配置 Bean 名，比如 <code>@Service("MZ")</code>。</li>
+    <li>数据库 <code>group_buy_discount.market_plan</code> 配成 <code>MZ</code>。</li>
+    <li><code>MarketNode</code> 不用改，因为它只按 key 找计算器。</li>
+  </ol>
+
+  <section class="card warn">
+    <h2>深度补充：试算链路常见坑</h2>
+    <p><strong>1. 前端传 activityId 不一定可信。</strong> 首页试算主要靠 <code>source/channel/goodsId</code> 映射活动。</p>
+    <p><strong>2. 价格算出来不代表一定能买。</strong> 还要看 <code>visible/enable</code>，锁单前也会重新试算。</p>
+    <p><strong>3. 人群标签可能影响优惠，也可能影响活动可见。</strong> 两层标签别混在一起。</p>
+    <p><strong>4. 并行查询要考虑超时和线程池容量。</strong> 如果线程池满了，高峰期反而会拖慢接口。</p>
+  </section>
+
+  <h2>代码定位：首页试算这个功能涉及哪些文件</h2>
+  <p>首页试算不是一个文件完成的，它是一条从 Controller 到策略树再到 Mapper 的链。你看源码时按下面顺序读，最容易看懂。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>看哪部分代码</th><th>这部分代码讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-api/src/main/java/cn/bugstack/api/IMarketIndexService.java</code></td>
+      <td>首页试算接口定义。</td>
+      <td>它规定外部能调用哪些首页相关接口，相当于“接口合同”。Controller 实现它，调用方只需要按这个合同传参。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketIndexController.java</code></td>
+      <td><code>query_group_buy_market_config</code> 对应的方法。</td>
+      <td>入口层先校验 <code>userId/source/channel/goodsId</code>，再调用领域服务试算价格，然后补充我的队伍、可加入队伍、活动统计，最后组装页面 DTO。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/activity/service/IndexGroupBuyMarketServiceImpl.java</code></td>
+      <td><code>indexMarketTrial</code>、<code>queryInProgressUserGroupBuyOrderDetailList</code>。</td>
+      <td>这是首页业务总调度。它不自己算价格，而是把试算交给策略树，把队伍列表交给仓储查询。</td>
+    </tr>
+    <tr>
+      <td><code>DefaultActivityStrategyFactory.java</code></td>
+      <td>创建策略树入口的 Bean。</td>
+      <td>它把 <code>RootNode -> SwitchNode -> MarketNode -> TagNode -> EndNode</code> 串成一条可执行流程。以后新增节点，不需要把 Controller 写成大 if/else。</td>
+    </tr>
+    <tr>
+      <td><code>MarketNode.java</code></td>
+      <td>并行查活动折扣和 SKU，再选择折扣计算器。</td>
+      <td>这是试算的核心。它一边查 <code>sc_sku_activity</code> 映射到活动和折扣，一边查商品价格，最后根据 <code>market_plan</code> 找到满减、直减、折扣等算法。</td>
+    </tr>
+    <tr>
+      <td><code>TagNode.java</code></td>
+      <td>判断 <code>visible</code> 和 <code>enable</code>。</td>
+      <td>价格算出来不代表一定能买。这个节点会按活动标签和 Redis BitSet 判断用户是不是在人群范围内。</td>
+    </tr>
+    <tr>
+      <td><code>EndNode.java</code></td>
+      <td>组装 <code>TrialBalanceEntity</code>。</td>
+      <td>前面节点算出来的活动、商品、优惠、人群结果，最后都在这里打包成稳定的试算结果给 Controller 用。</td>
+    </tr>
+    <tr>
+      <td><code>ActivityRepository.java</code> 和 <code>sc_sku_activity_mapper.xml</code>、<code>sku_mapper.xml</code>、<code>group_buy_discount_mapper.xml</code></td>
+      <td>查询活动、商品、优惠、渠道商品映射。</td>
+      <td>Repository 把领域层的“我要查活动和商品”翻译成 MyBatis 查询。Mapper XML 里才是真正查表的 SQL。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>首页试算源码主线:
+MarketIndexController
+  -> IndexGroupBuyMarketServiceImpl.indexMarketTrial
+  -> DefaultActivityStrategyFactory 策略树
+  -> MarketNode 查活动和商品，算优惠
+  -> TagNode 判断人群
+  -> EndNode 返回 TrialBalanceEntity
+  -> Controller 组装 GoodsMarketResponseDTO</code></pre>
+
+  <p class="footer">上一页：<a href="01-项目分层架构.html">01-项目分层架构</a> ｜ 下一页：<a href="03-锁单-责任链和事务.html">03-锁单-责任链和事务</a></p>
+</main>
+</body>
+</html>

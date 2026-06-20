@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>25-高并发场景与性能分析</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#be123c;--soft:#fff1f2;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff1f2 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fecdd3}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>25｜高并发场景与性能分析：两个服务怎么扛住流量</h1>
+    <p>一个爆款团购活动可能瞬间涌入成千上万请求。这一页从并发瓶颈、多线程运用、无锁化设计、数据库并发保护、性能指标五个维度，分析两个微服务的高并发方案。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>高并发的核心就一句话："让请求尽可能快地通过，尽量减少排队和等锁"。这个项目在 4 个层面做了并发优化：① 入口限流（RateLimiter）挡掉明显超量的请求；② Redis 无锁化 AtomicLong 抢坑，不用分布式锁排队；③ 多线程并行加载数据，减少单次请求耗时；④ MySQL 条件更新 + 唯一索引做最终防线。每一层都在"削峰填谷"。</p>
+  </section>
+
+  <h2>一、两个服务的线程池对比</h2>
+  <table>
+    <thead><tr><th>服务</th><th>核心线程</th><th>最大线程</th><th>队列</th><th>拒绝策略</th><th>使用场景</th></tr></thead>
+    <tbody>
+    <tr><td>团购市场</td><td>20</td><td>50</td><td>5000</td><td>CallerRunsPolicy</td><td>试算并行查库、结算异步通知、退款异步MQ</td></tr>
+    <tr><td>商城</td><td>20</td><td>50</td><td>5000</td><td>CallerRunsPolicy</td><td>已声明但当前代码中未大量使用</td></tr>
+    </tbody>
+  </table>
+  <p>两个服务都是 <strong>核心 20 / 最大 50 / 队列 5000 / CallerRunsPolicy</strong>。这意味着：平时 20 个线程待命，高峰期最多扩到 50 个，5000 个任务可以在队列排队，队列也满了就调用者自己执行（不丢任务）。</p>
+
+  <h2>二、团购市场：4 层并发防线</h2>
+  <pre><code>第 1 层：接口限流
+  MarketIndexController 上 @RateLimiterAccessInterceptor
+  permitsPerSecond=1.0, blacklistCount=1, 按 userId 限流
+  → 同一用户每秒最多 1 次请求，超过直接返回 RATE_LIMITER
+
+第 2 层：入口快速拦截
+  MarketTradeController.lockMarketPayOrder
+  先查 targetCount==lockCount → 满了直接返回 E0006
+  不试算、不责任链、不打 Redis、不写 DB
+  → 减少无效请求对下游的压力
+
+第 3 层：Redis 无锁化抢坑
+  TeamStockOccupyRuleFilter → TradeRepository.occupyTeamStock
+  用 redisService.incr(teamStockKey)+1 原子自增
+  不用分布式锁排队，O(1) 判断是否有坑
+  → Redis 单线程处理，天然串行化，性能远高于分布式锁
+
+第 4 层：MySQL 条件更新兜底
+  group_buy_order_mapper.updateAddLockCount
+  WHERE lock_count < target_count
+  → 即使 Redis 放过了，MySQL 行锁还会再拦一次</code></pre>
+
+  <h2>三、试算接口的并发分析</h2>
+  <p>首页试算是最高频的接口，用户每打开一次商品页就调一次。它的并发优化集中在一个方法上：</p>
+  <pre><code>串行版：
+  查活动折扣(80ms) + 查SKU(60ms) + 算价格(5ms) + 判人群(10ms) = 155ms
+
+并行版（当前实现）：
+  max(查活动折扣, 查SKU) + 算价格 + 判人群 = max(80,60) + 5 + 10 = 95ms
+
+节省：155 - 95 = 60ms（约 39% 提升）</code></pre>
+  <p>假设每秒 50 个试算请求，每个请求需要 2 个线程（活动+SKU），线程池需要 100 个并发 slot。但线程池最大只有 50，所以会用队列缓冲。队列 5000 可以容纳约 100 秒的突发流量（50 req/s × 2 slots × 100s ≈ 10000 slots → 队列 5000 + 线程 50 = 5050）。</p>
+
+  <div class="card warn">
+    <h3>瓶颈点：同一个线程池被三个场景共享</h3>
+    <p>试算并行（每次 2 个）、结算异步通知（每次 1 个）、退款异步 MQ（每次 1 个）共享同一个线程池。高峰期试算请求会大量占用线程，可能导致通知和退款 MQ 发送延迟。真实生产环境应该把高频试算和低频通知拆成两个线程池。</p>
+  </div>
+
+  <h2>四、队伍坑位的并发模型：无锁化 vs 分布式锁</h2>
+  <table>
+    <thead><tr><th>方案</th><th>实现</th><th>并发度</th><th>风险</th><th>适合场景</th></tr></thead>
+    <tbody>
+    <tr><td><strong>分布式锁</strong></td><td>Redisson RLock.tryLock() 排队</td><td>串行（同一时刻只有 1 个请求拿到锁）</td><td>锁超时可能并发、锁没释放会死锁</td><td>低频、关键操作（如通知去重）</td></tr>
+    <tr><td><strong>无锁化 AtomicLong</strong>（当前方案）</td><td>redisService.incr() 原子自增</td><td>并行（所有请求同时 incr，没有排队）</td><td>Redis 挂了计数丢失（有MySQL兜底）</td><td>高频计数场景（如抢坑位）</td></tr>
+  </tbody>
+  </table>
+  <p><strong>为什么不用分布式锁？</strong>假设 2 人团最后 1 个坑来了 1000 个请求。用分布式锁，1000 个请求串行排队，第 1 个抢到锁占了坑，后面 999 个等锁释放后发现坑没了，白白排队。用 AtomicLong incr，1000 个请求几乎同一时刻 incr，第 1 个拿到号码 2（满了），后面 999 个拿到 3、4、5...，全部判断 <code>occupy > target</code> 直接返回失败。不需要排队、不需要等锁。</p>
+
+  <h2>五、MySQL 层面的并发保护（最终防线）</h2>
+  <table>
+    <thead><tr><th>场景</th><th>SQL 条件</th><th>防什么</th><th>底层机制</th></tr></thead>
+    <tbody>
+    <tr><td>参团锁单</td><td><code>lock_count < target_count</code></td><td>队伍人数超卖</td><td>InnoDB 行锁：UPDATE 时对目标行加 X 锁，只有条件满足的能成功</td></tr>
+    <tr><td>结算完成数+1</td><td><code>complete_count < target_count</code></td><td>支付回调重复导致完成数超限</td><td>同上</td></tr>
+    <tr><td>个人订单完成</td><td><code>status = 0</code></td><td>支付宝重复回调重复结算</td><td>CAS（Compare And Swap）：只有旧状态=0 的能改成 1</td></tr>
+    <tr><td>用户超限购</td><td><code>biz_id</code> 唯一索引</td><td>并发插入超过限购次数</td><td>唯一索引冲突 → 应用层捕获 INDEX_EXCEPTION</td></tr>
+    <tr><td>重复锁单</td><td><code>out_trade_no + user_id</code> 联合唯一</td><td>同一个商城订单重复锁单</td><td>唯一索引冲突</td></tr>
+  </tbody>
+  </table>
+  <p>这个"Redis 抢坑 + MySQL 条件更新 + 唯一索引"的三层组合，是处理高并发库存扣减的经典方案：Redis 削峰（挡掉大部分无效请求），MySQL 兜底（绝对准确），唯一索引防重复（幂等保障）。</p>
+
+  <h2>六、热点 Key 问题分析</h2>
+  <p>一个爆款团购活动，队伍坑位 key（<code>group_buy_market_team_stock_key_{activityId}_{teamId}</code>）会成为热点：</p>
+  <div class="grid">
+    <div class="card">
+      <h3>当前处理</h3>
+      <p>单 key AtomicLong 自增，所有请求打同一个 Redis 节点。Redis 单线程处理，incr 操作很快（微秒级），对于几百 QPS 的参团场景通常够用。</p>
+    </div>
+    <div class="card">
+      <h3>万级 QPS 的优化</h3>
+      <p>对队伍库存 key 做分片：<code>team_stock_key_001, _002, _003</code>。请求随机选一个分片 incr，判断时把所有分片的值加起来。这样热点分散到多个 key，不同 key 可能分布在不同 Redis 节点。</p>
+    </div>
+  </div>
+
+  <h2>七、两个服务都能扛多少 QPS（理论估算）</h2>
+  <table>
+    <thead><tr><th>接口</th><th>耗时估算</th><th>瓶颈在哪</th><th>理论 QPS</th></tr></thead>
+    <tbody>
+    <tr><td>首页试算</td><td>~100ms</td><td>MySQL 查询 + Redis BitSet</td><td>Tomcat 20 线程 → 约 200 QPS</td></tr>
+    <tr><td>锁单</td><td>~50ms（Redis incr）</td><td>Redis 单 key 自增（热点）</td><td>约 1000-5000 QPS（Redis 单机 incr 10w/s）</td></tr>
+    <tr><td>结算</td><td>~30ms（MySQL update + MQ）</td><td>MySQL 行锁竞争</td><td>约 300 QPS</td></tr>
+    <tr><td>商城下单</td><td>~200ms（含锁单 HTTP + 支付宝 API）</td><td>支付宝 API 延迟（~100ms）</td><td>约 50 QPS</td></tr>
+  </tbody>
+  </table>
+  <p class="warn">这些是理论估算，真实 QPS 取决于机器配置、网络延迟、数据量。压测才是唯一准确的验证方式。项目 yml 里已经配了 Prometheus 端点，接入 Grafana 后可以实时看到真实数据。</p>
+
+  <h2>八、多线程场景全景（两个服务加起来）</h2>
+  <table>
+    <thead><tr><th>服务</th><th>场景</th><th>技术</th><th>线程数/次</th></tr></thead>
+    <tbody>
+    <tr><td>团购</td><td>试算并行查库</td><td>FutureTask + ThreadPoolExecutor</td><td>2</td></tr>
+    <tr><td>团购</td><td>成团后异步通知</td><td>threadPoolExecutor.execute</td><td>1</td></tr>
+    <tr><td>团购</td><td>退款后异步 MQ</td><td>threadPoolExecutor.execute</td><td>1</td></tr>
+    <tr><td>商城</td><td>EventBus（已注释）</td><td>Guava EventBus</td><td>1（已废弃）</td></tr>
+  </tbody>
+  </table>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：这个项目怎么处理高并发？</strong><br>答：四层防线——① 接口限流（RateLimiter 按 userId 限流）挡住刷量；② 入口快速拦截（队伍满了直接返回，不走后续流程）减少无效开销；③ Redis AtomicLong 无锁化抢坑（不用分布式锁排队，原子自增并行判断）；④ MySQL 条件更新 + 唯一索引做最终防线（行锁 + CAS 语义）。三层库存防超卖（Redis 削峰 + MySQL 兜底 + 唯一索引幂等）是最核心的并发方案。多线程并行加载数据（试算 2 线程并行）减少单次请求耗时约 40%。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="24-s-pay-mall-ddd商城微服务详解.html">24-商城微服务详解</a> ｜ 下一页：<a href="26-微服务架构全景总结.html">26-微服务架构全景总结</a></p>
+</main>
+</body>
+</html>

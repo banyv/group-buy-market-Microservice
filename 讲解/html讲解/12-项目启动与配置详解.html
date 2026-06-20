@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12-项目启动与配置详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0891b2;--soft:#ecfeff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfeff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#a5f3fc}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>12｜项目启动与配置详解：从开机到能接请求</h1>
+    <p>这一页把 Application.java 到每一个 Config 类、每一段 yml 配置讲透。项目能跑起来，靠的全是这些"接水电"的代码。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>一个 Spring Boot 项目启动，不是只有 <code>main</code> 方法。它背后有 8 个 Config 类、4 个 yml 文件、一堆注解在协同工作。你可以把 <code>Application</code> 理解成"按下了开机键"，而 yml 和 Config 类就是"把电、水、网都接通"。</p>
+  </section>
+
+  <h2>Application.java —— 项目唯一的开机键</h2>
+  <pre><code>@SpringBootApplication
+@Configurable
+@EnableScheduling
+public class Application {
+    public static void main(String[] args){
+        SpringApplication.run(Application.class);
+    }
+}</code></pre>
+  <table>
+    <thead><tr><th>注解</th><th>作用</th><th>不加会怎样</th></tr></thead>
+    <tbody>
+    <tr><td><code>@SpringBootApplication</code></td><td>组合注解，包含 <code>@Configuration</code>、<code>@EnableAutoConfiguration</code>、<code>@ComponentScan</code>。自动扫描当前包及子包下所有 Bean。</td><td>项目无法启动，所有 Bean 都不会被创建。</td></tr>
+    <tr><td><code>@Configurable</code></td><td>让 Spring 可以对 <code>new</code> 出来的对象进行依赖注入。这在这个项目里较少用到，更多是预留能力。</td><td>如果用 new 创建的对象不需要注入，不影响。</td></tr>
+    <tr><td><code>@EnableScheduling</code></td><td>开启 Spring 定时任务支持，让 <code>@Scheduled</code> 注解生效。</td><td><code>GroupBuyNotifyJob</code> 和 <code>TimeoutRefundJob</code> 不会执行。</td></tr>
+    </tbody>
+  </table>
+  <p>入口类非常薄，只负责启动容器。所有业务逻辑下沉到 domain 和 infrastructure 层。这是好的实践——入口只做"开机"，不做"干活"。</p>
+
+  <h2>application-dev.yml 逐段详解</h2>
+  <p>这个文件（<code>group-buy-market-app/src/main/resources/application-dev.yml</code>）是开发环境的完整配置，约 130 行。下面逐段拆开讲：</p>
+
+  <h3>1. 服务器和 Tomcat</h3>
+  <pre><code>server:
+  port: 8091                    # 服务端口
+  tomcat:
+    max-connections: 20         # 最大连接数
+    threads:
+      max: 20                   # 最大工作线程
+      min-spare: 10             # 最小空闲线程
+    accept-count: 10            # 等待队列长度</code></pre>
+  <p>这些参数控制了 Tomcat 能同时处理多少请求。max-connections=20 表示最多 20 个并发连接，超过的进队列。这些数值在学习/开发环境够用，生产环境要调大。</p>
+
+  <h3>2. 自定义线程池</h3>
+  <pre><code>thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20      # 核心线程数
+        max-pool-size: 50       # 最大线程数
+        keep-alive-time: 5000   # 空闲线程存活时间(ms)
+        block-queue-size: 5000  # 阻塞队列大小
+        policy: CallerRunsPolicy # 拒绝策略</code></pre>
+  <p>这个线程池不是给 Tomcat 用的，是给业务代码用的——<code>MarketNode</code> 并行查活动和 SKU、<code>TradeSettlementOrderService</code> 异步发通知、<code>AbstractRefundOrderStrategy</code> 异步发 MQ，都共用这一个线程池。<code>CallerRunsPolicy</code> 的意思是线程池满了就让调用者线程自己执行，不会丢任务。</p>
+
+  <h3>3. 数据库连接</h3>
+  <pre><code>spring:
+  datasource:
+    username: root
+    password: 20001015
+    url: jdbc:mysql://127.0.0.1:3306/group_buy_market?useUnicode=true&...
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  hikari:
+    minimum-idle: 15            # 最小空闲连接
+    maximum-pool-size: 25       # 最大连接数
+    connection-timeout: 30000   # 连接超时 30 秒
+    idle-timeout: 180000        # 空闲超时 3 分钟
+    max-lifetime: 1800000       # 连接最大生命周期 30 分钟</code></pre>
+  <p>该项目使用 HikariCP 作为连接池——Spring Boot 2.x 的默认选择，性能最好的 Java 连接池之一。连接池大小 25 意味着最多 25 个数据库连接同时存在。</p>
+
+  <h3>4. RabbitMQ 配置</h3>
+  <pre><code>rabbitmq:
+  addresses: 36.133.45.36       # MQ 服务器地址
+  port: 5672
+  username: admin
+  password: admin
+  listener:
+    simple:
+      prefetch: 1               # 每次只投递 1 条消息
+  config:
+    producer:
+      exchange: group_buy_market_exchange     # 统一交换机名
+      topic_team_success:
+        routing_key: topic.team_success       # 成团成功路由 key
+        queue: group_buy_market_queue_2_topic_team_success
+      topic_team_refund:
+        routing_key: topic.team_refund        # 退款成功路由 key
+        queue: group_buy_market_queue_2_topic_team_refund</code></pre>
+  <p>prefetch=1 的含义：RabbitMQ 每次只给消费者投递 1 条消息，消费者处理完（ack）后才投递下一条。这是公平分发策略，防止慢消费者积压。</p>
+
+  <h3>5. Redis 配置</h3>
+  <pre><code>redis:
+  sdk:
+    config:
+      host: 127.0.0.1
+      port: 6379
+      pool-size: 10             # 连接池大小
+      min-idle-size: 5          # 最小空闲连接
+      connect-timeout: 5000     # 连接超时 5 秒
+      retry-attempts: 3         # 失败重试 3 次
+      retry-interval: 1000      # 重试间隔 1 秒
+      keep-alive: true</code></pre>
+
+  <h3>6. 扳手工程（Wrench）配置</h3>
+  <pre><code>xfg:
+  wrench:
+    config:
+      system: group-buy-market  # 系统标识
+      register:
+        host: 127.0.0.1
+        port: 6379</code></pre>
+  <p>扳手工程是一个通用组件库，负责两件事：① DCC 动态配置的 Redis 注册中心地址；② 框架级能力（策略树、责任链、限流注解）。config 下的 register 指向 Redis 实例，DCC 的配置变更消息就通过这个 Redis 发布订阅。</p>
+
+  <h2>8 个 Config 类逐个讲</h2>
+
+  <h3>1. ThreadPoolConfig —— 业务线程池</h3>
+  <pre><code>@Configuration
+@EnableConfigurationProperties(ThreadPoolConfigProperties.class)
+public class ThreadPoolConfig {
+    @Bean
+    public ThreadPoolExecutor threadPoolExecutor(ThreadPoolConfigProperties properties) {
+        RejectedExecutionHandler handler;
+        switch (properties.getPolicy()){
+            case "AbortPolicy":       handler = new ThreadPoolExecutor.AbortPolicy(); break;
+            case "DiscardPolicy":     handler = new ThreadPoolExecutor.DiscardPolicy(); break;
+            case "CallerRunsPolicy":  handler = new ThreadPoolExecutor.CallerRunsPolicy(); break;
+            default:                  handler = new ThreadPoolExecutor.AbortPolicy(); break;
+        }
+        return new ThreadPoolExecutor(
+            properties.getCorePoolSize(),    // 核心 20
+            properties.getMaxPoolSize(),     // 最大 50
+            properties.getKeepAliveTime(),   // 空闲 5s
+            TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(properties.getBlockQueueSize()), // 队列 5000
+            Executors.defaultThreadFactory(),
+            handler                          // CallerRunsPolicy
+        );
+    }
+}</code></pre>
+  <p>关键决策：用了 <code>LinkedBlockingQueue</code>（无界队列在容量限制下有界），拒绝策略选 <code>CallerRunsPolicy</code>——不让任务丢失，而是让提交任务的线程自己执行。</p>
+
+  <h3>2. RedisClientConfig —— Redisson 客户端</h3>
+  <pre><code>@Configuration
+@EnableConfigurationProperties(RedisClientConfigProperties.class)
+public class RedisClientConfig {
+    @Bean("redissonClient")
+    public RedissonClient redissonClient(ConfigurableApplicationContext ctx,
+                                          RedisClientConfigProperties properties) {
+        Config config = new Config();
+        config.setCodec(JsonJacksonCodec.INSTANCE);
+        config.useSingleServer()
+            .setAddress("redis://" + properties.getHost() + ":" + properties.getPort())
+            .setConnectionPoolSize(properties.getPoolSize())
+            .setConnectTimeout(properties.getConnectTimeout())
+            .setRetryAttempts(properties.getRetryAttempts())
+            .setKeepAlive(properties.isKeepAlive());
+        return Redisson.create(config);
+    }
+}</code></pre>
+  <p>用 Redisson 而不是 Jedis/Lettuce，因为 Redisson 提供了更丰富的分布式对象：分布式锁、BitSet、AtomicLong、Topic（发布订阅）、BloomFilter 等。这个项目大量使用了这些能力。编解码器选 <code>JsonJacksonCodec</code>，对象存取自动序列化。</p>
+
+  <h3>3. GuavaConfig —— 本地缓存</h3>
+  <pre><code>@Configuration
+public class GuavaConfig {
+    @Bean(name = "cache")
+    public Cache<String, String> cache() {
+        return CacheBuilder.newBuilder()
+            .expireAfterWrite(3, TimeUnit.SECONDS)
+            .build();
+    }
+}</code></pre>
+  <p>一个 3 秒过期的本地缓存，基于 Google Guava。适合极短期缓存，比如试算过程中的临时计算结果。注意：这个 Bean 在项目里声明了，但实际业务代码中使用较少——大部分缓存走了 Redis 的 <code>getFromCacheOrDb</code> 模式。</p>
+
+  <h3>4. OKHttpClientConfig —— HTTP 客户端</h3>
+  <pre><code>@Configuration
+public class OKHttpClientConfig {
+    @Bean
+    public OkHttpClient okHttpClient() {
+        return new OkHttpClient();
+    }
+}</code></pre>
+  <p>创建 OkHttpClient Bean，默认配置。被 <code>GroupBuyNotifyService</code> 注入，用于成团后 HTTP POST 通知下游。</p>
+
+  <h3>5. RabbitMQConfig —— 交换机队列声明</h3>
+  <pre><code>//@Configuration  ← 当前被注释了
+public class RabbitMQConfig {
+    @Value("${spring.rabbitmq.config.producer.exchange}")
+    private String exchangeName;
+
+    @Bean
+    public TopicExchange topicExchange() {
+        return new TopicExchange(exchangeName, true, false); // 持久化、非自动删除
+    }
+
+    @Bean
+    public Binding topicTeamSuccessBinding(
+            @Value("${...topic_team_success.routing_key}") String routingKey,
+            @Value("${...topic_team_success.queue}") String queue) {
+        return BindingBuilder.bind(new Queue(queue, true))
+                .to(topicExchange()).with(routingKey);
+    }
+}</code></pre>
+  <p><code>@Configuration</code> 被注释了，因为 MQ 的队列声明可能通过 <code>@RabbitListener</code> 注解里的 <code>@QueueBinding</code> 自动完成了。保留这个类是为了让你看到手动声明的写法。</p>
+
+  <h3>6. TraceIdFilter —— 请求追踪</h3>
+  <pre><code>@Component
+public class TraceIdFilter extends OncePerRequestFilter {
+    private static final String TRACE_ID = "trace-id";
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                     HttpServletResponse response,
+                                     FilterChain filterChain) {
+        try {
+            String traceId = UUID.randomUUID().toString();
+            MDC.put(TRACE_ID, traceId);
+            filterChain.doFilter(request, response);
+        } finally {
+            MDC.clear();
+        }
+    }
+}</code></pre>
+  <p>继承 <code>OncePerRequestFilter</code>（保证每个请求只经过一次），给每个 HTTP 请求生成一个 UUID，放进 SLF4J 的 MDC（Mapped Diagnostic Context）。这意味着这个请求期间所有的日志都会自动带上同一个 trace-id，排查问题时可以通过 trace-id 把一次请求的所有日志串起来。</p>
+
+  <h2>application.yml —— 选环境</h2>
+  <pre><code>spring:
+  profiles:
+    active: dev</code></pre>
+  <p>整个 application.yml 只做一件事：指定激活 <code>dev</code> profile。Spring Boot 会自动加载 <code>application-dev.yml</code>。如果要切测试环境或生产环境，改这里就行。</p>
+
+  <h2>项目还有 test 和 prod 两个 yml</h2>
+  <p><code>application-test.yml</code> 和 <code>application-prod.yml</code> 在同样目录下，结构和 dev 版一样，只是数据库地址、Redis 地址、MQ 地址不同。这是 Spring Boot 的多环境标准做法。</p>
+
+  <h2>mybatis-config.xml —— MyBatis 全局设置</h2>
+  <p><code>group-buy-market-app/src/main/resources/mybatis/config/mybatis-config.xml</code>：</p>
+  <pre><code>&lt;configuration&gt;
+    &lt;typeAliases&gt;
+        &lt;!-- 当前为空，可以在这里给 PO 类配别名，Mapper XML 里就不用写全限定类名了 --&gt;
+    &lt;/typeAliases&gt;
+&lt;/configuration&gt;</code></pre>
+  <p>当前内容很少，主要是预留了 <code>typeAliases</code> 位置。实际起作用的是 yml 里的两行：<code>mapper-locations</code>（指定 Mapper XML 路径）和 <code>config-location</code>（指向这个文件）。</p>
+
+  <h2>logback-spring.xml —— 日志配置</h2>
+  <p><code>group-buy-market-app/src/main/resources/logback-spring.xml</code> 配置了日志输出格式、级别、Logstash 上报。yml 里 <code>logging.config: classpath:logback-spring.xml</code> 指向它。yml 里还配了 Logstash 主机地址（<code>logstash.host: 36.133.45.36</code>），可以把日志集中发送到 ELK 平台做检索和分析。</p>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：项目启动做了什么？</strong><br>答：<code>@SpringBootApplication</code> 扫描所有 Bean，<code>@EnableScheduling</code> 开启定时任务。然后按 yml 配置连 MySQL（HikariCP 连接池，最大 25 连接）、Redis（Redisson 客户端）、RabbitMQ（两个 Topic：成团+退款）。ThreadPoolConfig 创建业务线程池（核心 20，最大 50，CallerRunsPolicy）。TraceIdFilter 给每个请求打 UUID。所有准备就绪后，Controller 可以接请求。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="11-MyBatis表和SQL全景.html">11-MyBatis表和SQL全景</a> ｜ 下一页：<a href="13-策略树与责任链框架剖析.html">13-策略树与责任链框架剖析</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11-MyBatis表和SQL全景</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0f766e;--soft:#ecfdf5;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfdf5 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>11｜MyBatis 表和 SQL 全景：把业务落到数据库</h1>
+    <p>这一页不逐行背 SQL，而是讲清楚：每张表在业务里扮演什么角色，哪些 SQL 是关键防线，状态字段怎么随着流程变化。</p>
+  </header>
+
+  <section class=”card soft”>
+    <h2>大白话先讲透</h2>
+    <p>源码里的 Service 决定”要做什么”，Repository 决定”怎么组织数据”，Mapper XML 才是”真的对数据库动手”。学这个项目，最终一定要把业务动作对应到表：试算查活动和商品，锁单写主单和子单，结算改状态和写通知，退款倒着改状态。</p>
+  </section>
+
+  <h2>group_buy_order 拼团主表 —— 完整字段</h2>
+  <table>
+    <thead><tr><th>字段</th><th>类型</th><th>含义</th><th>业务关键点</th></tr></thead>
+    <tbody>
+    <tr><td><code>team_id</code></td><td>String</td><td>队伍 ID，整个团的唯一标识。</td><td>所有查队伍进度、更新锁单数、更新完成数都用它做条件。</td></tr>
+    <tr><td><code>activity_id</code></td><td>Long</td><td>关联的活动 ID。</td><td>一个团对应一个活动。</td></tr>
+    <tr><td><code>source</code></td><td>String</td><td>来源。</td><td>和 channel 一起标识流量入口。</td></tr>
+    <tr><td><code>channel</code></td><td>String</td><td>渠道。</td><td>同 source 拼成渠道标识，DCC 黑名单用。</td></tr>
+    <tr><td><code>original_price</code></td><td>BigDecimal</td><td>商品原价快照。</td><td>下单时锁定价格，后续商品调价不影响已下单的团。</td></tr>
+    <tr><td><code>deduction_price</code></td><td>BigDecimal</td><td>优惠金额快照。</td><td>活动折扣算出来的优惠。</td></tr>
+    <tr><td><code>pay_price</code></td><td>BigDecimal</td><td>实付金额快照。</td><td>用户实际要付的钱。</td></tr>
+    <tr><td><code>target_count</code></td><td>Integer</td><td>目标成团人数。</td><td>锁单和结算都要和它比较，判断是否满员。</td></tr>
+    <tr><td><code>lock_count</code></td><td>Integer</td><td>已占坑人数。</td><td>含未支付和已支付，用于队伍容量判断。</td></tr>
+    <tr><td><code>complete_count</code></td><td>Integer</td><td>已支付完成人数。</td><td>只有真正付款的才算。</td></tr>
+    <tr><td><code>status</code></td><td>Integer</td><td>队伍状态：0 进行中，1 已成团，2 成团失败，3 成团含退款。</td><td>退款策略分支的重要依据。</td></tr>
+    <tr><td><code>valid_start_time</code></td><td>Date</td><td>团有效期开始。</td><td></td></tr>
+    <tr><td><code>valid_end_time</code></td><td>Date</td><td>团有效期结束。</td><td>支付时间和它比较判断是否过期。</td></tr>
+    <tr><td><code>notify_type</code></td><td>String</td><td>通知方式：HTTP/MQ。</td><td>锁单时由商城传入，决定成团后怎么通知。</td></tr>
+    <tr><td><code>notify_url</code></td><td>String</td><td>HTTP 回调地址。</td><td>notifyType=HTTP 时用。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>group_buy_order_list 个人子表 —— 完整字段</h2>
+  <table>
+    <thead><tr><th>字段</th><th>类型</th><th>含义</th><th>业务关键点</th></tr></thead>
+    <tbody>
+    <tr><td><code>user_id</code></td><td>String</td><td>哪个用户。</td><td>查我的订单、限购判断都用它。</td></tr>
+    <tr><td><code>team_id</code></td><td>String</td><td>属于哪个队伍。</td><td>关联主表，查队伍下所有订单。</td></tr>
+    <tr><td><code>order_id</code></td><td>String</td><td>团购市场内部订单号。</td><td>退款时用它做 orderId 级别的幂等锁。</td></tr>
+    <tr><td><code>activity_id</code></td><td>Long</td><td>关联活动。</td><td>和 userId 一起用于限购计数。</td></tr>
+    <tr><td><code>goods_id</code></td><td>String</td><td>商品 ID。</td><td>哪个商品参与了团购。</td></tr>
+    <tr><td><code>source</code> / <code>channel</code></td><td>String</td><td>来源渠道。</td><td>记录用户从哪个入口进来。</td></tr>
+    <tr><td><code>original_price</code></td><td>BigDecimal</td><td>商品原价快照。</td><td></td></tr>
+    <tr><td><code>deduction_price</code></td><td>BigDecimal</td><td>优惠金额。</td><td></td></tr>
+    <tr><td><code>pay_price</code></td><td>BigDecimal</td><td>实付金额。</td><td>用户锁单时锁定的价格。</td></tr>
+    <tr><td><code>status</code></td><td>Integer</td><td>个人订单状态：0 CREATE，1 COMPLETE，2 CLOSE。</td><td>防重复结算靠 <code>status=0</code> 条件。</td></tr>
+    <tr><td><code>out_trade_no</code></td><td>String</td><td>外部交易单号 = 商城 orderId。</td><td>幂等查询、结算关联的关键。</td></tr>
+    <tr><td><code>out_trade_time</code></td><td>Date</td><td>外部支付时间。</td><td>结算时写入，用于记录支付时刻。</td></tr>
+    <tr><td><code>biz_id</code></td><td>String</td><td>业务唯一键：<code>activityId_userId_次数</code>。</td><td>配合唯一索引防用户超限参与。</td></tr>
+    <tr><td><code>start_time</code> / <code>end_time</code></td><td>Date</td><td>订单有效期。</td><td>超时未支付用 end_time 判断。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>表按业务分组</h2>
+  <table>
+    <thead>
+    <tr><th>分组</th><th>表</th><th>一句话</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>活动配置</td>
+      <td><code>sc_sku_activity</code>、<code>group_buy_activity</code>、<code>group_buy_discount</code>、<code>sku</code></td>
+      <td>负责“这个商品从这个渠道进来，命中哪个活动，怎么算优惠”。</td>
+    </tr>
+    <tr>
+      <td>交易订单</td>
+      <td><code>group_buy_order</code>、<code>group_buy_order_list</code></td>
+      <td>主表管队伍，子表管每个用户的订单。</td>
+    </tr>
+    <tr>
+      <td>通知任务</td>
+      <td><code>notify_task</code></td>
+      <td>成团或退款后，把要通知下游的消息先记到账本里。</td>
+    </tr>
+    <tr>
+      <td>人群标签</td>
+      <td><code>crowd_tags</code>、<code>crowd_tags_detail</code>、<code>crowd_tags_job</code></td>
+      <td>负责“哪些用户属于某个人群包”。</td>
+    </tr>
+    <tr>
+      <td>商城订单</td>
+      <td><code>pay_order</code></td>
+      <td>支付商城自己的订单表，和团购用 <code>outTradeNo/orderId</code> 串起来。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>试算阶段查哪些表</h2>
+  <pre><code>source + channel + goodsId
+  -> sc_sku_activity 查 activityId
+  -> group_buy_activity 查活动配置
+  -> group_buy_discount 查折扣规则
+goodsId
+  -> sku 查商品原价</code></pre>
+  <p><code>sc_sku_activity</code> 很关键。它让同一个商品可以在不同 source/channel 下命中不同活动。不要把活动理解成前端直接传什么就用什么。</p>
+
+  <table>
+    <thead>
+    <tr><th>Mapper</th><th>关键 SQL</th><th>业务含义</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>sc_sku_activity_mapper.xml</code></td>
+      <td><code>where source=? and channel=? and goods_id=?</code></td>
+      <td>渠道+商品路由到活动。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_activity_mapper.xml</code></td>
+      <td><code>where activity_id=? and status=1</code></td>
+      <td>只查有效活动。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_discount_mapper.xml</code></td>
+      <td><code>where discount_id=?</code></td>
+      <td>拿折扣类型、折扣表达式、标签。</td>
+    </tr>
+    <tr>
+      <td><code>sku_mapper.xml</code></td>
+      <td><code>where goods_id=?</code></td>
+      <td>拿商品名和原价。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>notify_task 通知任务表 —— 完整字段</h2>
+  <table>
+    <thead><tr><th>字段</th><th>含义</th><th>关键点</th></tr></thead>
+    <tbody>
+    <tr><td><code>activity_id</code></td><td>活动 ID。</td><td></td></tr>
+    <tr><td><code>team_id</code></td><td>队伍 ID。</td><td></td></tr>
+    <tr><td><code>notify_category</code></td><td>通知类别：trade_settlement / refund。</td><td>区分成团通知和退款通知。</td></tr>
+    <tr><td><code>notify_type</code></td><td>通知方式：HTTP / MQ。</td><td>TradePort 按它分叉。</td></tr>
+    <tr><td><code>notify_mq</code></td><td>MQ routing key。</td><td>notifyType=MQ 时用。</td></tr>
+    <tr><td><code>notify_url</code></td><td>HTTP 回调地址。</td><td>notifyType=HTTP 时用。</td></tr>
+    <tr><td><code>notify_count</code></td><td>通知尝试次数。</td><td>超过阈值就变成最终失败。</td></tr>
+    <tr><td><code>notify_status</code></td><td>0 待执行，1 成功，2 待重试，3 最终失败。</td><td>补偿扫描 <code>in (0,2)</code>。</td></tr>
+    <tr><td><code>parameter_json</code></td><td>通知内容 JSON。</td><td>通常包含 teamId + outTradeNoList。</td></tr>
+    <tr><td><code>uuid</code></td><td>通知任务唯一标识。</td><td>防重复任务。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>group_buy_order_mapper.xml 全部 SQL 索引</h2>
+  <table>
+    <thead><tr><th>SQL id</th><th>类型</th><th>业务用途</th><th>关键条件/并发保护</th></tr></thead>
+    <tbody>
+    <tr><td><code>insert</code></td><td>INSERT</td><td>新开团：团长创建队伍。</td><td>初始 <code>status=0</code>，<code>lock_count=1</code>。</td></tr>
+    <tr><td><code>updateAddLockCount</code></td><td>UPDATE</td><td>参老团：锁单数 +1。</td><td><code>where lock_count &lt; target_count</code> 防超卖。</td></tr>
+    <tr><td><code>updateAddCompleteCount</code></td><td>UPDATE</td><td>结算：完成数 +1。</td><td><code>where complete_count &lt; target_count</code>。</td></tr>
+    <tr><td><code>updateSubtractionLockCount</code></td><td>UPDATE</td><td>退款：锁单数 -1。</td><td><code>where lock_count &gt; 0</code> 防负数。</td></tr>
+    <tr><td><code>updateOrderStatus2COMPLETE</code></td><td>UPDATE</td><td>最后一人支付：团完成。</td><td><code>where status = 0</code> 防重复成团。</td></tr>
+    <tr><td><code>queryGroupBuyProgress</code></td><td>SELECT</td><td>锁单前置：查队伍进度。</td><td></td></tr>
+    <tr><td><code>queryGroupBuyTeamByTeamId</code></td><td>SELECT</td><td>退款：加载队伍信息。</td><td></td></tr>
+    <tr><td><code>queryGroupBuyProgressByTeamIds</code></td><td>SELECT</td><td>首页：筛可加入队伍。</td><td><code>status=0 and target_count &gt; lock_count and valid_end_time &gt; now()</code>。</td></tr>
+    <tr><td><code>unpaid2Refund</code></td><td>UPDATE</td><td>未付退款：lockCount 按策略调整。</td><td>锁单数可能加或减，配合子单状态。</td></tr>
+    <tr><td><code>paid2Refund</code></td><td>UPDATE</td><td>已付未成团退款。</td><td><code>where status=0</code>。</td></tr>
+    <tr><td><code>paidTeam2Refund</code></td><td>UPDATE</td><td>已成团退款含多人。</td><td><code>where (status=1 or status=3) and complete_count &gt; 1</code>，status 改为 3。</td></tr>
+    <tr><td><code>paidTeam2RefundFail</code></td><td>UPDATE</td><td>已成团最后一个也退款→成团失败。</td><td><code>where (status=1 or status=3) and complete_count=1</code>，status 改为 2。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>group_buy_order_list_mapper.xml 全部 SQL 索引</h2>
+  <table>
+    <thead><tr><th>SQL id</th><th>类型</th><th>业务用途</th><th>关键条件</th></tr></thead>
+    <tbody>
+    <tr><td><code>insert</code></td><td>INSERT</td><td>锁单：写个人子单。</td><td><code>status=0</code>（CREATE），biz_id 为唯一键。</td></tr>
+    <tr><td><code>queryGroupBuyOrderRecordByOutTradeNo</code></td><td>SELECT</td><td>幂等：查同一外部订单。</td><td><code>where out_trade_no=? and user_id=?</code>。</td></tr>
+    <tr><td><code>queryOrderCountByActivityId</code></td><td>SELECT</td><td>限购：统计参与次数。</td><td><code>where user_id=? and activity_id=?</code>。</td></tr>
+    <tr><td><code>updateOrderStatus2COMPLETE</code></td><td>UPDATE</td><td>结算：个人支付完成。</td><td><code>where out_trade_no=? and user_id=? and status=0</code> 防重复结算。</td></tr>
+    <tr><td><code>queryGroupBuyCompleteOrderOutTradeNoListByTeamId</code></td><td>SELECT</td><td>成团：查出所有外部单号。</td><td><code>where team_id=? and status=1</code>，结果放进 notify_task。</td></tr>
+    <tr><td><code>queryInProgressUserGroupBuyOrderDetailListByUserId</code></td><td>SELECT</td><td>首页：查"我的队伍"。</td><td><code>status in (0,1) and end_time &gt; now()</code>。</td></tr>
+    <tr><td><code>queryInProgressUserGroupBuyOrderDetailListByRandom</code></td><td>SELECT</td><td>首页：随机推荐可加入队伍。</td><td>排除自己，查进行中队伍。</td></tr>
+    <tr><td><code>unpaid2Refund</code></td><td>UPDATE</td><td>未付退款：订单 0→2。</td><td><code>where status=0</code>。</td></tr>
+    <tr><td><code>paid2Refund</code></td><td>UPDATE</td><td>已付未成团退款：1→2。</td><td><code>where status=1</code>。</td></tr>
+    <tr><td><code>paidTeam2Refund</code></td><td>UPDATE</td><td>已成团退款：1→2。</td><td><code>where status=1</code>。</td></tr>
+    <tr><td><code>queryTimeoutUnpaidOrderList</code></td><td>SELECT</td><td>定时任务：扫超时未付。</td><td><code>where status=0 and out_trade_time is null and now() &gt; end_time limit 10</code>。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>锁单阶段写哪些表</h2>
+  <p>锁单时，主表和子表要一起理解：</p>
+  <div class="grid">
+    <div class="card">
+      <h3><code>group_buy_order</code>：拼团主表</h3>
+      <p>一条记录代表一个拼团队伍。</p>
+      <p>关键字段：<code>team_id</code>、<code>activity_id</code>、<code>target_count</code>、<code>lock_count</code>、<code>complete_count</code>、<code>status</code>、有效期、通知配置。</p>
+    </div>
+    <div class="card">
+      <h3><code>group_buy_order_list</code>：个人子表</h3>
+      <p>一条记录代表一个用户在某个团里的订单。</p>
+      <p>关键字段：<code>user_id</code>、<code>team_id</code>、<code>order_id</code>、<code>out_trade_no</code>、<code>status</code>、价格、<code>biz_id</code>。</p>
+    </div>
+  </div>
+
+  <p>新开团会插主表，参老团会更新主表 <code>lock_count</code>：</p>
+  <pre><code>update group_buy_order
+set lock_count = lock_count + 1
+where team_id = #{teamId}
+  and lock_count < target_count</code></pre>
+  <p>这条 SQL 是防止队伍超卖的关键之一。即使并发请求同时进来，只有 <code>lock_count < target_count</code> 的请求能更新成功。</p>
+
+  <h2>为什么还要 biz_id</h2>
+  <p>插入子表时会生成：</p>
+  <pre><code>bizId = activityId + "_" + userId + "_" + (userTakeOrderCount + 1)</code></pre>
+  <p>大白话：这是“用户参与某活动第几次”的业务唯一键。配合数据库唯一索引，可以防止用户超过限购次数还继续插入成功。代码里如果唯一索引冲突，会抛 <code>INDEX_EXCEPTION</code>。</p>
+
+  <h2>结算阶段怎么改表</h2>
+  <pre><code>1. group_buy_order_list
+   status 0 -> 1
+   out_trade_time = 支付时间
+
+2. group_buy_order
+   complete_count = complete_count + 1
+
+3. 如果最后一人支付完成
+   group_buy_order status 0 -> 1
+   insert notify_task</code></pre>
+  <p>这里的关键是条件更新。比如子单更新要求 <code>status = 0</code>，防止同一笔支付重复结算。</p>
+
+  <h2>notify_task 通知任务表</h2>
+  <table>
+    <thead>
+    <tr><th>字段</th><th>含义</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>notify_category</code></td><td>通知类别，比如交易结算、退款。</td></tr>
+    <tr><td><code>notify_type</code></td><td>通知方式：HTTP 或 MQ。</td></tr>
+    <tr><td><code>notify_mq / notify_url</code></td><td>MQ routing key 或 HTTP 回调地址。</td></tr>
+    <tr><td><code>notify_count</code></td><td>通知尝试次数。</td></tr>
+    <tr><td><code>notify_status</code></td><td>0 待执行，1 成功，2 重试，3 最终失败。</td></tr>
+    <tr><td><code>parameter_json</code></td><td>真正要发给下游的业务内容。</td></tr>
+    <tr><td><code>uuid</code></td><td>任务唯一标识。</td></tr>
+    </tbody>
+  </table>
+  <p>补偿任务扫描的是：</p>
+  <pre><code>where notify_status in (0, 2)
+limit 50</code></pre>
+  <p>所以待执行和可重试会继续被捞出来，成功和最终失败不会。</p>
+
+  <h2>退款阶段怎么倒着改表</h2>
+  <table>
+    <thead>
+    <tr><th>退款场景</th><th>子表变化</th><th>主表变化</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>未支付未成团</td>
+      <td><code>status 0 -> 2</code></td>
+      <td><code>lock_count - 1</code></td>
+    </tr>
+    <tr>
+      <td>已支付未成团</td>
+      <td><code>status 1 -> 2</code></td>
+      <td><code>lock_count - 1</code>，<code>complete_count - 1</code></td>
+    </tr>
+    <tr>
+      <td>已支付已成团</td>
+      <td><code>status 1 -> 2</code></td>
+      <td>减少人数，并根据剩余完成人数决定队伍状态。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>商城 pay_order 表怎么和团购关联</h2>
+  <p>商城订单表 <code>pay_order</code> 的 <code>order_id</code>，在团购市场里对应 <code>group_buy_order_list.out_trade_no</code>。</p>
+  <pre><code>商城 pay_order.order_id
+  == 团购 group_buy_order_list.out_trade_no</code></pre>
+  <p>商城状态大致这样走：</p>
+  <pre><code>CREATE
+  -> PAY_WAIT       创建支付宝预支付
+  -> PAY_SUCCESS    支付宝回调成功
+  -> MARKET         收到团购成团通知
+  -> DEAL_DONE      后续发货完成</code></pre>
+
+  <section class="card warn">
+    <h2>容易误解的点</h2>
+    <p><strong>1. 主表不是个人订单。</strong> <code>group_buy_order</code> 管一支队伍，别把它理解成用户订单。</p>
+    <p><strong>2. 子表不是明细附属品那么简单。</strong> <code>group_buy_order_list</code> 承担个人状态、外部单号、幂等、限购唯一键。</p>
+    <p><strong>3. notify_task 是最终一致的核心。</strong> 它让通知失败后还能补偿。</p>
+    <p><strong>4. SQL 条件就是并发保护。</strong> <code>lock_count < target_count</code>、<code>status = 0</code> 这些条件不是随便写的，是防重复、防超卖的关键。</p>
+  </section>
+
+  <h2>推荐你按这个顺序看 Mapper</h2>
+  <ol>
+    <li><code>sc_sku_activity_mapper.xml</code>：明白活动怎么被路由出来。</li>
+    <li><code>group_buy_activity_mapper.xml</code> 和 <code>group_buy_discount_mapper.xml</code>：明白活动和折扣配置。</li>
+    <li><code>sku_mapper.xml</code>：明白商品价格来源。</li>
+    <li><code>group_buy_order_mapper.xml</code>：明白队伍进度和状态。</li>
+    <li><code>group_buy_order_list_mapper.xml</code>：明白个人订单状态。</li>
+    <li><code>notify_task_mapper.xml</code>：明白通知补偿。</li>
+    <li><code>pay_order_mapper.xml</code>：明白商城订单怎么和团购订单串起来。</li>
+  </ol>
+
+  <h2>深度补充：为什么主表和子表要拆开</h2>
+  <p>如果把所有信息都放一张表，会怎样？每个用户订单都要重复存目标人数、已完成人数、队伍状态。更新队伍进度时还要更新多行，很容易乱。</p>
+  <p>拆成主表和子表后：</p>
+  <ul>
+    <li><code>group_buy_order</code> 只管团：目标人数、锁单人数、完成人数、队伍状态。</li>
+    <li><code>group_buy_order_list</code> 只管人：谁参加、外部订单号、个人状态、支付时间。</li>
+  </ul>
+  <p>这就是“一对多”：一个团对应多个人的订单。主表变成队伍进度账本，子表变成个人参与账本。</p>
+
+  <h2>深度补充：状态字段要按状态机理解</h2>
+  <p>看状态字段不能只背数字，要看它允许怎么流转。</p>
+  <table>
+    <thead>
+    <tr><th>表</th><th>状态值</th><th>含义</th><th>典型流转</th></tr>
+    </thead>
+    <tbody>
+    <tr><td><code>group_buy_order_list</code></td><td><code>0</code></td><td>CREATE 锁单未支付。</td><td><code>0 -> 1</code> 支付完成，<code>0 -> 2</code> 超时/退款。</td></tr>
+    <tr><td><code>group_buy_order_list</code></td><td><code>1</code></td><td>COMPLETE 个人支付完成。</td><td><code>1 -> 2</code> 已支付退款。</td></tr>
+    <tr><td><code>group_buy_order_list</code></td><td><code>2</code></td><td>CLOSE 已关闭。</td><td>终态，不可再流转。</td></tr>
+    <tr><td><code>group_buy_order</code></td><td><code>0</code></td><td>PROGRESS 队伍进行中。</td><td><code>0 -> 1</code> 成团；<code>0 -> 2</code> 失败。</td></tr>
+    <tr><td><code>group_buy_order</code></td><td><code>1</code></td><td>COMPLETE 已成团。</td><td><code>1 -> 3</code> 成团后有人退款。</td></tr>
+    <tr><td><code>group_buy_order</code></td><td><code>2</code></td><td>COMPLETE_FAIL 成团失败。</td><td>终态（所有人退款/超时）。</td></tr>
+    <tr><td><code>group_buy_order</code></td><td><code>3</code></td><td>COMPLETE_REFUND 成团含退款。</td><td>成团后部分人退款。</td></tr>
+    <tr><td><code>notify_task</code></td><td><code>0/1/2/3</code></td><td>待执行/成功/待重试/最终失败。</td><td><code>0->1</code> 成功；<code>0->2</code> 失败可重试；<code>2->1</code> 重试成功；<code>2->3</code> 超次数终败。</td></tr>
+    <tr><td><code>pay_order</code>（商城）</td><td><code>CREATE/PAY_WAIT/PAY_SUCCESS/MARKET</code></td><td>商城订单生命周期。</td><td>创建→等支付→钱到→团购成团通知。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：SQL 条件里的并发保护</h2>
+  <p>项目里很多 SQL 的 <code>where</code> 条件不是普通筛选，而是在做并发保护。</p>
+  <table>
+    <thead>
+    <tr><th>SQL 条件</th><th>保护什么</th><th>如果没有会怎样</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>lock_count &lt; target_count</code></td>
+      <td>防止锁单人数超过目标人数。</td>
+      <td>多个请求可能把团挤爆。</td>
+    </tr>
+    <tr>
+      <td><code>complete_count &lt; target_count</code></td>
+      <td>防止支付完成数超过目标人数。</td>
+      <td>重复回调可能让完成人数多加。</td>
+    </tr>
+    <tr>
+      <td><code>status = 0</code> 更新个人订单</td>
+      <td>防止同一订单重复结算。</td>
+      <td>支付宝重复回调会重复推进。</td>
+    </tr>
+    <tr>
+      <td><code>notify_status in (0,2)</code></td>
+      <td>只扫描待执行和可重试任务。</td>
+      <td>成功任务会被重复通知。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：为什么有些字段重复存价格</h2>
+  <p><code>group_buy_order</code> 和 <code>group_buy_order_list</code> 都会存 <code>original_price</code>、<code>deduction_price</code>、<code>pay_price</code>。这看起来重复，但有业务意义：订单要保存当时成交快照。</p>
+  <p>活动价格以后可能改，商品原价以后也可能改。但用户当时下单是多少钱，必须按当时快照算，不能每次查最新活动重新算。</p>
+  <p>这就是订单系统常见设计：订单里会冗余商品名、价格、优惠金额，因为订单是历史事实，不是实时配置。</p>
+
+  <h2>深度补充：Mapper XML 学习方法</h2>
+  <p>不要逐行背 Mapper。你可以按“这个 SQL 服务于哪个业务动作”来学：</p>
+  <pre><code>querySCSkuActivityBySCGoodsId
+  -> 首页试算：渠道商品找活动
+
+updateAddLockCount
+  -> 锁单：老团 lock_count + 1
+
+updateOrderStatus2COMPLETE(group_buy_order_list)
+  -> 结算：个人订单支付完成
+
+updateOrderStatus2COMPLETE(group_buy_order)
+  -> 成团：队伍完成
+
+queryUnExecutedNotifyTaskList
+  -> 通知补偿：扫描待执行任务
+
+changeOrderMarketSettlement
+  -> 商城：收到成团通知后改 MARKET</code></pre>
+
+  <h2>深度补充：真实项目表设计还能怎么增强</h2>
+  <ul>
+    <li>给 <code>out_trade_no + user_id</code>、<code>biz_id</code>、<code>uuid</code> 建唯一索引，强化幂等。</li>
+    <li>给高频查询字段建索引，例如 <code>team_id</code>、<code>activity_id</code>、<code>notify_status</code>。</li>
+    <li>通知任务表按时间归档，避免长期堆积。</li>
+    <li>订单表按用户或时间分库分表，降低单表压力。</li>
+    <li>重要状态更新增加乐观锁或版本号，进一步防并发覆盖。</li>
+  </ul>
+
+  <section class="card warn">
+    <h2>深度补充：看表时最重要的三个问题</h2>
+    <p><strong>1. 这张表记录的是配置、事实，还是任务？</strong> 活动表是配置，订单表是事实，通知表是任务。</p>
+    <p><strong>2. 这张表的状态字段怎么流转？</strong> 状态机比字段名更重要。</p>
+    <p><strong>3. 哪些 SQL 是并发防线？</strong> 看到 <code>status=旧状态</code>、<code>count &lt; target</code> 这种条件，要意识到它在防重复、防超卖。</p>
+  </section>
+
+  <h2>代码定位：MyBatis SQL 按功能怎么找</h2>
+  <p>这一页最适合训练“从功能倒推 SQL”。不要只看表名，要问：这个功能最终动了哪张表？哪个 SQL id？SQL 条件在防什么？</p>
+  <table>
+    <thead>
+    <tr><th>功能</th><th>Mapper 文件</th><th>SQL id / 关键条件</th><th>大白话讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>活动试算：查渠道商品对应活动</td>
+      <td><code>sc_sku_activity_mapper.xml</code></td>
+      <td><code>querySCSkuActivityBySCGoodsId</code></td>
+      <td>前端传 source、channel、goodsId，系统先通过这张映射表找到对应活动，不是直接相信 activityId。</td>
+    </tr>
+    <tr>
+      <td>活动试算：查活动和折扣</td>
+      <td><code>group_buy_activity_mapper.xml</code>、<code>group_buy_discount_mapper.xml</code></td>
+      <td>按 <code>activity_id</code>、<code>discount_id</code> 查询。</td>
+      <td>活动表管时间、目标人数、人群标签；折扣表管满减、直减、折扣算法。</td>
+    </tr>
+    <tr>
+      <td>活动试算：查商品</td>
+      <td><code>sku_mapper.xml</code></td>
+      <td>按 <code>goods_id</code> 查询 SKU。</td>
+      <td>商品原价、商品名来自 SKU 表，优惠价是后面算出来的。</td>
+    </tr>
+    <tr>
+      <td>新开团</td>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>insert</code>，初始 <code>lock_count=1</code>、<code>complete_count=0</code>、<code>status=0</code>。</td>
+      <td>团长开团时直接创建一支队伍，自己先占一个坑。</td>
+    </tr>
+    <tr>
+      <td>加入老团防超卖</td>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>updateAddLockCount</code>：<code>where team_id = #{teamId} and lock_count &lt; target_count</code>。</td>
+      <td>这是数据库层防超卖。只有队伍没满时，锁单数才能 +1。</td>
+    </tr>
+    <tr>
+      <td>写个人锁单</td>
+      <td><code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>insert</code>，状态写 <code>status=0</code>。</td>
+      <td>主表记录队伍，子表记录这个用户在这个团里的个人订单。</td>
+    </tr>
+    <tr>
+      <td>支付结算：个人订单完成</td>
+      <td><code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>updateOrderStatus2COMPLETE</code>。</td>
+      <td>把个人子单从锁单未支付改成支付完成。通常会用旧状态条件防重复回调。</td>
+    </tr>
+    <tr>
+      <td>支付结算：团队完成数 +1</td>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>updateAddCompleteCount</code>：<code>complete_count &lt; target_count</code>。</td>
+      <td>支付成功的人数增加，但不能超过目标人数。</td>
+    </tr>
+    <tr>
+      <td>支付结算：团队完成</td>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>updateOrderStatus2COMPLETE</code>。</td>
+      <td>最后一人支付后，把整支队伍状态改成完成。</td>
+    </tr>
+    <tr>
+      <td>成团通知任务</td>
+      <td><code>notify_task_mapper.xml</code></td>
+      <td><code>insert</code>、<code>queryUnExecutedNotifyTaskList</code>、<code>updateNotifyTaskStatusSuccess/Error/Retry</code>。</td>
+      <td>通知不是一次性动作，而是表里有任务、有状态、有重试次数。</td>
+    </tr>
+    <tr>
+      <td>未支付退款</td>
+      <td><code>group_buy_order_list_mapper.xml</code>、<code>group_buy_order_mapper.xml</code></td>
+      <td><code>unpaid2Refund</code>：子单 <code>status=0</code> 才能关闭，主单按 <code>lockCount</code> 调整。</td>
+      <td>用户没付钱，只释放占坑数量，不需要扣完成数量。</td>
+    </tr>
+    <tr>
+      <td>已支付未成团退款</td>
+      <td><code>group_buy_order_list_mapper.xml</code>、<code>group_buy_order_mapper.xml</code></td>
+      <td><code>paid2Refund</code>。</td>
+      <td>用户已经支付过，所以既要关个人订单，也要把团队完成数和锁单数按策略修正。</td>
+    </tr>
+    <tr>
+      <td>已成团退款</td>
+      <td><code>group_buy_order_list_mapper.xml</code>、<code>group_buy_order_mapper.xml</code></td>
+      <td><code>paidTeam2Refund</code>、<code>paidTeam2RefundFail</code>。</td>
+      <td>团队已经完成，退款不能简单把队伍重新开放，要按已成团后的逆向规则处理。</td>
+    </tr>
+    <tr>
+      <td>超时未支付扫描</td>
+      <td><code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>queryTimeoutUnpaidOrderList</code>。</td>
+      <td>定时任务靠这条 SQL 找出占坑后一直没付款的订单，然后发起退款释放坑位。</td>
+    </tr>
+    <tr>
+      <td>商城订单成团完成</td>
+      <td><code>s-pay-mall-ddd-app/src/main/resources/mybatis/mapper/pay_order_mapper.xml</code></td>
+      <td><code>changeOrderMarketSettlement</code>：改成 <code>MARKET</code>。</td>
+      <td>商城收到团购成团通知后，才把自己的订单推进到团购完成状态。</td>
+    </tr>
+    </tbody>
+  </table>
+  <div class="card soft">
+    <p><strong>看 SQL 的方法：</strong>先找功能入口，再找 Repository 方法，最后找 DAO 和 Mapper XML。比如“超卖”不要只看 Redis，要继续看到 <code>group_buy_order_mapper.xml</code> 的 <code>lock_count &lt; target_count</code>；比如“重复支付回调”不要只看 Controller，要继续看子单更新 SQL 是否带旧状态条件。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="10-支付商城和团购市场联动.html">10-支付商城和团购市场联动</a> ｜ 回到：<a href="00-学习路线总览.html">00-学习路线总览</a></p>
+</main>
+</body>
+</html>

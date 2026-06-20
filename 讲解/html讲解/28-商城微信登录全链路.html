@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>28-商城微信登录全链路</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#16a34a;--soft:#f0fdf4;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>28｜商城微信登录全链路：从扫码到拿到 token 的每一行代码</h1>
+    <p>商城没有用传统的用户名密码登录，而是用微信公众号扫码登录。这一页从前端轮询到后端微信 API 调用，到 WeixinPortalController 接收事件，再到 Guava 缓存存 token，全链路逐方法拆解。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>微信扫码登录的原理：① 商城后端调微信 API 生成一个临时二维码（ticket）；② 前端展示二维码，用户用微信扫；③ 微信服务器把"有人扫码了"的事件推送给商城后端的 WeixinPortalController；④ 商城后端把 ticket→openid 的映射存到 Guava 缓存；⑤ 前端每 3 秒轮询"ticket 对应的用户扫了没"，扫了就拿到 openid 当 token 用。</p>
+  </section>
+
+  <h2>一、完整链路：7 步走完扫码登录</h2>
+  <pre><code>步骤 1：前端         GET /api/v1/login/weixin_qrcode_ticket
+步骤 2：LoginController → WeixinLoginService.createQrCodeTicket()
+步骤 3：LoginPort → IWeixinApiService（Retrofit2）→ 微信 API
+步骤 4：微信 API 返回 ticket → 前端展示二维码
+步骤 5：用户扫码 → 微信 POST 事件到 WeixinPortalController
+步骤 6：WeixinPortalController → WeixinLoginService.saveLoginState(ticket, openid)
+步骤 7：前端轮询 GET /api/v1/login/check_login?ticket=xxx → 拿到 openid</code></pre>
+
+  <h2>二、涉及的全部文件</h2>
+  <table>
+    <thead><tr><th>层</th><th>文件</th><th>职责</th></tr></thead>
+    <tbody>
+    <tr><td>前端</td><td><code>s-pay-mall-ddd/docs/nginx/html/login.html</code></td><td>获取 ticket + 展示二维码 + 每 3 秒轮询</td></tr>
+    <tr><td>trigger</td><td><code>LoginController.java</code></td><td>两个接口：<code>weixin_qrcode_ticket</code> 和 <code>check_login</code></td></tr>
+    <tr><td>trigger</td><td><code>WeixinPortalController.java</code></td><td>接收微信服务器推送的扫码事件（XML 格式）</td></tr>
+    <tr><td>domain</td><td><code>ILoginService.java</code> + <code>WeixinLoginService.java</code></td><td>创建二维码、检查登录状态、保存登录状态</td></tr>
+    <tr><td>domain</td><td><code>ILoginPort.java</code></td><td>领域层定义的"我需要什么外部能力"</td></tr>
+    <tr><td>infrastructure</td><td><code>LoginPort.java</code></td><td>真正调微信 API + 发模板消息</td></tr>
+    <tr><td>infrastructure</td><td><code>IWeixinApiService.java</code>（Retrofit2 接口）</td><td>声明微信 API 的三个端点</td></tr>
+    <tr><td>infrastructure</td><td><code>Retrofit2Config.java</code></td><td>创建 IWeixinApiService 的 Retrofit 客户端</td></tr>
+    <tr><td>app</td><td><code>GuavaConfig.java</code></td><td>两个缓存 Bean：weixinAccessToken（2h）+ openidToken（1h）</td></tr>
+    <tr><td>types</td><td><code>SignatureUtil.java</code>、<code>XmlUtil.java</code></td><td>微信签名验证 + XML 解析</td></tr>
+  </tbody>
+  </table>
+
+  <h2>三、LoginPort：真正调微信 API 的地方</h2>
+  <pre><code>@Service
+public class LoginPort implements ILoginPort {
+
+    @Resource private IWeixinApiService weixinApiService;
+    @Resource private Cache<String, String> weixinAccessToken;  // Guava 缓存，2 小时过期
+    @Resource private Cache<String, String> openidToken;        // Guava 缓存，1 小时过期
+
+    @Override
+    public String createQrCodeTicket() {
+        // 1. 从 Guava 缓存取 accessToken（2 小时过期，自动从微信刷新）
+        String accessToken = weixinAccessToken.get("accessToken", () -> {
+            // 调微信 API 获取 access_token
+            WeixinTokenResponseDTO resp = weixinApiService.getToken(
+                "client_credential", appid, secret).execute().body();
+            return resp.getAccessToken();
+        });
+
+        // 2. 用 accessToken 创建临时二维码
+        WeixinQrCodeResponseDTO resp = weixinApiService.createQrCode(
+            accessToken, new WeixinQrCodeRequestDTO(100601)).execute().body();
+        return resp.getTicket();  // 返回 ticket 字符串
+    }
+
+    @Override
+    public void sendLoginTemplate(String openid) {
+        // 用户扫码后，发微信模板消息通知"登录成功"
+        String accessToken = weixinAccessToken.get("accessToken", () -> {...});
+        WeixinTemplateMessageDTO msg = new WeixinTemplateMessageDTO();
+        msg.setTouser(openid);
+        msg.setTemplateId(template_id);
+        weixinApiService.sendTemplateMessage(accessToken, msg).execute();
+    }
+}</code></pre>
+
+  <h2>四、IWeixinApiService：Retrofit2 声明微信 API</h2>
+  <pre><code>public interface IWeixinApiService {
+
+    @GET("cgi-bin/token")
+    Call<WeixinTokenResponseDTO> getToken(
+        @Query("grant_type") String grantType,
+        @Query("appid") String appid,
+        @Query("secret") String secret);
+
+    @POST("cgi-bin/qrcode/create")
+    Call<WeixinQrCodeResponseDTO> createQrCode(
+        @Query("access_token") String accessToken,
+        @Body WeixinQrCodeRequestDTO request);
+
+    @POST("cgi-bin/message/template/send")
+    Call<Void> sendTemplateMessage(
+        @Query("access_token") String accessToken,
+        @Body WeixinTemplateMessageDTO message);
+}</code></pre>
+  <p>base URL 是 <code>https://api.weixin.qq.com/</code>（在 Retrofit2Config 里配的）。Retrofit 把 Java 接口方法翻译成 HTTP 请求，<code>@Query</code> 变成 URL 参数，<code>@Body</code> 变成 JSON body。</p>
+
+  <h2>五、WeixinPortalController：接收微信推送（最关键的一步）</h2>
+  <pre><code>@RestController
+@RequestMapping("/api/v1/weixin/portal/")
+public class WeixinPortalController {
+
+    @Resource private ILoginService loginService;
+
+    // 微信服务器验证（GET 请求）
+    @GetMapping("receive")
+    public String validate(@RequestParam String signature,
+                           @RequestParam String timestamp,
+                           @RequestParam String nonce,
+                           @RequestParam String echostr) {
+        // SHA-1 签名校验：把 token + timestamp + nonce 排序后 SHA1，
+        // 和 signature 比较，一致才返回 echostr（证明服务器是你的）
+        if (SignatureUtil.checkSignature(signature, timestamp, nonce, token)) {
+            return echostr;
+        }
+        return "error";
+    }
+
+    // 接收微信事件推送（POST 请求，XML 格式）
+    @PostMapping("receive")
+    public String receiveEvent(@RequestBody String xml) {
+        // 微信发的消息是 XML 格式，用 XmlUtil 解析
+        Map<String, String> map = XmlUtil.xmlToMap(xml);
+        String event = map.get("Event");       // "SCAN" = 用户扫码了
+        String ticket = map.get("Ticket");     // 二维码的 ticket
+        String openid = map.get("FromUserName"); // 扫码用户的微信 openid
+
+        if ("SCAN".equals(event)) {
+            // 把 ticket → openid 的映射存进 Guava 缓存
+            loginService.saveLoginState(ticket, openid);
+        }
+
+        // 回复空字符串（微信不要求回复内容）
+        return "";
+    }
+}</code></pre>
+
+  <h2>六、WeixinLoginService 和 Guava 缓存</h2>
+  <pre><code>@Service
+public class WeixinLoginService implements ILoginService {
+
+    @Resource private ILoginPort loginPort;
+    @Resource private Cache<String, String> openidToken;  // Guava 缓存：ticket → openid
+
+    @Override
+    public String createQrCodeTicket() {
+        return loginPort.createQrCodeTicket();  // 委托给 LoginPort
+    }
+
+    @Override
+    public String checkLogin(String ticket) {
+        // 从 Guava 缓存查 ticket 对应的 openid
+        return openidToken.getIfPresent(ticket);  // 返回 null 表示还没扫码
+    }
+
+    @Override
+    public void saveLoginState(String ticket, String openid) {
+        // 微信推送事件后，把映射写进缓存
+        openidToken.put(ticket, openid);  // 1 小时后自动过期
+        // 发微信模板消息通知用户
+        loginPort.sendLoginTemplate(openid);
+    }
+}</code></pre>
+
+  <h2>七、GuavaConfig：缓存的配置</h2>
+  <pre><code>@Configuration
+public class GuavaConfig {
+
+    @Bean(name = "weixinAccessToken")
+    public Cache<String, String> weixinAccessToken() {
+        return CacheBuilder.newBuilder()
+            .expireAfterWrite(2, TimeUnit.HOURS)  // 微信 access_token 2 小时过期
+            .build();
+    }
+
+    @Bean(name = "openidToken")
+    public Cache<String, String> openidToken() {
+        return CacheBuilder.newBuilder()
+            .expireAfterWrite(1, TimeUnit.HOURS)  // 登录会话 1 小时过期
+            .build();
+    }
+
+    @Bean
+    public EventBus eventBusListener() {
+        EventBus eventBus = new EventBus();
+        eventBus.register(orderPaySuccessListener);  // 旧的 Guava EventBus（已废弃）
+        return eventBus;
+    }
+}</code></pre>
+  <p>注意：商城没有用 Redis 做缓存！全用 Guava 本地缓存。好处是简单、无网络延迟，坏处是多实例部署时缓存不共享（每个实例的 accessToken 缓存是独立的，但都调同一个微信 API，不会冲突）。</p>
+
+  <h2>八、前端轮询的 JS 代码</h2>
+  <pre><code>// 每 3 秒问一次后端"用户扫了没"
+const timer = setInterval(() => {
+    fetch(`http://localhost:8080/api/v1/login/check_login?ticket=${ticket}`)
+        .then(r => r.json())
+        .then(r => {
+            if (r.code === "0000" && r.data) {
+                document.cookie = `loginToken=${r.data}; path=/; max-age=2592000`;
+                clearInterval(timer);
+                window.location.href = 'index.html';
+            }
+        });
+}, 3000);  // 3 秒一次</code></pre>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：微信扫码登录怎么实现的？</strong><br>答：后端通过 Retrofit2 调微信 API 获取 access_token（Guava 缓存 2 小时），再创建带场景值的临时二维码。前端展示二维码并每 3 秒轮询。用户扫码后微信服务器 POST XML 事件到 WeixinPortalController（用 SHA-1 签名校验），解析出 ticket 和 openid 存到 Guava 本地缓存（1 小时过期）。前端轮询到 openid 后存 cookie 当 token 用。整体用本地缓存而非 Redis，因为 access_token 和登录状态不需要跨实例共享。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="27-前端页面交互详解.html">27-前端页面交互详解</a> ｜ 下一页：<a href="29-商城DAO与Mapper详解.html">29-商城DAO与Mapper详解</a></p>
+</main>
+</body>
+</html>

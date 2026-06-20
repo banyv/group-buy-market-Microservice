@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03-锁单-责任链和事务</title>
+  <style>
+    :root { --bg:#f6f8fb; --panel:#fff; --ink:#1f2937; --muted:#64748b; --line:#d8e0ea; --accent:#7c3aed; --soft:#f5f3ff; --warn:#fff7ed; --code:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.78; }
+    .page { max-width:1160px; margin:0 auto; padding:32px 20px 56px; }
+    header { background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%); border:1px solid var(--line); border-radius:8px; padding:26px 30px; margin-bottom:22px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.25; }
+    h2 { margin:34px 0 14px; font-size:22px; border-left:5px solid var(--accent); padding-left:10px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    a { color:var(--accent); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    code { font-family:Consolas,"JetBrains Mono",monospace; background:#eef2f7; padding:2px 5px; border-radius:4px; color:#0f172a; }
+    pre { overflow-x:auto; background:var(--code); color:#e5e7eb; padding:16px; border-radius:8px; line-height:1.65; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:14px 0; }
+    .soft { background:var(--soft); border-color:#ddd6fe; }
+    .warn { background:var(--warn); border-color:#fed7aa; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th,td { border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+    th { background:#f1f5f9; text-align:left; }
+    .nav { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .footer { margin-top:34px; color:var(--muted); font-size:14px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} h1{font-size:25px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>03｜锁单：用户点“参团”后怎样先占坑</h1>
+    <p>这条线回答的是：用户还没付款，系统为什么要先写一笔拼团订单？怎样防止队伍满了还继续有人挤进来？怎样防止用户重复下单？</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话总结</h2>
+    <p>锁单就是“先帮用户占一个坑”。用户点参团以后，系统不能等到支付成功才占位，否则可能出现多个用户同时付款，最后团已经满了。锁单会先写一条个人订单，状态是 <code>CREATE</code>，表示“已占坑，未支付”。</p>
+  </section>
+
+  <h2>锁单入口</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>项目</th>
+      <th>内容</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>Controller</td>
+      <td><code>MarketTradeController.lockMarketPayOrder</code></td>
+    </tr>
+    <tr>
+      <td>接口地址</td>
+      <td><code>POST /api/v1/gbm/trade/lock_market_pay_order</code></td>
+    </tr>
+    <tr>
+      <td>领域服务</td>
+      <td><code>TradeLockOrderService.lockMarketPayOrder</code></td>
+    </tr>
+    <tr>
+      <td>仓储事务</td>
+      <td><code>TradeRepository.lockMarketPayOrder</code></td>
+    </tr>
+    <tr>
+      <td>核心表</td>
+      <td><code>group_buy_order</code> 主表、<code>group_buy_order_list</code> 子表。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>Controller 锁单流程</h2>
+  <pre><code>MarketTradeController.lockMarketPayOrder()
+  1. 取 userId/source/channel/goodsId/activityId/outTradeNo/teamId/notifyConfig
+  2. 参数校验：必填字段 + 如果 notifyType=HTTP 则 notifyUrl 也不能空
+  3. 按 outTradeNo 查未支付营销订单，命中且状态=CREATE 则直接返回已有结果（幂等）
+  4. 如果 teamId 不为空，先查队伍进度，targetCount==lockCount 直接返回 E0006
+  5. 重新走首页试算，确认当前价格和人群资格
+  6. 如果 !isVisible 或 !isEnable，返回 E0007
+  7. 组装 UserEntity / PayActivityEntity / PayDiscountEntity（含 NotifyConfigVO）
+  8. 调 TradeLockOrderService 执行锁单
+  9. 返回 orderId、价格、状态、teamId
+  10. 捕获 AppException → 返回业务错误码
+  11. 捕获 Exception → 返回 UN_ERROR 通用错误</code></pre>
+
+  <section class="card warn">
+    <h2>Controller 的双层异常捕获</h2>
+    <p>注意 Controller 里所有三个方法（锁单、结算、退款）都用同一个模式：</p>
+    <pre><code>try {
+    // 业务逻辑
+} catch (AppException e) {
+    // 业务异常：返回具体的 E0001~E0009 错误码和中文提示
+    return Response.builder().code(e.getCode()).info(e.getInfo()).build();
+} catch (Exception e) {
+    // 未知异常：返回 UN_ERROR 通用错误，避免把系统异常泄露给前端
+    return Response.builder().code(ResponseCode.UN_ERROR.getCode()).build();
+}</code></pre>
+    <p>这个项目没有用 <code>@ControllerAdvice</code> 全局异常处理，而是在每个 Controller 方法里手工 try/catch。好处是每个接口可以精细控制异常转译，坏处是代码有重复。</p>
+  </section>
+
+  <section class="card warn">
+    <h2>为什么锁单前还要重新试算</h2>
+    <p>前端传来的价格不能信。用户打开页面到点击参团之间，活动可能结束、优惠可能变化、人群资格也可能变化。所以锁单前必须重新用后端当前数据试算一次。</p>
+    <p>当前源码里如果 <code>TrialBalanceEntity.getIsVisible()</code> 或 <code>getIsEnable()</code> 不通过，会返回 <code>E0007</code>。</p>
+  </section>
+
+  <h2>锁单责任链</h2>
+  <p><code>TradeLockOrderService</code> 不是直接写库，它先跑一条责任链。责任链就像安检通道，一关一关过，任何一关失败都不能下单。</p>
+  <pre><code>TradeLockRuleFilterFactory.tradeRuleFilter()
+  -> ActivityUsabilityRuleFilter
+  -> UserTakeLimitRuleFilter
+  -> TeamStockOccupyRuleFilter</code></pre>
+
+  <table>
+    <thead>
+    <tr>
+      <th>节点</th>
+      <th>检查什么</th>
+      <th>为什么重要</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>ActivityUsabilityRuleFilter</code></td>
+      <td>活动是否存在、是否启用、是否在有效时间内。</td>
+      <td>活动都不可用了，就不能继续下单。</td>
+    </tr>
+    <tr>
+      <td><code>UserTakeLimitRuleFilter</code></td>
+      <td>用户参与次数是否超过活动限购。</td>
+      <td>防止一个用户在同一活动里无限占坑。</td>
+    </tr>
+    <tr>
+      <td><code>TeamStockOccupyRuleFilter</code></td>
+      <td>如果是加入已有团，先占用 Redis 队伍库存。</td>
+      <td>高并发下先用 Redis 抢坑，减少数据库并发冲突。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>锁单服务做了什么</h2>
+  <pre><code>TradeLockOrderService.lockMarketPayOrder()
+  -> tradeRuleFilter.apply(...)
+  -> 拿到 userTakeOrderCount
+  -> 组装 GroupBuyOrderAggregate
+  -> repository.lockMarketPayOrder(aggregate)
+  -> 如果数据库写入失败，调用 recoveryTeamStock 恢复 Redis 占用量</code></pre>
+  <p>这里的 <code>GroupBuyOrderAggregate</code> 是聚合对象。它把用户、活动、优惠、用户参与次数放在一起，表示”一次锁单需要整体保存的一组业务数据”。</p>
+
+  <h3>GroupBuyOrderAggregate 聚合对象的字段</h3>
+  <table>
+    <thead><tr><th>字段</th><th>类型</th><th>大白话含义</th></tr></thead>
+    <tbody>
+    <tr><td><code>userEntity</code></td><td><code>UserEntity</code></td><td>谁在下单：userId。</td></tr>
+    <tr><td><code>payActivityEntity</code></td><td><code>PayActivityEntity</code></td><td>参加什么活动：activityId、activityName、活动时间窗、目标人数。</td></tr>
+    <tr><td><code>payDiscountEntity</code></td><td><code>PayDiscountEntity</code></td><td>享受什么优惠：discountId、marketPlan、折扣表达式、优惠后价格。</td></tr>
+    <tr><td><code>userTakeOrderCount</code></td><td><code>Integer</code></td><td>该用户在这个活动里已经参与了几次，用于限购判断和 bizId 生成。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>锁单涉及的所有领域对象一览</h3>
+  <table>
+    <thead><tr><th>对象</th><th>位置</th><th>类型</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>TradeLockRuleCommandEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>责任链入参：userId、activityId、source、channel、goodsId、teamId。</td></tr>
+    <tr><td><code>TradeLockRuleFilterBackEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>责任链出参：userTakeOrderCount，各节点共享。</td></tr>
+    <tr><td><code>UserEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>用户：userId。</td></tr>
+    <tr><td><code>PayActivityEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>支付时关联的活动信息：activityId、activityName、起止时间、目标人数。</td></tr>
+    <tr><td><code>PayDiscountEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>支付时关联的优惠信息：discountId、marketPlan、折扣表达式、优惠后价格。</td></tr>
+    <tr><td><code>GroupBuyOrderAggregate</code></td><td><code>domain/trade/model/aggregate/</code></td><td>Aggregate</td><td>锁单聚合：上面四个对象打包在一起，一次事务落库。</td></tr>
+    <tr><td><code>GroupBuyActivityEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>Entity</td><td>查出来的活动配置。</td></tr>
+    <tr><td><code>GroupBuyProgressVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>VO</td><td>队伍进度快照：targetCount、lockCount、completeCount。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>责任链框架怎么串起节点</h3>
+  <p>这个项目的责任链不是每个 handler 真持有 next 指针，而是 <code>BusinessLinkedList</code> 外层循环驱动。每个 filter 实现 <code>apply(入参, 出参)</code>，返回 null 就继续下一个，返回非 null 就中断并返回。</p>
+  <pre><code>TradeLockRuleFilterFactory 组装责任链:
+  List&lt;Filter&gt; filters = new LinkedList<>();
+  filters.add(activityUsabilityRuleFilter);
+  filters.add(userTakeLimitRuleFilter);
+  filters.add(teamStockOccupyRuleFilter);
+
+  for (Filter filter : filters) {
+      TradeLockRuleFilterBackEntity result = filter.apply(command, backEntity);
+      if (result != null) {
+          return result;  // 某个节点拦截了，中断链
+      }
+  }
+  return backEntity;  // 所有节点通过</code></pre>
+
+  <h2>数据库事务怎么写</h2>
+  <p>真正落表在 <code>TradeRepository.lockMarketPayOrder</code>，方法上有 <code>@Transactional(timeout = 500)</code>。</p>
+  <div class="grid">
+    <div class="card">
+      <h3>新开团：没有 teamId</h3>
+      <p>系统生成新的 <code>teamId</code>，插入一条 <code>group_buy_order</code> 主单。</p>
+      <p>主单里 <code>target_count</code> 是目标人数，<code>complete_count</code> 初始 0，<code>lock_count</code> 初始 1。</p>
+    </div>
+    <div class="card">
+      <h3>参老团：有 teamId</h3>
+      <p>不会新建主单，而是更新已有队伍：</p>
+      <pre><code>update group_buy_order
+set lock_count = lock_count + 1
+where team_id = ?
+  and lock_count < target_count</code></pre>
+      <p>这个条件能防止数据库层面的超卖。</p>
+    </div>
+  </div>
+
+  <h2>不管新团老团，都会写个人子单</h2>
+  <p>锁单一定会插入 <code>group_buy_order_list</code>，它代表“这个用户在这个团里占了一个坑”。</p>
+  <table>
+    <thead>
+    <tr>
+      <th>字段</th>
+      <th>含义</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>order_id</code></td>
+      <td>团购市场自己的订单号。</td>
+    </tr>
+    <tr>
+      <td><code>out_trade_no</code></td>
+      <td>外部商城订单号，用于和商城支付单关联，也用于幂等查询。</td>
+    </tr>
+    <tr>
+      <td><code>status = 0</code></td>
+      <td>CREATE，已锁单未支付。</td>
+    </tr>
+    <tr>
+      <td><code>biz_id</code></td>
+      <td><code>activityId_userId_参与次数</code>，配合唯一索引防止超限重复参与。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>锁单后的状态</h2>
+  <pre><code>group_buy_order 主单:
+  lock_count + 1
+  complete_count 不变
+  status 仍然是 0，表示拼团进行中
+
+group_buy_order_list 子单:
+  status = 0，表示 CREATE / 已占坑未支付
+  out_trade_time = null</code></pre>
+
+  <section class="card warn">
+    <h2>容易看错的点</h2>
+    <p><strong>1. lock_count 不是支付人数。</strong> 它表示已经占坑的人数，包含未支付订单。</p>
+    <p><strong>2. complete_count 才是支付完成的人数。</strong> 支付成功结算后才会增加。</p>
+    <p><strong>3. Redis 抢坑不是最终账本。</strong> 最终账本还是 MySQL。Redis 是为了高并发下先挡住明显超量的请求。</p>
+    <p><strong>4. outTradeNo 是幂等关键。</strong> 同一个商城订单重复请求锁单，应该返回已有结果，而不是创建新订单。</p>
+  </section>
+
+  <h2>看源码路线</h2>
+  <ol>
+    <li><code>MarketTradeController.lockMarketPayOrder</code>：看入口校验、幂等、重新试算。</li>
+    <li><code>TradeLockOrderService.lockMarketPayOrder</code>：看责任链和聚合对象。</li>
+    <li><code>TradeLockRuleFilterFactory</code>：看责任链节点顺序。</li>
+    <li><code>TeamStockOccupyRuleFilter</code> 和 <code>TradeRepository.occupyTeamStock</code>：看 Redis 队伍库存。</li>
+    <li><code>TradeRepository.lockMarketPayOrder</code>：看事务怎么写主表和子表。</li>
+    <li><code>group_buy_order_mapper.xml</code>、<code>group_buy_order_list_mapper.xml</code>：看条件更新和插入字段。</li>
+  </ol>
+
+  <h2>深度补充：锁单和普通下单最大的区别</h2>
+  <p>普通商城下单，通常只要创建一笔订单，等用户支付就行。团购锁单更复杂，因为它不是只对一个用户负责，还要对“一支队伍的人数”负责。一个用户的动作会影响整个团的 <code>lock_count</code>。</p>
+  <p>所以锁单要解决三个问题：</p>
+  <ol>
+    <li>这个活动还能不能参加。</li>
+    <li>这个用户还能不能参加。</li>
+    <li>这个队伍还有没有坑。</li>
+  </ol>
+  <p>这就是为什么锁单前要走责任链，而不是直接插表。</p>
+
+  <h2>深度补充：幂等到底在防什么</h2>
+  <p>幂等的意思是：同一个业务请求重复来多次，结果应该像只执行一次。锁单接口里用 <code>outTradeNo</code> 查已有订单：</p>
+  <pre><code>tradeOrderService.queryNoPayMarketPayOrderByOutTradeNo(userId, outTradeNo)</code></pre>
+  <p>大白话场景：</p>
+  <ul>
+    <li>用户点了一次下单，但浏览器卡了，又点了一次。</li>
+    <li>商城服务调用团购市场超时，不知道成功没成功，于是重试。</li>
+    <li>网络抖动导致同一请求被重复发送。</li>
+  </ul>
+  <p>如果没有幂等，同一个商城订单可能在团购市场占两个坑。这个问题非常严重，因为会把队伍人数和支付订单搞乱。</p>
+
+  <h2>深度补充：为什么锁单前先查队伍是否已满</h2>
+  <p>Controller 里如果传了 <code>teamId</code>，会先查 <code>GroupBuyProgressVO</code>。如果 <code>targetCount == lockCount</code>，直接返回 <code>E0006</code>。</p>
+  <p>这是一道快速拦截。它不是最终并发防线，因为多个请求可能同时看到还没满。但它能提前挡住已经明确满员的请求，减少后面试算、责任链、数据库更新的成本。</p>
+  <p>最终防线仍然是 Redis 抢坑和数据库条件更新。</p>
+
+  <h2>深度补充：责任链每个节点为什么按这个顺序</h2>
+  <table>
+    <thead>
+    <tr><th>顺序</th><th>节点</th><th>为什么放这里</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>1</td>
+      <td>活动可用性</td>
+      <td>活动都不可用，后面限购、库存都没必要查。</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>用户限购</td>
+      <td>用户已超限，也不应该去抢队伍库存。</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>队伍库存抢占</td>
+      <td>只有活动和用户都合法，才值得占用 Redis 队伍坑位。</td>
+    </tr>
+    </tbody>
+  </table>
+  <p>顺序很重要。如果先抢 Redis，再发现用户超限，就会增加恢复库存的复杂度。真实项目里责任链节点排序通常遵循：便宜校验放前面，副作用操作放后面。</p>
+
+  <h2>深度补充：事务边界在哪里</h2>
+  <p>锁单事务在 <code>TradeRepository.lockMarketPayOrder</code>，不是在 Controller，也不是在 <code>TradeLockOrderService</code>。原因是这个事务真正保护的是数据库写入：</p>
+  <ul>
+    <li>新开团时插入 <code>group_buy_order</code>。</li>
+    <li>参老团时更新 <code>group_buy_order.lock_count</code>。</li>
+    <li>插入 <code>group_buy_order_list</code>。</li>
+  </ul>
+  <p>这些动作要么都成功，要么都失败。不能出现“主单 lock_count 加了，但子单没插入”的情况，否则队伍人数就不准了。</p>
+
+  <h2>深度补充：bizId 限购为什么比单纯查次数更可靠</h2>
+  <p>限购节点会查询用户已参与次数，但只查次数还不够。高并发下两个请求可能同时查到“还没超限”，然后都去插入。所以数据库还需要唯一索引兜底。</p>
+  <p><code>bizId = activityId_userId_次数</code> 的意义是，把“第几次参与”变成唯一值。如果用户限购 1 次，第二个并发请求插入同样的业务唯一键，就会触发唯一索引冲突。</p>
+  <p>这就是典型的双保险：应用层先查，数据库层兜底。</p>
+
+  <section class="card warn">
+    <h2>深度补充：锁单链路常见追问</h2>
+    <p><strong>为什么不是支付成功后再锁单？</strong> 因为支付成功后再占坑，可能用户钱付了才发现团满了，体验和退款成本都很糟。</p>
+    <p><strong>为什么 Redis 抢坑后数据库还要条件更新？</strong> Redis 是削峰，数据库是最终账本。两层都要有。</p>
+    <p><strong>为什么锁单失败要恢复 Redis？</strong> 因为 Redis 已经占了坑，数据库没写成功就必须把这个可用名额还回来。</p>
+    <p><strong>为什么锁单状态是 CREATE？</strong> 因为只是占坑，钱还没到账。支付成功后才变 COMPLETE。</p>
+  </section>
+
+  <h2>代码定位：锁单功能涉及哪些文件</h2>
+  <p>锁单要同时解决幂等、规则校验、队伍坑位、数据库事务四件事，所以它分散在 Controller、领域服务、责任链节点、Repository 和 Mapper 里。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>哪部分代码实现锁单</th><th>大白话讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>group-buy-market-api/src/main/java/cn/bugstack/api/IMarketTradeService.java</code></td>
+      <td><code>lockMarketPayOrder</code> 方法定义。</td>
+      <td>这是交易接口合同，说明外部可以发起锁单请求，入参和出参都在 API 模块约定好。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>lockMarketPayOrder</code> 方法：参数校验、查幂等订单、查队伍是否满、重新试算、调用领域锁单服务。</td>
+      <td>这是锁单入口。它像门口接待，先确认参数完整，再看这笔外部订单是不是已经锁过，最后才把请求交给领域层。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/trade/service/lock/TradeLockOrderService.java</code></td>
+      <td><code>lockMarketPayOrder</code>：调用 <code>tradeRuleFilter.apply</code>，组装 <code>GroupBuyOrderAggregate</code>，调用 <code>repository.lockMarketPayOrder</code>。</td>
+      <td>这是锁单业务总控。它先跑规则链，规则都过了才把用户、活动、优惠、参与次数打包成一个聚合对象去落库。</td>
+    </tr>
+    <tr>
+      <td><code>TradeLockRuleFilterFactory.java</code></td>
+      <td><code>tradeRuleFilter</code> Bean：按顺序组装 <code>ActivityUsabilityRuleFilter</code>、<code>UserTakeLimitRuleFilter</code>、<code>TeamStockOccupyRuleFilter</code>。</td>
+      <td>它负责把锁单前的规则排队。先做便宜的校验，再做有副作用的 Redis 抢坑。</td>
+    </tr>
+    <tr>
+      <td><code>ActivityUsabilityRuleFilter.java</code></td>
+      <td><code>apply</code> 里查活动并校验活动状态、开始时间、结束时间。</td>
+      <td>它回答“这个活动现在还能不能参加”。活动过期、未开始、状态不可用，都不应该继续锁单。</td>
+    </tr>
+    <tr>
+      <td><code>UserTakeLimitRuleFilter.java</code></td>
+      <td><code>apply</code> 里查询用户已参与次数，和活动限购次数比较。</td>
+      <td>它回答“这个用户是不是已经参加太多次”。应用层先拦一次，数据库唯一索引再兜底。</td>
+    </tr>
+    <tr>
+      <td><code>TeamStockOccupyRuleFilter.java</code></td>
+      <td><code>apply</code> 里判断 <code>teamId</code>，老团才调用 <code>repository.occupyTeamStock</code>。</td>
+      <td>它回答“这个老团还有没有坑”。新开团没有老队伍，不抢 Redis；参老团才需要抢坑。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-infrastructure/src/main/java/cn/bugstack/infrastructure/adapter/repository/TradeRepository.java</code></td>
+      <td><code>lockMarketPayOrder</code>：新团插主单，老团更新 <code>lock_count</code>，最后插个人子单。</td>
+      <td>这里是事务落库。主表管队伍，子表管个人，这几步必须一起成功或一起失败。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_mapper.xml</code></td>
+      <td><code>insert</code> 新增主单，<code>updateAddLockCount</code> 参老团锁单。</td>
+      <td><code>where lock_count &lt; target_count</code> 是数据库层防超卖。并发再高，也不能把锁单数加过目标人数。</td>
+    </tr>
+    <tr>
+      <td><code>group_buy_order_list_mapper.xml</code></td>
+      <td><code>insert</code> 新增个人子单，状态写 <code>CREATE</code>。</td>
+      <td>这条记录表示“某个用户已经在某个团里占了一个坑，但还没支付”。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>锁单源码主线:
+MarketTradeController.lockMarketPayOrder
+  -> 查 outTradeNo 幂等
+  -> 查 teamId 队伍是否满
+  -> indexMarketTrial 重新试算
+  -> TradeLockOrderService.lockMarketPayOrder
+  -> ActivityUsabilityRuleFilter
+  -> UserTakeLimitRuleFilter
+  -> TeamStockOccupyRuleFilter
+  -> TradeRepository.lockMarketPayOrder
+  -> group_buy_order / group_buy_order_list</code></pre>
+
+  <p class="footer">上一页：<a href="02-首页试算-策略树.html">02-首页试算-策略树</a> ｜ 下一页：<a href="04-支付结算-成团推进.html">04-支付结算-成团推进</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30-商城测试用例详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#db2777;--soft:#fdf2f8;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fdf2f8 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fbcfe8}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>30｜商城测试用例详解：两个测试覆盖商城核心功能</h1>
+    <p>商城（s-pay-mall-ddd）有两个测试类，比团购市场少很多。这一页把它们拆开讲，顺带说明商城测试和团购测试的设计差异。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>团购市场有 14 个测试类，覆盖了 Controller、Service、DAO、责任链框架所有层。商城只有 2 个测试类——一个基础连通性测试（ApiTest），一个下单业务测试（OrderServiceTest）。原因很简单：商城业务逻辑相对薄，核心复杂逻辑（试算、锁单规则、退款策略）都在团购市场里。</p>
+  </section>
+
+  <h2>一、商城测试类全景</h2>
+  <table>
+    <thead><tr><th>测试类</th><th>位置</th><th>测什么</th></tr></thead>
+    <tbody>
+    <tr><td><code>ApiTest</code></td><td><code>s-pay-mall-ddd-app/src/test/.../ApiTest.java</code></td><td>Spring 容器能否正常启动（冒烟测试）</td></tr>
+    <tr><td><code>OrderServiceTest</code></td><td><code>s-pay-mall-ddd-app/src/test/.../domain/OrderServiceTest.java</code></td><td>下单全链路：创建 ShopCart → 调 OrderService.createOrder → 打印结果</td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、ApiTest —— 冒烟测试</h2>
+  <pre><code>@Slf4j
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class ApiTest {
+
+    @Test
+    public void test() {
+        log.info("测试完成");
+    }
+}</code></pre>
+  <p>这个测试什么都不测，只验证一件事：Spring 容器能正常启动。如果 yml 配置错了、数据库连不上、Bean 冲突了，这个测试就跑不过。这是最简单的冒烟测试（Smoke Test）。</p>
+
+  <h2>三、OrderServiceTest —— 下单业务测试</h2>
+  <pre><code>@Slf4j
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class OrderServiceTest {
+
+    @Resource
+    private IOrderService orderService;
+
+    @Test
+    public void test_createOrder() {
+        // 构造购物车实体
+        ShopCartEntity shopCartEntity = ShopCartEntity.builder()
+            .userId("xiaofuge")       // 测试用户
+            .productId("10001")       // 测试商品
+            .marketTypeVO(MarketTypeVO.NO_MARKET)  // 先测普通下单（不走团购）
+            .build();
+
+        // 调下单服务
+        PayOrderEntity payOrderEntity = orderService.createOrder(shopCartEntity);
+
+        log.info("请求参数: {}", JSON.toJSONString(shopCartEntity));
+        log.info("测试结果: {}", JSON.toJSONString(payOrderEntity));
+    }
+}</code></pre>
+  <p>这个测试调的是完整的下单链路：查商品 → 创建订单 → 创建支付宝预支付 → 更新订单状态。但因为测试环境没有真实支付宝沙箱，所以 <code>doPrepayOrder</code> 里调支付宝 API 时会抛异常或者返回 null。</p>
+
+  <h2>四、怎么跑商城测试</h2>
+  <pre><code># 跑商城冒烟测试
+cd s-pay-mall-ddd
+mvn test -Dtest=ApiTest -pl s-pay-mall-ddd-app
+
+# 跑下单测试（需要 MySQL 运行中）
+mvn test -Dtest=OrderServiceTest -pl s-pay-mall-ddd-app
+
+# 跑全部测试
+mvn test -pl s-pay-mall-ddd-app</code></pre>
+
+  <h2>五、两个项目的测试对比</h2>
+  <table>
+    <thead><tr><th>对比</th><th>团购市场</th><th>商城</th></tr></thead>
+    <tbody>
+    <tr><td>测试类数量</td><td>14 个</td><td>2 个</td></tr>
+    <tr><td>Controller 层测试</td><td>有（3 个 Controller 测试）</td><td>无</td></tr>
+    <tr><td>Service 层测试</td><td>有（5 个领域服务测试）</td><td>有（1 个下单服务测试）</td></tr>
+    <tr><td>DAO 层测试</td><td>有（2 个 DAO 测试）</td><td>无</td></tr>
+    <tr><td>框架测试</td><td>有（2 个责任链框架测试）</td><td>无</td></tr>
+    <tr><td>退款/库存恢复测试</td><td>有（2 个）</td><td>无</td></tr>
+    <tr><td>原因</td><td>核心业务逻辑都在这里</td><td>业务逻辑薄，主要是编排调用</td></tr>
+  </tbody>
+  </table>
+
+  <h2>六、如果要给商城加测试，应该加什么</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>LoginController 测试</h3>
+      <p>Mock 微信 API，测试二维码创建和轮询检查逻辑。不需要真实微信服务器。</p>
+    </div>
+    <div class="card">
+      <h3>AliPayController 集成测试</h3>
+      <p>用支付宝沙箱真实跑一遍：下单→支付→回调。需要沙箱账号和公网回调地址（natapp 隧道）。</p>
+    </div>
+    <div class="card">
+      <h3>MQ 消费测试</h3>
+      <p>用 RabbitMQ 测试容器，验证 TeamSuccessTopicListener 接收到成团消息后正确调 changeOrderMarketSettlement。</p>
+    </div>
+    <div class="card">
+      <h3>超时关单测试</h3>
+      <p>手动插入一条 30 分钟前的 PAY_WAIT 订单，触发 TimeoutCloseOrderJob，验证订单被正确关闭。</p>
+    </div>
+  </div>
+
+  <p class="footer">上一页：<a href="29-商城DAO与Mapper详解.html">29-商城DAO与Mapper详解</a> ｜ 下一页：<a href="31-部署运维配置详解.html">31-部署运维配置详解</a></p>
+</main>
+</body>
+</html>

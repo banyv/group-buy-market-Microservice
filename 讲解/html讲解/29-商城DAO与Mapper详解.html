@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>29-商城DAO与Mapper详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#b45309;--soft:#fff7ed;--warn:#fef2f2;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff7ed 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fed7aa}.warn{background:var(--warn);border-color:#fecaca}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>29｜商城 DAO 与 Mapper 详解：pay_order 一张表撑起整个商城</h1>
+    <p>团购市场有 10 张表，商城只有 1 张 pay_order。但这一张表承载了完整的订单生命周期。这一页把 IOrderDao 的 10 个方法、pay_order_mapper.xml 的 10 条 SQL、OrderRepository 的调用逻辑全部拆开讲。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>商城数据库只有一张表 <code>pay_order</code>，但它不是简单的 CRUD。每个 SQL 方法都对应一个业务动作——下单、等支付、支付成功、团购成团、发货完成、超时关闭。看懂了这张表的状态流转，就看懂了商城的所有业务流程。</p>
+  </section>
+
+  <h2>一、PayOrder PO 完整字段</h2>
+  <table>
+    <thead><tr><th>字段</th><th>Java 类型</th><th>含义</th><th>怎么来的</th></tr></thead>
+    <tbody>
+    <tr><td><code>id</code></td><td>Long</td><td>自增主键</td><td>数据库自动生成</td></tr>
+    <tr><td><code>userId</code></td><td>String</td><td>用户标识（微信 openid）</td><td>微信扫码登录后拿到</td></tr>
+    <tr><td><code>productId</code></td><td>String</td><td>商品 ID</td><td>前端传过来（"100010090091"）</td></tr>
+    <tr><td><code>productName</code></td><td>String</td><td>商品名称快照</td><td>下单时从 ProductRPC 查出来</td></tr>
+    <tr><td><code>orderId</code></td><td>String</td><td>商城订单号（14 位随机数字）</td><td>CreateOrderAggregate 生成</td></tr>
+    <tr><td><code>orderTime</code></td><td>Date</td><td>下单时间</td><td>下单时写 now()</td></tr>
+    <tr><td><code>totalAmount</code></td><td>BigDecimal</td><td>商品原价</td><td>从 ProductRPC 查出来</td></tr>
+    <tr><td><code>status</code></td><td>String</td><td>订单状态</td><td>CREATE→PAY_WAIT→PAY_SUCCESS→MARKET→DEAL_DONE→CLOSE</td></tr>
+    <tr><td><code>payUrl</code></td><td>String</td><td>支付宝支付链接</td><td>支付宝预支付后返回</td></tr>
+    <tr><td><code>payTime</code></td><td>Date</td><td>支付时间</td><td>支付宝回调时写入</td></tr>
+    <tr><td><code>marketType</code></td><td>Integer</td><td>0=普通订单，1=团购订单</td><td>前端传（MarketTypeVO）</td></tr>
+    <tr><td><code>marketDeductionAmount</code></td><td>BigDecimal</td><td>团购优惠金额</td><td>团购锁单返回的 deductionPrice</td></tr>
+    <tr><td><code>payAmount</code></td><td>BigDecimal</td><td>实际支付金额</td><td>团购锁单返回的 payPrice</td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、IOrderDao：10 个方法全部列出</h2>
+  <table>
+    <thead><tr><th>方法</th><th>类型</th><th>对应业务动作</th><th>关键条件</th></tr></thead>
+    <tbody>
+    <tr><td><code>insert(PayOrder)</code></td><td>INSERT</td><td>创建订单</td><td>初始 status=CREATE</td></tr>
+    <tr><td><code>queryUnPayOrder(PayOrder)</code></td><td>SELECT</td><td>查已有未支付订单（防重复下单）</td><td>WHERE user_id=? AND product_id=? ORDER BY id DESC LIMIT 1</td></tr>
+    <tr><td><code>updateOrderPayInfo(PayOrder)</code></td><td>UPDATE</td><td>创建支付宝预支付后更新 payUrl 和状态</td><td>SET status='PAY_WAIT', pay_url=?, market_type=?, pay_amount=?</td></tr>
+    <tr><td><code>changeOrderPaySuccess(PayOrder)</code></td><td>UPDATE</td><td>支付成功回调</td><td>SET status='PAY_SUCCESS', pay_time=now()</td></tr>
+    <tr><td><code>queryNoPayNotifyOrder()</code></td><td>SELECT</td><td>补偿查询：找已等支付但没回调的</td><td>WHERE status='PAY_WAIT' AND NOW() >= order_time + 1min LIMIT 10</td></tr>
+    <tr><td><code>queryTimeoutCloseOrderList()</code></td><td>SELECT</td><td>超时关单：找等了 30 分钟没付的</td><td>WHERE status='PAY_WAIT' AND NOW() >= order_time + 30min LIMIT 50</td></tr>
+    <tr><td><code>changeOrderClose(String)</code></td><td>UPDATE</td><td>关闭超时订单</td><td>SET status='CLOSE'</td></tr>
+    <tr><td><code>changeOrderMarketSettlement(List)</code></td><td>UPDATE</td><td>团购成团后批量改状态</td><td>SET status='MARKET' WHERE order_id IN (list)</td></tr>
+    <tr><td><code>queryOrderByOrderId(String)</code></td><td>SELECT</td><td>按订单号查详情</td><td>WHERE order_id=?</td></tr>
+    <tr><td><code>changeOrderDealDone(String)</code></td><td>UPDATE</td><td>发货完成</td><td>SET status='DEAL_DONE'</td></tr>
+  </tbody>
+  </table>
+
+  <h2>三、pay_order_mapper.xml：10 条 SQL 逐条看</h2>
+
+  <h3>1. insert —— 创建订单</h3>
+  <pre><code>INSERT INTO pay_order(user_id, product_id, product_name, order_id,
+    order_time, total_amount, status, market_type, create_time, update_time)
+VALUES(#{userId}, #{productId}, #{productName}, #{orderId},
+    now(), #{totalAmount}, 'CREATE', #{marketType}, now(), now())</code></pre>
+
+  <h3>2. queryUnPayOrder —— 防重复下单</h3>
+  <pre><code>SELECT * FROM pay_order
+WHERE user_id = #{userId} AND product_id = #{productId}
+ORDER BY id DESC LIMIT 1</code></pre>
+  <p>同一个用户同一个商品，只查最新一条。如果已经有 PAY_WAIT 状态的订单，直接返回支付链接，不创建新订单。</p>
+
+  <h3>3. updateOrderPayInfo —— 写入支付信息</h3>
+  <pre><code>UPDATE pay_order
+SET pay_url = #{payUrl}, status = 'PAY_WAIT',
+    market_type = #{marketType}, market_deduction_amount = #{marketDeductionAmount},
+    pay_amount = #{payAmount}, update_time = now()
+WHERE order_id = #{orderId}</code></pre>
+  <p>支付宝预支付创建成功后调用。status 从 CREATE 变成 PAY_WAIT。</p>
+
+  <h3>4. changeOrderPaySuccess —— 支付成功</h3>
+  <pre><code>UPDATE pay_order
+SET status = 'PAY_SUCCESS', pay_time = now(), update_time = now()
+WHERE order_id = #{orderId}</code></pre>
+
+  <h3>5. queryNoPayNotifyOrder —— 补偿查询（每 30 分钟执行）</h3>
+  <pre><code>SELECT order_id FROM pay_order
+WHERE status = 'PAY_WAIT'
+  AND NOW() >= DATE_ADD(order_time, INTERVAL 1 MINUTE)
+ORDER BY id DESC LIMIT 10</code></pre>
+
+  <h3>6. queryTimeoutCloseOrderList —— 超时关单扫描（每 10 分钟执行）</h3>
+  <pre><code>SELECT order_id FROM pay_order
+WHERE status = 'PAY_WAIT'
+  AND NOW() >= DATE_ADD(order_time, INTERVAL 30 MINUTE)
+ORDER BY id DESC LIMIT 50</code></pre>
+
+  <h3>7. changeOrderClose —— 关闭订单</h3>
+  <pre><code>UPDATE pay_order SET status = 'CLOSE', update_time = now()
+WHERE order_id = #{orderId}</code></pre>
+
+  <h3>8. changeOrderMarketSettlement —— 团购成团批量推进</h3>
+  <pre><code>UPDATE pay_order
+SET status = 'MARKET', update_time = now()
+WHERE order_id IN
+<foreach item="orderId" collection="outTradeNoList" open="(" separator="," close=")">
+    #{orderId}
+</foreach></code></pre>
+  <p>团购市场成团后通过 MQ 把 outTradeNoList（=订单号列表）发回来，商城批量更新这些订单为 MARKET。</p>
+
+  <h3>9. queryOrderByOrderId —— 查订单详情</h3>
+  <pre><code>SELECT * FROM pay_order WHERE order_id = #{orderId}</code></pre>
+
+  <h3>10. changeOrderDealDone —— 发货完成</h3>
+  <pre><code>UPDATE pay_order SET status = 'DEAL_DONE', update_time = now()
+WHERE order_id = #{orderId}</code></pre>
+
+  <h2>四、OrderRepository：DAO 的调用编排</h2>
+  <pre><code>@Repository
+public class OrderRepository implements IOrderRepository {
+
+    @Resource private IOrderDao orderDao;
+    @Resource private EventBus eventBus;
+    @Resource private EventPublisher eventPublisher;
+
+    // 保存订单
+    public void doSaveOrder(CreateOrderAggregate aggregate) {
+        orderDao.insert(aggregate.buildPayOrderPO());
+    }
+
+    // 支付成功（非团购单）
+    public void changeOrderPaySuccess(PayOrder payOrderReq) {
+        orderDao.changeOrderPaySuccess(payOrderReq);
+        // 发 MQ 通知发货
+        eventPublisher.publish("topic.order_pay_success",
+            JSON.toJSONString(new PaySuccessMessageEvent(...)));
+    }
+
+    // 支付成功（团购单，不直接发货，等成团）
+    public void changeMarketOrderPaySuccess(PayOrder payOrderReq) {
+        orderDao.changeOrderPaySuccess(payOrderReq);
+        // 不发 MQ，等团购成团后再处理
+    }
+
+    // 团购成团后批量结算
+    public void changeOrderMarketSettlement(List<String> outTradeNoList) {
+        orderDao.changeOrderMarketSettlement(outTradeNoList);
+        // 每个订单发 MQ 通知发货
+        for (String orderId : outTradeNoList) {
+            eventPublisher.publish("topic.order_pay_success", ...);
+        }
+    }
+}</code></pre>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：商城的数据库设计？</strong><br>答：只有一张 pay_order 表，13 个字段覆盖完整订单生命周期。10 个 SQL 方法对应 6 种状态流转（CREATE→PAY_WAIT→PAY_SUCCESS→MARKET→DEAL_DONE→CLOSE）。团购订单比普通订单多两步（MARKET 和 DEAL_DONE 分开），通过 marketType 字段区分。两个定时 Job 做补偿（NoPayNotifyOrderJob 主动查支付宝、TimeoutCloseOrderJob 超时关单）。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="28-商城微信登录全链路.html">28-商城微信登录全链路</a> ｜ 下一页：<a href="30-商城测试用例详解.html">30-商城测试用例详解</a></p>
+</main>
+</body>
+</html>

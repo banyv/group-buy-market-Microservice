@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>32-Maven多模块依赖与框架装配</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0f766e;--soft:#ecfdf5;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfdf5 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>32｜Maven 多模块依赖与框架装配：pom.xml 和扳手组件怎么来的</h1>
+    <p>前面 31 个文件都在讲代码"怎么写""怎么跑"，这一页讲代码"怎么组织的"——多模块 pom.xml 的依赖关系、Spring Boot 怎么把这些模块装配成可运行的应用、外部扳手框架（wrench）是怎么引入的。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>Maven 多模块就像搭积木：最底层是 types（公共类型），往上各模块按依赖关系层层叠加。Spring Boot 的自动装配把各模块的 Bean 扫起来，扳手组件（wrench）作为外部 JAR 提供策略树/责任链/DCC 框架能力。理解了这个依赖链，你就知道了整个项目的骨架。</p>
+  </section>
+
+  <h2>一、两个服务的 pom.xml 对比</h2>
+  <table>
+    <thead><tr><th>对比</th><th>group-buy-market</th><th>s-pay-mall-ddd</th></tr></thead>
+    <tbody>
+    <tr><td>GroupId</td><td><code>cn.bugstack</code></td><td><code>cn.bugstack</code></td></tr>
+    <tr><td>Parent</td><td colspan="2">Spring Boot 2.7.12</td></tr>
+    <tr><td>模块数</td><td>6 个（api/app/domain/infrastructure/trigger/types）</td><td>6 个（同上结构）</td></tr>
+    <tr><td>关键依赖</td><td>MyBatis、MySQL、FastJSON、Guava、Redisson、OkHttp、RabbitMQ、<strong>xfg-wrench BOM 3.0.0</strong>、Logstash Encoder</td><td>MyBatis、MySQL、FastJSON、Guava、RabbitMQ、<strong>Retrofit2 2.9.0</strong>、<strong>支付宝 SDK 4.38</strong></td></tr>
+    <tr><td>Redis</td><td>Redisson 3.26.0（重度使用）</td><td>无</td></tr>
+    <tr><td>HTTP 客户端</td><td>OkHttp3（被动通知用）</td><td>Retrofit2（主动调用用）</td></tr>
+    <tr><td>JVM 参数（prod）</td><td>-Xmx6g, G1GC</td><td>-Xmx6g, G1GC</td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、团购市场 6 个模块的依赖图</h2>
+  <pre><code>                    group-buy-market-types (公共类型，无任何模块依赖)
+                           ↑
+                    group-buy-market-api (接口+DTO，只依赖 types)
+                        ↑       ↑
+        group-buy-market-domain   group-buy-market-infrastructure
+        (领域层，依赖 api+types)  (基础设施层，依赖 domain+api+types)
+                ↑                         ↑
+        group-buy-market-trigger (入口层，依赖 domain+infrastructure+api+types)
+                        ↑
+              group-buy-market-app (启动层，依赖所有模块)</code></pre>
+  <p>依赖方向：<strong>上层依赖下层，下层不知道上层</strong>。app 在最顶层，它依赖所有模块；types 在最底层，不依赖任何模块。这个方向不能反过来——domain 不能依赖 infrastructure，否则业务逻辑就和数据库实现绑死了。</p>
+
+  <h2>三、pom.xml 里模块声明 vs 依赖声明</h2>
+  <pre><code>&lt;!-- 根 pom.xml：声明有哪些子模块 -->
+&lt;modules&gt;
+    &lt;module&gt;group-buy-market-api&lt;/module&gt;
+    &lt;module&gt;group-buy-market-app&lt;/module&gt;
+    &lt;module&gt;group-buy-market-domain&lt;/module&gt;
+    &lt;module&gt;group-buy-market-infrastructure&lt;/module&gt;
+    &lt;module&gt;group-buy-market-trigger&lt;/module&gt;
+    &lt;module&gt;group-buy-market-types&lt;/module&gt;
+&lt;/modules&gt;
+
+&lt;!-- domain 模块的 pom.xml：声明自己依赖了哪些模块 -->
+&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;cn.bugstack&lt;/groupId&gt;
+        &lt;artifactId&gt;group-buy-market-api&lt;/artifactId&gt;
+        &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;!-- domain 不依赖 infrastructure！ -->
+&lt;/dependencies&gt;</code></pre>
+
+  <h2>四、xfg-wrench 扳手组件：外部框架的来源</h2>
+  <p>团购市场的 pom.xml 里引入了：</p>
+  <pre><code>&lt;dependencyManagement&gt;
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;cn.bugstack.wrench&lt;/groupId&gt;
+            &lt;artifactId&gt;xfg-wrench&lt;/artifactId&gt;
+            &lt;version&gt;3.0.0&lt;/version&gt;
+            &lt;type&gt;pom&lt;/type&gt;
+            &lt;scope&gt;import&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;</code></pre>
+  <p>这是一个 BOM（Bill of Materials），用 <code>scope=import</code> 引入。它自己不包含代码，但统一管理了扳手组件下所有子模块的版本号。扳手组件提供的能力：</p>
+  <table>
+    <thead><tr><th>组件</th><th>包名</th><th>在项目里怎么用</th></tr></thead>
+    <tbody>
+    <tr><td>策略树框架</td><td><code>cn.bugstack.wrench.design.framework.tree</code></td><td><code>AbstractGroupBuyMarketSupport</code> 继承 <code>AbstractMultiThreadStrategyRouter</code></td></tr>
+    <tr><td>责任链框架</td><td><code>cn.bugstack.wrench.design.framework.link</code></td><td><code>BusinessLinkedList</code> + <code>ILogicHandler</code> 接口</td></tr>
+    <tr><td>DCC 动态配置</td><td><code>cn.bugstack.wrench.dynamic.config.center</code></td><td><code>@DCCValue</code> 注解 + Topic 发布订阅机制</td></tr>
+    <tr><td>限流注解</td><td><code>cn.bugstack.wrench...</code></td><td><code>@RateLimiterAccessInterceptor</code> 按 userId 限流</td></tr>
+  </tbody>
+  </table>
+  <p><strong>关键理解：</strong>你在项目代码里看不到 <code>StrategyHandler</code>、<code>BusinessLinkedList</code>、<code>AbstractMultiThreadStrategyRouter</code> 这些类的源码——它们不在这个仓库里，而是在扳手组件的 JAR 包里。但这不影响你理解和使用它们，因为框架的设计模式（模板方法、策略树、责任链）是通用的。</p>
+
+  <h2>五、Spring Boot 自动装配：各模块的 Bean 怎么被扫起来</h2>
+  <pre><code>Application.java:
+@SpringBootApplication  // 内含 @ComponentScan，默认扫描 cn.bugstack 包及子包
+@EnableScheduling       // 开启定时任务（让 @Scheduled 生效）
+
+Spring Boot 启动时的扫描顺序：
+1. group-buy-market-app: 扫描 cn.bugstack.config 下的所有 @Configuration 类
+2. 创建 DataSource、RedissonClient、ThreadPoolExecutor、OkHttpClient 等 Bean
+3. group-buy-market-trigger: 扫描 @RestController、@Component（Job/Listener）
+4. group-buy-market-domain: 扫描 @Service、@Component（策略树节点、责任链 filter）
+5. group-buy-market-infrastructure: 扫描 @Repository、@Service（TradePort 等）
+6. MyBatis 自动配置：扫描 @Mapper 接口，绑定 Mapper XML
+7. RabbitMQ 自动配置：创建 ConnectionFactory、RabbitTemplate
+
+所有模块的 Bean 都在同一个 Spring 容器里，通过 @Resource/@Autowired 互相注入。</code></pre>
+
+  <h2>六、JVM 参数和 Profile</h2>
+  <pre><code>&lt;!-- pom.xml 的 profiles 配置 -->
+&lt;profiles&gt;
+    &lt;profile&gt;
+        &lt;id&gt;dev&lt;/id&gt;
+        &lt;activation&gt;&lt;activeByDefault&gt;true&lt;/activeByDefault&gt;&lt;/activation&gt;
+    &lt;/profile&gt;
+    &lt;profile&gt;
+        &lt;id&gt;prod&lt;/id&gt;
+        &lt;build&gt;
+            &lt;plugins&gt;
+                &lt;plugin&gt;
+                    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+                    &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+                    &lt;configuration&gt;
+                        &lt;jvmArguments&gt;
+                            -Xmx6g -Xms6g
+                            -XX:+UseG1GC
+                            -XX:+HeapDumpOnOutOfMemoryError
+                            -XX:HeapDumpPath=./heapdump.hprof
+                            -Xloggc:./gc.log
+                        &lt;/jvmArguments&gt;
+                    &lt;/configuration&gt;
+                &lt;/plugin&gt;
+            &lt;/plugins&gt;
+        &lt;/build&gt;
+    &lt;/profile&gt;
+&lt;/profiles&gt;</code></pre>
+  <p>生产环境分配了 6G 堆内存，用 G1GC 垃圾回收器。开启 OOM 自动 dump 堆快照（heapdump.hprof），方便事后分析。GC 日志写到 gc.log。</p>
+
+  <h2>七、商城 pom.xml 和团购 pom.xml 的关键差异</h2>
+  <table>
+    <thead><tr><th>依赖</th><th>团购市场</th><th>商城</th></tr></thead>
+    <tbody>
+    <tr><td>Redisson（Redis）</td><td>✅ 3.26.0</td><td>❌ 无</td></tr>
+    <tr><td>OkHttp3</td><td>✅ 被动通知用</td><td>❌ 无</td></tr>
+    <tr><td>Retrofit2</td><td>❌ 无</td><td>✅ 2.9.0（主动调微信+团购市场）</td></tr>
+    <tr><td>支付宝 SDK</td><td>❌ 无</td><td>✅ 4.38.157.ALL</td></tr>
+    <tr><td>xfg-wrench</td><td>✅ 3.0.0（策略树+责任链+DCC+限流）</td><td>❌ 无</td></tr>
+    <tr><td>Logstash Encoder</td><td>✅ ELK 日志上报</td><td>❌ 无</td></tr>
+  </tbody>
+  </table>
+  <p>商城不需要 wrench 框架，因为它的业务逻辑是简单的编排调用，没有复杂的策略树/责任链/DCC 需求。商城不需要 Redis，因为缓存量小（只有微信 access_token 和登录 token），用 Guava 本地缓存就够了。</p>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：多模块怎么组织依赖的？</strong><br>答：6 个模块按 DDD 分层，依赖方向是 app → trigger → domain/infrastructure → api → types（上层依赖下层）。核心原则是 domain 不依赖 infrastructure（通过 Repository/Port 接口解耦）。外部框架（wrench）作为 BOM 引入，提供策略树、责任链、DCC、限流能力。Spring Boot 自动扫描所有模块的 Bean，装配到同一个容器。两个服务按需选择依赖——团购用 Redisson+OkHttp+wrench，商城用 Retrofit2+支付宝 SDK。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="31-部署运维配置详解.html">31-部署运维配置详解</a> ｜ 回到：<a href="00-学习路线总览.html">00-学习路线总览</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>拼团交易微服务 · 全流程图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+
+  /* 阶段标签 */
+  .phase {
+    display: flex; align-items: center;
+    margin: 36px 0 18px;
+  }
+  .phase .num {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 18px;
+    color: #fff; margin-right: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  }
+  .phase .title { font-size: 20px; font-weight: 600; }
+  .phase .line { flex: 1; height: 2px; margin-left: 18px; border-radius: 2px; }
+
+  /* 卡片网格 */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 16px 18px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; }
+  .card .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    margin-left: auto; font-weight: normal;
+  }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  /* 颜色主题 */
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;} .c-blue   .phase .line,.c-blue   .num{background:linear-gradient(135deg,#00d4ff,#0090ff);}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  /* 阶段序号配色 */
+  .p1 .num{background:linear-gradient(135deg,#00d4ff,#0090ff);}
+  .p2 .num{background:linear-gradient(135deg,#3ddc97,#1fb47d);}
+  .p3 .num{background:linear-gradient(135deg,#b794f6,#8b5cf6);}
+  .p4 .num{background:linear-gradient(135deg,#ff6ec7,#e84a9a);}
+  .p5 .num{background:linear-gradient(135deg,#ffb347,#ff8c1a);}
+  .p6 .num{background:linear-gradient(135deg,#ff6b6b,#e23b3b);}
+
+  /* 流程箭头条 */
+  .flow {
+    display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px;
+    overflow-x: auto;
+  }
+  .flow .step {
+    flex: 1; min-width: 0;
+    padding: 12px 10px; text-align: center; position: relative;
+    font-size: 12.5px; border-radius: 8px; margin: 0 4px;
+  }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow {
+    align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px;
+  }
+
+  /* 横向双系统 */
+  .systems {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px;
+  }
+  .sys {
+    border-radius: 14px; padding: 18px;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  .sys .head {
+    display:flex; align-items:center; gap:10px; margin-bottom: 12px;
+    font-size: 17px; font-weight: bold;
+  }
+  .sys .emoji { font-size: 24px; }
+  .sys ul { list-style: none; }
+  .sys li {
+    padding: 7px 0 7px 22px; position: relative;
+    font-size: 13px; color:#c8cfee; border-bottom: 1px dashed rgba(255,255,255,.08);
+  }
+  .sys li:last-child { border: none; }
+  .sys li::before {
+    content: "▸"; position: absolute; left: 4px; color:#7ee787;
+  }
+  .sys li b { color:#fff; }
+  .mall   { background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(0,144,255,.05)); }
+  .market { background: linear-gradient(135deg, rgba(255,110,199,.12), rgba(232,74,154,.05)); }
+
+  /* 图例 */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+    margin: 30px 0 10px; padding: 16px;
+    background: rgba(255,255,255,.04); border-radius: 12px;
+  }
+  .legend .item { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#c8cfee; }
+  .legend .dot { width:14px; height:14px; border-radius:4px; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🛒 拼团交易微服务 · 全流程图</h1>
+  <div class="subtitle">group-buy-market（拼团大脑） × s-pay-mall-ddd（商城前台） · DDD 领域驱动 · Spring Boot 微服务</div>
+
+  <!-- ============ 两系统总览 ============ -->
+  <div class="systems">
+    <div class="sys mall">
+      <div class="head"><span class="emoji">🏪</span><span style="color:#00d4ff">s-pay-mall-ddd 商城前台</span></div>
+      <ul>
+        <li><b>面向 C 端用户</b>：浏览商品、下单、付钱</li>
+        <li><b>对接支付宝沙箱</b>：生成支付页、收款、验签</li>
+        <li><b>下单时</b>：HTTP 调拼团系统「锁单」拿优惠价</li>
+        <li><b>付款后</b>：HTTP 调拼团系统「结算」</li>
+        <li>关键类：<span class="code" style="color:#7ee787">AbstractOrderService / AliPayController</span></li>
+      </ul>
+    </div>
+    <div class="sys market">
+      <div class="head"><span class="emoji">🧠</span><span style="color:#ff6ec7">group-buy-market 拼团大脑</span></div>
+      <ul>
+        <li><b>核心中台</b>：管拼团活动、算优惠、锁库存</li>
+        <li><b>四大交易能力</b>：试算 / 锁单 / 结算 / 退款</li>
+        <li><b>Redis 抢库存抗并发</b>，MQ 异步回调商城</li>
+        <li><b>设计模式满天飞</b>：责任链 / 策略树 / 模板方法</li>
+        <li>关键类：<span class="code" style="color:#7ee787">TradeLockOrderService / DefaultActivityStrategyFactory</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ 阶段1：试算 ============ -->
+  <div class="phase p1">
+    <div class="num">1</div>
+    <div class="title">🔎 首页营销试算 — "拼团能省多少钱？"</div>
+    <div class="line" style="background:linear-gradient(90deg,#00d4ff,transparent)"></div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.16);color:#9fe9ff"><b>用户打开商品页</b>传 userId/goodsId/activityId</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(0,212,255,.16);color:#9fe9ff"><b>RootNode 根节点</b>校验参数合法性</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(0,212,255,.16);color:#9fe9ff"><b>SwitchNode 开关</b>活动是否有效</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>MarketNode 营销⭐</b>多线程并行查活动配置+商品原价</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>TagNode 人群</b>是否新用户/特定人群</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>EndNode</b>返回原价/折扣价/拼团价</div>
+  </div>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>🌳 策略树 + 多线程 <span class="tag">DefaultActivityStrategyFactory</span></h3>
+      <p>试算逻辑不是 if-else 堆出来的，而是一棵<b style="color:#fff">责任链树</b>。每个节点只干一件事，互相解耦，可插拔扩展。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>⚡ MarketNode 并行查询 <span class="tag">性能翻倍</span></h3>
+      <p>「查活动配置」和「查商品原价」两件事<b style="color:#fff">丢线程池并行跑</b>。串行 200ms → 并行 ~100ms。</p>
+    </div>
+    <div class="card c-gold">
+      <h3>🎯 人群标签拦截 <span class="tag">TagNode</span></h3>
+      <p>优惠可能只给「新用户」。先查这人在不在人群包里，不在就<b style="color:#fff">原价返回</b>，不给优惠。</p>
+    </div>
+  </div>
+
+  <!-- ============ 阶段2：锁单 ============ -->
+  <div class="phase p2">
+    <div class="num">2</div>
+    <div class="title">🔒 锁单（下单未支付）— "先占个坑！"</div>
+    <div class="line" style="background:linear-gradient(90deg,#3ddc97,transparent)"></div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>商城调锁单接口</b>POST /lock_market_pay_order</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>①活动可用性</b>时间/状态对不对</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>②用户限购</b>是否超次（防薅羊毛）</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>③Redis抢库存⭐</b>原子计数，超目标即拒</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>生成订单+组队</b>写库，返回 teamId/优惠价</div>
+  </div>
+  <div class="grid">
+    <div class="card c-green">
+      <h3>🔗 三段责任链过滤 <span class="tag">TradeLockRuleFilterFactory</span></h3>
+      <p>把校验规则拆成独立节点串联：<b style="color:#fff">活动可用 → 限购 → 抢库存</b>。任一不合格直接拦截，互不耦合。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>🚀 Redis 抢库存（抗并发核心）<span class="tag">TeamStockOccupyRuleFilter</span></h3>
+      <p>「3人成团」= 仓库只有 3 个坑。1000 人同时点？<b style="color:#fff">Redis 原子 +1</b>，超 3 直接拒，保护数据库不被打爆。</p>
+      <span class="code">occupyTeamStock(key, recoveryKey, target, validTime)</span>
+    </div>
+    <div class="card c-pink">
+      <h3>♻️ 库存可恢复 + 回滚 <span class="tag">幂等 & 一致性</span></h3>
+      <p>预留 <b style="color:#fff">recoveryKey</b>：不付钱超时后库存加回去。抢库存成功但写库失败 → <b style="color:#fff">自动回滚 Redis</b>。</p>
+    </div>
+  </div>
+
+  <!-- ============ 阶段3：支付 ============ -->
+  <div class="phase p3">
+    <div class="num">3</div>
+    <div class="title">💳 支付宝支付 — "付钱！"</div>
+    <div class="line" style="background:linear-gradient(90deg,#b794f6,transparent)"></div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>商城 createOrder</b>查掉单→查商品→建本地单→调拼团锁单</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>调支付宝SDK</b>AlipayClient 生成支付页 HTML</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>用户付款</b>跳支付宝收银台</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,107,107,.20);color:#ffa3a3"><b>支付宝回调⭐</b>POST 商城 payNotify</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>验签 + 更新已支付</b>RSA256 防伪造</div>
+  </div>
+  <div class="grid">
+    <div class="card c-purple">
+      <h3>🧾 模板方法建单 <span class="tag">AbstractOrderService</span></h3>
+      <p>固定流程：查掉单 → 查商品 → 建单 → (拼团则调锁单) → 生成支付页。<b style="color:#fff">公共逻辑抽基类</b>，子类填差异。</p>
+    </div>
+    <div class="card c-red">
+      <h3>🔐 支付宝验签（安全关键）<span class="tag">AliPayController.payNotify</span></h3>
+      <p>支付宝付完款主动 POST 你的服务器。<b style="color:#fff">RSA256 验签</b>确认真是支付宝发的，不是黑客伪造。</p>
+      <span class="code">AlipaySignature.rsa256CheckContent(...)</span>
+    </div>
+    <div class="card c-blue">
+      <h3>🔁 防掉单/防重单 <span class="token">找回未付订单</span></h3>
+      <p>下单前先查「有没有下过没付的」，有就<b style="color:#fff">直接返回旧支付链接</b>，避免重复建单、体验也更好。</p>
+    </div>
+  </div>
+
+  <!-- ============ 阶段4：结算 ============ -->
+  <div class="phase p4">
+    <div class="num">4</div>
+    <div class="title">✅ 结算（支付成功）— "凑齐人了，成团分账！"</div>
+    <div class="line" style="background:linear-gradient(90deg,#ff6ec7,transparent)"></div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>商城调结算</b>POST /settlement_market_pay_order</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>结算规则过滤</b>校验订单有效性</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>拼团进度+1</b>lockCount/completeCount</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>判断成团⭐</b>complete≥target?</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>异步回调商城</b>HTTP / MQ 双通道</div>
+  </div>
+  <div class="grid">
+    <div class="card c-pink">
+      <h3>📊 拼团进度引擎 <span class="tag">TradeSettlementOrderService</span></h3>
+      <p>每来一笔结算，进度 +1。<b style="color:#fff">达到目标人数 → 成团</b>，否则继续等。进度数据实时驱动业务状态。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>📨 异步通知（不阻塞）<span class="tag">threadPoolExecutor</span></h3>
+      <p>回调商城可能慢/失败，<b style="color:#fff">丢线程池异步发</b>。结算接口立即返回，不被外部拖累。</p>
+      <span class="code">threadPoolExecutor.execute(() -> execNotifyJob(...))</span>
+    </div>
+    <div class="card c-green">
+      <h3>🔄 重试 + 定时补偿（最终一致）<span class="tag">TradeTaskService</span></h3>
+      <p>通知失败 → 标「重试」→ 重试超 4 次标「失败」。<b style="color:#fff">定时任务扫待执行任务反复重试</b>，保证最终送达。</p>
+    </div>
+  </div>
+
+  <!-- ============ 阶段5：退款 ============ -->
+  <div class="phase p5">
+    <div class="num">5</div>
+    <div class="title">↩️ 退款（退单）— "我不拼了！"</div>
+    <div class="line" style="background:linear-gradient(90deg,#ffb347,transparent)"></div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>商城调退款</b>POST /refund_market_pay_order</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>退款规则过滤</b>UniqueRefundNodeFilter 防重复退</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>策略分发⭐</b>按订单状态挑策略</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>三选一执行</b>见下方三种策略</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>进度回退 + 库存恢复</b>更新拼团状态</div>
+  </div>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>🟦 策略①：未支付退款 <span class="tag">Unpaid2RefundStrategy</span></h3>
+      <p><b style="color:#fff">没付钱 + 没成团</b>。最简单：锁单量 -1，更新组队状态，<b style="color:#fff">恢复库存</b>。</p>
+    </div>
+    <div class="card c-green">
+      <h3>🟩 策略②：已支付未成团 <span class="tag">Paid2RefundStrategy</span></h3>
+      <p><b style="color:#fff">付了钱但团没凑齐</b>。锁单/完成量 -1，<b style="color:#fff">发退款 MQ</b>，恢复库存。</p>
+    </div>
+    <div class="card c-red">
+      <h3>🟥 策略③：已成团退款 <span class="tag">PaidTeam2RefundStrategy</span></h3>
+      <p><b style="color:#fff">付了钱且已成团</b>。量 -1，<b style="color:#fff">不恢复库存</b>（团都散了），最后一笔退则整团失败。</p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card c-purple">
+      <h3>🧩 策略模式 + 模板方法 <span class="tag">AbstractRefundOrderStrategy</span></h3>
+      <p>三种退款场景各异 → <b style="color:#fff">三个策略类</b>各管各的。公共逻辑（发 MQ/恢复库存）<b style="color:#fff">抽到基类模板</b>，子类只写差异，零重复。</p>
+    </div>
+    <div class="card c-gold">
+      <h3>🛡️ 防重复退 <span class="tag">幂等</span></h3>
+      <p>用户狂点退款？<b style="color:#fff">UniqueRefundNodeFilter</b> + 唯一索引兜底，保证一笔订单只退一次。</p>
+    </div>
+    <div class="card c-pink">
+      <h3>📦 MQ 异步通知退款结果 <span class="tag">RabbitMQ</span></h3>
+      <p>退款处理完，<b style="color:#fff">发消息</b>通知商城「这单退了」，商城再退款给用户。</p>
+    </div>
+  </div>
+
+  <!-- ============ 阶段6：技术底座 ============ -->
+  <div class="phase p6">
+    <div class="num">6</div>
+    <div class="title">🏗️ 技术底座 & 设计模式</div>
+    <div class="line" style="background:linear-gradient(90deg,#ff6b6b,transparent)"></div>
+  </div>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>🌐 DDD 六层架构 <span class="tag">洋葱/六边形</span></h3>
+      <p><b>api / app / domain / trigger / infrastructure / types</b>。domain 零技术依赖，纯业务；infrastructure 实现接口 → <b style="color:#fff">依赖倒置</b>。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>🔗 xfg-wrench 设计模式框架 <span class="tag">小傅哥自研</span></h3>
+      <p>提供 <b style="color:#fff">BusinessLinkedList 责任链 / AbstractMultiThreadStrategyRouter 策略树</b>，让设计模式开箱即用。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>⚡ Redis + Redisson <span class="tag">高并发</span></h3>
+      <p>抢库存计数器、分布式锁、配置缓存。<b style="color:#fff">挡在数据库前</b>，保护核心存储。</p>
+    </div>
+    <div class="card c-green">
+      <h3>🐰 RabbitMQ <span class="tag">异步解耦</span></h3>
+      <p>成团通知、退款通知走 MQ。<b style="color:#fff">削峰填谷 + 系统解耦</b>，下单主链路不被拖慢。</p>
+    </div>
+    <div class="card c-red">
+      <h3>📊 ELK + Prometheus <span class="tag">可观测</span></h3>
+      <p>Logstash 收日志到 ES，Prometheus 抓指标，Grafana 看板。<b style="color:#fff">线上排障三件套</b>。</p>
+    </div>
+    <div class="card c-gold">
+      <h3>🔑 JWT 鉴权 <span class="tag">jjwt + java-jwt</span></h3>
+      <p>商城登录用 JWT 颁发 token，<b style="color:#fff">无状态鉴权</b>，适合微服务横向扩展。</p>
+    </div>
+  </div>
+
+  <!-- ============ 设计模式总结 ============ -->
+  <div class="phase p6">
+    <div class="num" style="background:linear-gradient(135deg,#ffd700,#ff8c1a)">★</div>
+    <div class="title">🎨 设计模式全家桶（教科书级）</div>
+    <div class="line" style="background:linear-gradient(90deg,#ffd700,transparent)"></div>
+  </div>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>🔗 责任链 Chain of Responsibility</h3>
+      <p>锁单规则链、结算规则链、退款过滤链。<b style="color:#fff">一堆校验串联，各自独立可插拔</b>。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>🌳 策略树 Strategy Tree</h3>
+      <p>营销试算的决策树。<b style="color:#fff">复杂流程 + 多线程并行</b>，节点异步加速。</p>
+    </div>
+    <div class="card c-pink">
+      <h3>🎯 策略模式 Strategy</h3>
+      <p>4 种优惠算法（直减/折扣/满减/无）+ 3 种退款策略。<b style="color:#fff">同接口不同实现，新增不改老代码</b>。</p>
+    </div>
+    <div class="card c-green">
+      <h3>📋 模板方法 Template Method</h3>
+      <p>AbstractOrderService / AbstractRefundOrderStrategy / AbstractDiscountCalculateService。<b style="color:#fff">公共流程抽基类</b>。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>🏭 工厂模式 Factory</h3>
+      <p>各 *Factory 组装责任链。<b style="color:#fff">把"组装"和"使用"分开</b>。</p>
+    </div>
+    <div class="card c-gold">
+      <h3>🔄 依赖倒置 DIP</h3>
+      <p>domain 定义接口（如 ITradeRepository），infrastructure 实现。<b style="color:#fff">业务不绑死技术</b>。</p>
+    </div>
+  </div>
+
+  <!-- ============ 图例 ============ -->
+  <div class="legend">
+    <div class="item"><span class="dot" style="background:#00d4ff"></span>蓝色：试算 / 数据流</div>
+    <div class="item"><span class="dot" style="background:#3ddc97"></span>绿色：锁单 / 成功</div>
+    <div class="item"><span class="dot" style="background:#b794f6"></span>紫色：支付 / 架构</div>
+    <div class="item"><span class="dot" style="background:#ff6ec7"></span>粉色：结算 / 退款策略</div>
+    <div class="item"><span class="dot" style="background:#ffb347"></span>橙色：库存 / 高并发</div>
+    <div class="item"><span class="dot" style="background:#ff6b6b"></span>红色：退款 / 安全</div>
+    <div class="item"><span class="dot" style="background:#ffd700"></span>金色：人群标签 / 鉴权</div>
+  </div>
+
+  <footer>
+    📦 group-buy-market-Microservice · 拼团交易微服务 · DDD + Spring Boot + Redis + RabbitMQ + Alipay<br>
+    生成时间：2026-06-18
+  </footer>
+
+</div>
+</body>
+</html>

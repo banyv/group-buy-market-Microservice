@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>20-测试用例与调试指南</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#16a34a;--soft:#f0fdf4;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>20｜测试用例详解：13 个测试类覆盖所有核心功能</h1>
+    <p>测试代码是最好的活文档。比看注释、看文档都管用。这一页把每个测试类测什么、怎么跑讲清楚。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>测试不是写完代码随便跑一下。好的测试有几个作用：① 验证功能正确性；② 当"活文档"，看测试就知道功能怎么用；③ 重构时保证不破坏已有功能。这个项目有 13 个测试类，覆盖了 Controller、领域服务、DAO、责任链框架、退款库存恢复。</p>
+  </section>
+
+  <h2>测试类全景（位置：group-buy-market-app/src/test/）</h2>
+  <table>
+    <thead><tr><th>测试类</th><th>测什么</th><th>类型</th><th>推荐学习顺序</th></tr></thead>
+    <tbody>
+    <tr><td><code>ApiTest</code></td><td>最基础的连通性测试：确认 Spring 容器能启动</td><td>基础测试</td><td>0</td></tr>
+    <tr><td><code>MarketIndexControllerTest</code></td><td>首页试算接口：传入 userId/source/channel/goodsId，验证返回团购价和队伍列表</td><td>接口测试</td><td>1</td></tr>
+    <tr><td><code>MarketTradeControllerTest</code></td><td>锁单、结算、退款三个接口</td><td>接口测试</td><td>2</td></tr>
+    <tr><td><code>DCCControllerTest</code></td><td>DCC 动态配置更新接口</td><td>接口测试</td><td>8</td></tr>
+    <tr><td><code>IIndexGroupBuyMarketServiceTest</code></td><td>首页领域服务：试算、查队伍、查统计</td><td>领域测试</td><td>3</td></tr>
+    <tr><td><code>ITradeLockOrderServiceTest</code></td><td>锁单领域服务（不经过 HTTP）</td><td>领域测试</td><td>4</td></tr>
+    <tr><td><code>TradeSettlementOrderServiceTest</code></td><td>结算领域服务（不经过 HTTP）</td><td>领域测试</td><td>5</td></tr>
+    <tr><td><code>ITradeRefundOrderServiceTest</code></td><td>退款领域服务</td><td>领域测试</td><td>6</td></tr>
+    <tr><td><code>ITradeReverseStockServiceTest</code></td><td>恢复 Redis 库存（退款的后续步骤）</td><td>领域测试</td><td>7</td></tr>
+    <tr><td><code>ITagServiceTest</code></td><td>人群标签写入：添加用户到标签包</td><td>领域测试</td><td>9</td></tr>
+    <tr><td><code>GroupBuyActivityDaoTest</code></td><td>活动 DAO 直接查数据库</td><td>DAO 测试</td><td>10</td></tr>
+    <tr><td><code>GroupBuyDiscountDaoTest</code></td><td>折扣 DAO 直接查数据库</td><td>DAO 测试</td><td>11</td></tr>
+    <tr><td><code>Link01Test</code></td><td>责任链框架单元测试（case 1）</td><td>框架测试</td><td>12</td></tr>
+    <tr><td><code>Link02Test</code></td><td>责任链框架单元测试（case 2）</td><td>框架测试</td><td>13</td></tr>
+  </tbody>
+  </table>
+
+  <h2>怎么跑测试</h2>
+  <pre><code># 跑单个测试类
+mvn test -Dtest=MarketIndexControllerTest -pl group-buy-market-app
+
+# 跑全部测试
+mvn test -pl group-buy-market-app
+
+# 需要确保 MySQL、Redis、RabbitMQ 都在运行
+# 数据库里要有测试数据（活动、折扣、商品、SKU 活动映射）</code></pre>
+
+  <h2>测试数据怎么准备</h2>
+  <p>测试不是空库跑的。你需要在数据库里预先插入：</p>
+  <ul>
+    <li><strong>sku 表：</strong>至少 1-2 条商品记录（goodsId、goodsName、originalPrice）</li>
+    <li><strong>group_buy_activity 表：</strong>至少 1 条活动记录（activityId、discountId、target、validTime）</li>
+    <li><strong>group_buy_discount 表：</strong>至少 1 条折扣记录（对应上面的 discountId）</li>
+    <li><strong>sc_sku_activity 表：</strong>至少 1 条映射记录（source、channel、goodsId → activityId）</li>
+  </ul>
+  <p>有了这 4 条基础数据，首页试算接口就能跑通。锁单和结算需要在此基础上先有订单数据。</p>
+
+  <h2>用测试学代码的 3 个技巧</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 从测试反推入参格式</h3>
+      <p>打开 MarketIndexControllerTest，看它怎么构建 GoodsMarketRequestDTO，你就知道接口需要传什么字段。不用猜、不用翻接口定义。</p>
+    </div>
+    <div class="card">
+      <h3>2. 打断点看数据流转</h3>
+      <p>在测试方法里打断点，Debug 运行。你可以看到 Controller → Service → Repository → Mapper 每一步的数据变化。比看代码快 10 倍。</p>
+    </div>
+    <div class="card">
+      <h3>3. 改测试看影响范围</h3>
+      <p>比如把 targetCount 从 2 改成 3，看锁单和成团行为怎么变。这是最快理解业务规则的方式。</p>
+    </div>
+  </div>
+
+  <h2>测试覆盖情况</h2>
+  <div class="card warn">
+    <p><strong>当前覆盖：</strong>主要覆盖了正向链路（试算→锁单→结算）和部分逆向链路（退款、恢复库存）。DAO 层有独立测试。责任链框架有单元测试。</p>
+    <p><strong>未覆盖：</strong>通知补偿任务（GroupBuyNotifyJob）、超时退款任务（TimeoutRefundJob）、MQ 消费端、DCC 配置监听。这些涉及定时任务和消息队列的测试通常需要集成测试环境。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="19-API接口与DTO全景.html">19-API接口与DTO全景</a> ｜ 下一页：<a href="21-枚举异常与常量全景.html">21-枚举异常与常量全景</a></p>
+</main>
+</body>
+</html>

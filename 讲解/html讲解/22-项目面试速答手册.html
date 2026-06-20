@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>22-项目面试速答手册</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#b45309;--soft:#fff7ed;--warn:#fef2f2;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff7ed 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fed7aa}.warn{background:var(--warn);border-color:#fecaca}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    .qa{margin:8px 0; padding:12px 16px; background:#fff; border-left:3px solid var(--accent); border-radius:0 8px 8px 0}
+    .qa strong{color:var(--accent)}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>22｜项目面试速答手册：架构、并发、DB、设计模式全覆盖</h1>
+    <p>这一页是面试专用。按主题组织，每个问题都有可以直接说的答案。不需要背，理解逻辑后用自己的话讲。</p>
+  </header>
+
+  <h2>一、项目介绍（30 秒版本）</h2>
+  <div class="card soft">
+    <p>"这是一个拼团交易微服务，参考拼多多/美团拼团场景设计。核心流程是：用户打开商品页→后端试算团购价→用户锁单占坑→支付成功结算→满员成团通知下游。技术栈用了 Spring Boot + MyBatis + Redis + RabbitMQ，架构上采用 DDD 分层，策略树和责任链两种设计模式解耦复杂业务流程，Redis 无锁化设计应对高并发参团。"</p>
+  </div>
+
+  <h2>二、架构设计类</h2>
+  <div class="qa"><strong>Q: 为什么用 DDD 分层？</strong><br>A: 把业务规则和技术细节分开。入口层（trigger）只管接请求，领域层（domain）只管业务判断，基础设施层（infrastructure）只管查库发MQ。换数据库或MQ不影响业务逻辑。Controller 不写SQL、domain 不依赖 MyBatis、用 Repository/Port 接口解耦。</div>
+  <div class="qa"><strong>Q: 微服务之间怎么通信？</strong><br>A: 商城和团购市场通过 HTTP（Retrofit）即时调用（锁单、结算），成团通知通过 RabbitMQ 异步解耦。关键链路用本地消息表+MQ+补偿任务保证最终一致性。</div>
+  <div class="qa"><strong>Q: 策略树和责任链有什么区别？</strong><br>A: 策略树适合数据组装类流程（试算逐节点构建结果），支持多线程并行加载。责任链适合规则校验类流程（锁单/结算/退款逐条过规则），串行执行，任一节点不通过就中断。</div>
+
+  <h2>三、高并发类</h2>
+  <div class="qa"><strong>Q: 队伍坑位怎么防止超卖？</strong><br>A: 两层防线。第一层 Redis AtomicLong 原子自增抢号码牌（无锁化，不用排队），号码超了直接拒绝。第二层 MySQL 条件更新 <code>where lock_count < target_count</code> 兜底。Redis 抢到但 DB 写失败的，通过 recovery key 恢复可用名额。退款释放坑位通过 MQ 异步 + setNx 幂等锁保证不重复恢复。</div>
+  <div class="qa"><strong>Q: 为什么不用分布式锁排队？</strong><br>A: 分布式锁串行排队，高并发下性能差。AtomicLong 自增是 O(1) 原子操作，Redis 单线程天然串行化，比锁快得多。</div>
+  <div class="qa"><strong>Q: 多线程在项目里怎么用的？</strong><br>A: 首页试算用线程池并行查活动折扣和商品信息，减少约一半延迟。同一个线程池还用于结算后异步发通知和退款后异步发MQ。线程池配置核心20、最大50、CallerRunsPolicy拒绝策略。</div>
+  <div class="qa"><strong>Q: 接口限流怎么做的？</strong><br>A: <code>MarketIndexController</code> 上有 <code>@RateLimiterAccessInterceptor</code> 注解，按 userId 限流，每秒1个请求，黑名单阈值1。超过的请求走 fallback 方法返回 RATE_LIMITER 错误。</div>
+
+  <h2>四、数据库类</h2>
+  <div class="qa"><strong>Q: 为什么订单拆成主表和子表？</strong><br>A: 主表（group_buy_order）管团的进度（目标人数、锁单数、完成数），一行代表一个团。子表（group_buy_order_list）管人的订单（谁参与、状态、价格），一行代表一个人的参与。拆开后更新团进度只锁一行，查个人订单只查子表。这是经典的一对多关系。</div>
+  <div class="qa"><strong>Q: 并发安全在SQL层面怎么保证？</strong><br>A: <code>lock_count < target_count</code> 条件更新防止超过目标人数；<code>status = 0</code>（旧状态）条件更新防止重复结算；<code>biz_id</code> 唯一索引防止用户超限购重复插入；<code>out_trade_no + user_id</code> 联合索引防止同一笔外部单重复锁单。</div>
+  <div class="qa"><strong>Q: 为什么订单表要冗余价格？</strong><br>A: 订单是历史事实。商品原价明天可能改，但用户下单时的价格不能变。订单表保存的是当时的快照，不是实时配置。</div>
+  <div class="qa"><strong>Q: sc_sku_activity 映射表为什么必要？</strong><br>A: 同一个商品从不同渠道进来可能对应不同活动。映射表让活动和渠道解耦，活动规则和路由规则分开管理。试算时后端通过 source+channel+goodsId 重新路由，不信任前端传的 activityId。</div>
+
+  <h2>五、设计模式类</h2>
+  <div class="qa"><strong>Q: 项目用了哪些设计模式？</strong><br>A: 9种——策略树（试算流程）、责任链（锁单/结算/退款过滤）、策略模式（折扣计算）、枚举策略（退款分流）、模板方法（折扣和退款基类）、工厂模式（链条组装）、端口-适配器（分层解耦）、本地消息表（最终一致性）、缓存模板（统一降级）。</div>
+  <div class="qa"><strong>Q: 怎么扩展一种新的折扣类型？</strong><br>A: 三步——① 新增实现类 <code>@Service("NEW") implements IDiscountCalculateService</code>；② 数据库 <code>group_buy_discount.market_plan</code> 配成 "NEW"；③ MarketNode 不用改，自动从 Spring Map 里按 key 找到新策略。</div>
+  <div class="qa"><strong>Q: 怎么扩展一种新的锁单校验规则？</strong><br>A: 新增 Filter 实现类，在 TradeLockRuleFilterFactory 里 <code>filters.add(newFilter)</code> 即可。注意顺序——便宜校验放前面，副作用操作（Redis）放后面。</div>
+
+  <h2>六、场景类</h2>
+  <div class="qa"><strong>Q: 用户下单到成团的完整流程？</strong><br>A: 打开商品页→试算价格（策略树并行查活动+SKU，算折扣，判人群）→显示团购价；点参团→锁单（幂等检查→试算重算→责任链校验→Redis抢坑→写主单/子单，status=CREATE）；支付→支付宝回调商城→商城调团购结算→子单status→COMPLETE→主单complete_count+1→如果最后一人→主单COMPLETE→写notify_task→异步通知商城→商城订单变MARKET。</div>
+  <div class="qa"><strong>Q: 退款有哪几种情况？</strong><br>A: 三种——① 未支付超时（子单0→2，主单lockCount-1，恢复Redis坑位）；② 已支付未成团（子单1→2，主单lockCount-1+completeCount-1）；③ 已成团退款（子单1→2，主单根据剩余人数决定状态，不恢复Redis坑位）。每种对应不同的策略类，通过枚举策略模式自动路由。</div>
+  <div class="qa"><strong>Q: 通知失败怎么补偿？</strong><br>A: 三重保障——① 成团时在同一个事务里写 notify_task；② 事务提交后立即异步通知一次；③ 定时任务（GroupBuyNotifyJob，每天0点）扫描 notify_status in (0,2) 的任务重新执行。加上分布式锁防多实例重复通知，加上重试次数限制（超过4次变最终失败）。</div>
+
+  <h2>七、简历怎么写</h2>
+  <div class="card soft">
+    <p><strong>项目名称建议：</strong>拼团营销交易平台 / 团购交易微服务系统<br>
+    <strong>技术栈：</strong>Spring Boot 2.7、MyBatis、MySQL、Redis(Redisson)、RabbitMQ、Docker<br>
+    <strong>核心方案：</strong>DDD 分层架构、策略树+责任链双设计模式框架、Redis 无锁化库存抢占、本地消息表最终一致性、多线程异步并行加载、BitSet 人群标签<br>
+    <strong>个人亮点：</strong>独立设计并实现了完整的拼团交易闭环（试算→锁单→结算→成团通知→退款逆向），涵盖了9种设计模式的工程实践、高并发下的库存防超卖方案、基于MQ和本地消息表的最终一致性方案。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="21-枚举异常与常量全景.html">21-枚举异常与常量全景</a> ｜ 下一页：<a href="23-扩展思路与进阶方案.html">23-扩展思路与进阶方案</a></p>
+</main>
+</body>
+</html>

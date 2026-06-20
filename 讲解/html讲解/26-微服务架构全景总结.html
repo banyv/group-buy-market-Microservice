@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26-微服务架构全景总结</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0f766e;--soft:#ecfdf5;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfdf5 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>26｜微服务架构全景总结：两个服务 + 四个中间件 = 完整交易平台</h1>
+    <p>从单体视角看是一堆 Controller/Service/Repository，从微服务视角看是两个独立服务 + MySQL + Redis + RabbitMQ 的分布式系统。这一页把所有组件串起来。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>微服务不是一个技术，而是一种设计思想：把一个大系统拆成多个小服务，每个服务有自己的数据库、自己的缓存、自己的配置，服务之间通过 HTTP 或 MQ 通信。这个项目的两个服务就是典型的微服务拆分——商城管交易，团购管营销，各司其职。</p>
+  </section>
+
+  <h2>一、完整系统拓扑图</h2>
+  <pre><code>                     ┌──────────────┐
+                     │   用户浏览器   │
+                     └──────┬───────┘
+                            │ HTTP :8080
+                ┌───────────┴───────────────┐
+                │   s-pay-mall-ddd (商城)     │
+                │   端口: 8080               │
+                │   DB: s-pay-mall          │
+                │   缓存: Guava 本地          │
+                │   MQ: s_pay_mall_exchange  │
+                └──────┬───────┬────────────┘
+                       │       │
+          HTTP (Retrofit2)    MQ (监听 group_buy_market_exchange)
+          lock + settlement   topic.team_success
+                       │       │
+                ┌──────┴───────┴────────────┐
+                │  group-buy-market (团购)    │
+                │  端口: 8091               │
+                │  DB: group_buy_market     │
+                │  缓存: Redis (Redisson)    │
+                │  MQ: group_buy_market_    │
+                │      exchange             │
+                └──────┬───────────────────┘
+                       │
+          ┌────────────┼────────────┐
+          │            │            │
+      MySQL      Redis         RabbitMQ
+    (两个独立库)  (团购独用)     (双方都用)</code></pre>
+
+  <h2>二、微服务拆分原则（这个项目怎么做的）</h2>
+  <table>
+    <thead><tr><th>拆分原则</th><th>项目体现</th></tr></thead>
+    <tbody>
+    <tr><td><strong>按业务功能拆分</strong></td><td>商城 = 交易系统（下单、支付、登录），团购 = 营销系统（优惠、拼团、通知）。两者是不同的业务子域。</td></tr>
+    <tr><td><strong>独立数据库</strong></td><td>商城用 <code>s-pay-mall</code> 库（1 张表 pay_order），团购用 <code>group_buy_market</code> 库（10 张表）。数据不直接共享，通过接口通信。</td></tr>
+    <tr><td><strong>独立部署</strong></td><td>两个服务不同端口（8080 vs 8091），各自有独立的 Spring 容器、线程池、配置文件。可以独立启动、停止、扩容。</td></tr>
+    <tr><td><strong>独立技术选型</strong></td><td>商城用 Guava 本地缓存（够用），团购用 Redis（需要分布式锁+BitSet+发布订阅）。各自按需选择。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>三、两个服务之间的通信方式</h2>
+  <table>
+    <thead><tr><th>通信方式</th><th>方向</th><th>场景</th><th>协议/技术</th><th>同步/异步</th></tr></thead>
+    <tbody>
+    <tr><td>HTTP (Retrofit2)</td><td>商城 → 团购</td><td>锁单、结算</td><td>HTTP POST + JSON</td><td>同步（等结果）</td></tr>
+    <tr><td>HTTP (OkHttp)</td><td>团购 → 下游</td><td>成团通知通用回调</td><td>HTTP POST + JSON</td><td>异步（线程池）</td></tr>
+    <tr><td>MQ (RabbitMQ)</td><td>团购 → 商城</td><td>成团成功通知</td><td>topic.team_success</td><td>异步</td></tr>
+    <tr><td>MQ (RabbitMQ)</td><td>团购 → 团购</td><td>退款恢复库存</td><td>topic.team_refund</td><td>异步</td></tr>
+    <tr><td>MQ (RabbitMQ)</td><td>商城 → 商城</td><td>支付成功发货</td><td>topic.order_pay_success</td><td>异步</td></tr>
+  </tbody>
+  </table>
+  <p><strong>为什么锁单和结算用 HTTP 同步调用？</strong>因为这两个操作需要立即知道结果——锁单要返回价格给用户，结算要确认状态变更。用 MQ 异步的话，调用方不知道什么时候能拿到结果。</p>
+  <p><strong>为什么成团通知用 MQ 异步？</strong>因为成团后商城推进订单不是实时需求，可以接受秒级延迟。MQ 天然支持重试和持久化，比 HTTP 回调更可靠。</p>
+
+  <h2>四、分布式一致性方案</h2>
+  <p>这个项目没有用 Seata、RocketMQ 事务消息等分布式事务方案。它用的是更轻量的<strong>本地消息表 + 补偿 + 幂等</strong>：</p>
+  <div class="grid">
+    <div class="card">
+      <h3>正向：成团通知</h3>
+      <pre><code>团购本地事务:
+  update group_buy_order status=COMPLETE
+  insert notify_task status=0
+
+事务提交后:
+  异步执行 notify_task
+  成功 → status=1
+  失败 → status=2(重试)
+  超次数 → status=3(终败)
+
+补偿: GroupBuyNotifyJob 扫 status in(0,2)</code></pre>
+    </div>
+    <div class="card">
+      <h3>逆向：退款恢复库存</h3>
+      <pre><code>团购本地事务:
+  update group_buy_order_list status=CLOSE
+  insert notify_task(category=refund)
+
+事务提交后:
+  发 MQ topic.team_refund
+
+RefundSuccessTopicListener:
+  restoreTeamLockStock → refund2AddRecovery
+  带 setNx 幂等锁 30 天</code></pre>
+    </div>
+  </div>
+
+  <p><strong>核心思想：</strong>宁可最终一致，不追求强一致。本地先稳住（数据库事务），异步再通知（MQ + 补偿），消费端做幂等（分布式锁 + 唯一索引）。</p>
+
+  <h2>五、中间件全景</h2>
+  <table>
+    <thead><tr><th>中间件</th><th>团购市场</th><th>商城</th></tr></thead>
+    <tbody>
+    <tr><td><strong>MySQL</strong></td><td>HikariCP 连接池，max 25 连接。10 张表（活动/折扣/订单/通知/人群）。</td><td>HikariCP 连接池，max 25 连接。1 张表（pay_order）。</td></tr>
+    <tr><td><strong>Redis</strong></td><td><strong>重度使用。</strong> Redisson 客户端。分布式锁、AtomicLong、BitSet、Topic发布订阅、缓存。</td><td><strong>未使用。</strong> 用 Guava 本地缓存代替。</td></tr>
+    <tr><td><strong>RabbitMQ</strong></td><td>交换机 <code>group_buy_market_exchange</code>，2 个 Topic（team_success + team_refund）。发消息 + 消费自己的 refund 消息。</td><td>交换机 <code>s_pay_mall_exchange</code>，1 个 Topic（order_pay_success）。发消息 + 消费自己的 order 消息 + 消费团购的 team_success 消息。</td></tr>
+    <tr><td><strong>支付宝</strong></td><td>不涉及</td><td>沙箱环境。AlipayClient SDK。创建预支付 + 验签回调 + 主动查询补偿。</td></tr>
+    <tr><td><strong>微信公众号</strong></td><td>不涉及</td><td>扫码登录。创建二维码 + 接收扫码事件 + 模板消息通知。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>六、两个服务的 DDD 分层对比</h2>
+  <table>
+    <thead><tr><th>层</th><th>团购市场</th><th>商城</th></tr></thead>
+    <tbody>
+    <tr><td>api</td><td>3 个服务接口 + 9 个 DTO</td><td>2 个服务接口 + 2 个 DTO</td></tr>
+    <tr><td>trigger</td><td>4 Controller + 2 Job + 2 Listener</td><td>3 Controller + 2 Job + 2 Listener</td></tr>
+    <tr><td>domain</td><td>3 个子域（activity/trade/Tag），10+ Service</td><td>3 个子域（auth/goods/order），4 Service</td></tr>
+    <tr><td>infrastructure</td><td>4 Repository + 1 Port + Redis + MQ + DCC + HTTP</td><td>3 Repository + 2 Port + MQ + Retrofit2 + Alipay + Weixin</td></tr>
+    <tr><td>types</td><td>7 个文件（枚举/异常/事件）</td><td>8 个文件（枚举/异常/事件 + 微信SDK工具类）</td></tr>
+    <tr><td>app</td><td>8 Config + 4 yml + 10 Mapper XML</td><td>6 Config + 4 yml + 1 Mapper XML</td></tr>
+  </tbody>
+  </table>
+
+  <h2>七、部署架构</h2>
+  <pre><code>Docker Compose 环境 (docs/dev-ops/docker-compose-environment.yml):
+  ├── MySQL 8.0 (端口 3306)
+  ├── Redis 7.x (端口 6379)
+  ├── RabbitMQ 3.x (端口 5672 + 15672 管理界面)
+  ├── Prometheus (端口 9090)
+  ├── Grafana (端口 3000)
+  └── ELK (Logstash + Elasticsearch + Kibana)
+
+应用容器 (docs/dev-ops/docker-compose-app.yml):
+  ├── s-pay-mall-ddd (端口 8080)
+  └── group-buy-market (端口 8091)</code></pre>
+
+  <h2>八、如果你要加第三个微服务</h2>
+  <p>比如加一个"优惠券服务"，做法是：</p>
+  <ol>
+    <li>新建独立 Maven 多模块项目（coupon-service），和商城、团购平级</li>
+    <li>创建独立的数据库 <code>coupon_db</code>，建 coupon 表</li>
+    <li>商城下单时调优惠券服务"验券+锁定+核销"（HTTP 同步，查券存不存在、有没有过期、有没有被用过）</li>
+    <li>优惠券服务发 MQ 到商城交换机，通知"券已核销"（MQ 异步）</li>
+    <li>团购试算时叠加优惠券折扣（调优惠券服务查询可用券列表）</li>
+    <li>每个服务独立部署、独立扩容、独立监控</li>
+  </ol>
+
+  <h2>面试速记："请介绍一下这个项目的架构"</h2>
+  <div class="card soft">
+    <p>"这是一个由两个微服务组成的拼团交易平台。商城服务（s-pay-mall-ddd，端口 8080）负责用户登录、商品下单、支付宝支付和订单管理，用 Guava 本地缓存做会话。团购市场服务（group-buy-market，端口 8091）负责团购规则——试算价格、锁单占坑、结算成团、通知下游，用 Redis 做分布式锁、人群标签、缓存和发布订阅。</p>
+    <p>两个服务通过 Retrofit2 HTTP 同步调用（锁单需要返回价格，结算需要确认状态），通过 RabbitMQ 异步通知（成团后通知商城推进订单）。数据层面各自有独立 MySQL 数据库，不做跨库事务，用本地消息表 + MQ 补偿 + 分布式锁幂等保证最终一致性。</p>
+    <p>技术栈是 Spring Boot 2.7 + MyBatis + HikariCP + Redisson + RabbitMQ + 支付宝 SDK + 微信公众号 SDK，用 Docker Compose 部署整套环境。架构采用 DDD 六边形分层，领域层通过端口-适配器模式与基础设施解耦，策略树和责任链两种框架承载复杂的业务流程编排。"</p>
+  </div>
+
+  <p class="footer">上一页：<a href="25-高并发场景与性能分析.html">25-高并发场景与性能分析</a> ｜ 回到：<a href="00-学习路线总览.html">00-学习路线总览</a></p>
+</main>
+</body>
+</html>

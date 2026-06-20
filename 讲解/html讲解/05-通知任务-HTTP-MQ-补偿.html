@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05-通知任务-HTTP-MQ-补偿</title>
+  <style>
+    :root { --bg:#f6f8fb; --panel:#fff; --ink:#1f2937; --muted:#64748b; --line:#d8e0ea; --accent:#dc2626; --soft:#fef2f2; --warn:#fff7ed; --code:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.78; }
+    .page { max-width:1160px; margin:0 auto; padding:32px 20px 56px; }
+    header { background:linear-gradient(135deg,#ffffff 0%,#fef2f2 100%); border:1px solid var(--line); border-radius:8px; padding:26px 30px; margin-bottom:22px; }
+    h1 { margin:0 0 10px; font-size:30px; line-height:1.25; }
+    h2 { margin:34px 0 14px; font-size:22px; border-left:5px solid var(--accent); padding-left:10px; }
+    h3 { margin:22px 0 8px; font-size:18px; }
+    p { margin:8px 0; }
+    a { color:var(--accent); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    code { font-family:Consolas,"JetBrains Mono",monospace; background:#eef2f7; padding:2px 5px; border-radius:4px; color:#0f172a; }
+    pre { overflow-x:auto; background:var(--code); color:#e5e7eb; padding:16px; border-radius:8px; line-height:1.65; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:14px 0; }
+    .soft { background:var(--soft); border-color:#fecaca; }
+    .warn { background:var(--warn); border-color:#fed7aa; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th,td { border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+    th { background:#f1f5f9; text-align:left; }
+    .nav { color:var(--muted); font-size:14px; margin-bottom:14px; }
+    .footer { margin-top:34px; color:var(--muted); font-size:14px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} h1{font-size:25px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>05｜通知任务：HTTP / MQ / 补偿重试怎样串起来</h1>
+    <p>这条线回答的是：团成了以后，下游怎么知道？通知失败怎么办？多台机器同时扫任务会不会重复通知？</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话总结</h2>
+    <p>通知任务就是“成团后的消息快递单”。拼团成功时先把快递单写进 <code>notify_task</code>，然后马上尝试投递。投递成功就标成功，失败就标重试，后面定时任务继续扫出来补偿。</p>
+  </section>
+
+  <h2>通知链路全部涉及的对象</h2>
+  <table>
+    <thead><tr><th>对象</th><th>位置</th><th>大白话</th></tr></thead>
+    <tbody>
+    <tr><td><code>NotifyTaskEntity</code></td><td><code>domain/trade/model/entity/</code></td><td>通知任务领域对象：activityId、teamId、notifyType、notifyStatus、notifyCount、parameterJson、uuid。</td></tr>
+    <tr><td><code>NotifyConfigVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>通知配置：商城传过来"成团后走 HTTP 还是 MQ，地址是什么"。</td></tr>
+    <tr><td><code>NotifyTypeEnumVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>通知方式枚举：HTTP / MQ。</td></tr>
+    <tr><td><code>TaskNotifyCategoryEnumVO</code></td><td><code>domain/trade/model/valobj/</code></td><td>通知类别枚举：交易结算通知 / 退款通知。</td></tr>
+    <tr><td><code>NotifyTaskHTTPEnumVO</code></td><td><code>types/enums/</code></td><td>通知任务执行结果枚举：SUCCESS / ERROR。</td></tr>
+  </table>
+
+  <h2>相关核心类</h2>
+  <table>
+    <thead>
+    <tr>
+      <th>类/文件</th>
+      <th>职责</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>TradeRepository.settlementMarketPayOrder</code></td>
+      <td>成团时插入 <code>notify_task</code>。</td>
+    </tr>
+    <tr>
+      <td><code>TradeSettlementOrderService</code></td>
+      <td>结算完成后，如果生成通知任务，就用线程池立刻尝试通知一次。</td>
+    </tr>
+    <tr>
+      <td><code>ITradeTaskService</code> + <code>TradeTaskService</code></td>
+      <td>通知任务执行器（接口+实现）：查任务、调用端口、根据结果更新状态。接口在 <code>domain/trade/service/ITradeTaskService.java</code>，实现在 <code>domain/trade/service/task/TradeTaskService.java</code>。</td>
+    </tr>
+    <tr>
+      <td><code>TradePort</code></td>
+      <td>通知出口：根据通知类型选择 HTTP 或 MQ，并用 Redis 锁防重复执行。</td>
+    </tr>
+    <tr>
+      <td><code>GroupBuyNotifyService</code></td>
+      <td>HTTP POST 通知下游。位置：<code>infrastructure/gateway/GroupBuyNotifyService.java</code></td>
+    </tr>
+    <tr>
+      <td><code>EventPublisher</code></td>
+      <td>发送 RabbitMQ 消息。位置：<code>infrastructure/event/EventPublisher.java</code></td>
+    </tr>
+    <tr>
+      <td><code>GroupBuyNotifyJob</code></td>
+      <td>定时扫未成功任务做补偿。</td>
+    </tr>
+    <tr>
+      <td><code>TeamSuccessTopicListener</code></td>
+      <td>监听成团成功 MQ 消息。位置：<code>trigger/listener/TeamSuccessTopicListener.java</code></td>
+    </tr>
+    <tr>
+      <td><code>notify_task_mapper.xml</code></td>
+      <td>通知任务查询和状态更新 SQL。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>通知任务状态</h2>
+  <p>当前 Mapper 里状态流转很清楚：</p>
+  <table>
+    <thead>
+    <tr>
+      <th>notify_status</th>
+      <th>含义</th>
+      <th>是否会被再次扫描</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>0</code></td>
+      <td>待执行。</td>
+      <td>会。<code>queryUnExecutedNotifyTaskList</code> 查 <code>in (0, 2)</code>。</td>
+    </tr>
+    <tr>
+      <td><code>1</code></td>
+      <td>通知成功。</td>
+      <td>不会。</td>
+    </tr>
+    <tr>
+      <td><code>2</code></td>
+      <td>通知失败但可重试。</td>
+      <td>会。</td>
+    </tr>
+    <tr>
+      <td><code>3</code></td>
+      <td>最终失败。</td>
+      <td>不会。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>TradeTaskService 怎么执行任务</h2>
+  <pre><code>TradeTaskService.execNotifyJob()
+  -> repository.queryUnExecutedNotifyTaskList()
+     SQL: where notify_status in (0, 2) limit 50
+  -> for each notifyTask:
+       response = port.groupBuyNotify(notifyTask)
+       if response == SUCCESS:
+          notify_status = 1, notify_count + 1
+       else if response == ERROR:
+          if notify_count > 4:
+             notify_status = 3, notify_count + 1
+          else:
+             notify_status = 2, notify_count + 1
+  -> 返回 wait/success/error/retry 统计</code></pre>
+
+  <section class="card warn">
+    <h2>当前源码里的一个细节</h2>
+    <p><code>TradeTaskService</code> 只在 <code>response == ERROR</code> 时进入重试/最终失败逻辑。如果 <code>TradePort</code> 返回 <code>NULL</code>，当前这段代码不会更新任务状态。阅读时要按当前源码理解，不要想当然把所有非成功都当重试。</p>
+  </section>
+
+  <h2>TradePort：HTTP 和 MQ 从这里分叉</h2>
+  <pre><code>TradePort.groupBuyNotify(notifyTask)
+  -> 用 notifyTask.lockKey() 获取 Redis 分布式锁
+  -> 如果 notify_type == HTTP:
+       notifyUrl 空或”暂无” -> 直接当成功
+       否则 GroupBuyNotifyService 用 OkHttp POST
+  -> 如果 notify_type == MQ:
+       EventPublisher.publish(routingKey, parameterJson)
+       返回 SUCCESS
+  -> 释放 Redis 锁</code></pre>
+
+  <div class=”grid”>
+    <div class=”card”>
+      <h3>HTTP 通知</h3>
+      <p>适合直接回调一个下游地址，例如 <code>notify_url</code>。实际发送在 <code>GroupBuyNotifyService</code>，使用 <code>OkHttpClient</code> POST JSON。</p>
+      <p><strong>位置：</strong><code>group-buy-market-infrastructure/.../gateway/GroupBuyNotifyService.java</code></p>
+    </div>
+    <div class=”card”>
+      <h3>MQ 通知</h3>
+      <p>适合异步解耦。<code>EventPublisher</code> 使用 <code>RabbitTemplate.convertAndSend</code> 发送到配置的 exchange 和 routing key。消息模式设置为 <code>PERSISTENT</code> 持久化。</p>
+      <p><strong>位置：</strong><code>group-buy-market-infrastructure/.../event/EventPublisher.java</code></p>
+    </div>
+  </div>
+
+  <h3>EventPublisher 源码</h3>
+  <pre><code>@Component
+public class EventPublisher {
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Value(“${spring.rabbitmq.config.producer.exchange}”)
+    private String exchangeName;
+
+    public void publish(String routingKey, String message) {
+        rabbitTemplate.convertAndSend(exchangeName, routingKey, message, m -> {
+            m.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
+            return m;
+        });
+    }
+}</code></pre>
+
+  <h3>RabbitMQ 交换机队列配置</h3>
+  <p><code>RabbitMQConfig</code>（<code>group-buy-market-app/.../config/RabbitMQConfig.java</code>）声明了：</p>
+  <pre><code>@Configuration
+public class RabbitMQConfig {
+    @Bean
+    public TopicExchange topicExchange() {
+        return new TopicExchange(exchangeName, true, false);  // 持久化、非自动删除
+    }
+    @Bean
+    public Binding topicTeamSuccessBinding(...) {
+        return BindingBuilder.bind(new Queue(queue, true))  // 队列也持久化
+                .to(topicExchange())
+                .with(routingKey);
+    }
+}</code></pre>
+
+  <h3>TeamSuccessTopicListener：团购侧的 MQ 消费</h3>
+  <p><code>group-buy-market-trigger/.../listener/TeamSuccessTopicListener.java</code> 监听成团成功消息，收到后可以推进商城订单状态。它是成团通知闭环的一部分：团购发 MQ → 商城消费 → 商城订单变 MARKET。</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>HTTP 通知</h3>
+      <p>适合直接回调一个下游地址，例如 <code>notify_url</code>。实际发送在 <code>GroupBuyNotifyService</code>，使用 <code>OkHttpClient</code> POST JSON。</p>
+    </div>
+    <div class="card">
+      <h3>MQ 通知</h3>
+      <p>适合异步解耦。<code>EventPublisher</code> 使用 <code>RabbitTemplate.convertAndSend</code> 发送到配置的 exchange 和 routing key。</p>
+    </div>
+  </div>
+
+  <h2>TradePort 源码逐行解析（重点）</h2>
+  <p><code>TradePort</code>（<code>infrastructure/adapter/port/TradePort.java</code>）是通知的真正执行者，里面有一整套分布式锁和异常处理的实战写法：</p>
+  <pre><code>@Service
+public class TradePort implements ITradePort {
+    @Resource private GroupBuyNotifyService groupBuyNotifyService;
+    @Resource private IRedisService redisService;
+    @Resource private EventPublisher publisher;
+
+    @Override
+    public String groupBuyNotify(NotifyTaskEntity notifyTask) throws Exception {
+        RLock lock = redisService.getLock(notifyTask.lockKey());
+        try {
+            // tryLock(3秒等待, 0秒租约, SECONDS)
+            // 0秒租约 = 锁不会自动过期，只能手动 unlock
+            if (lock.tryLock(3, 0, TimeUnit.SECONDS)) {
+                try {
+                    if (NotifyTypeEnumVO.HTTP.getCode().equals(notifyTask.getNotifyType())) {
+                        if (StringUtils.isBlank(notifyTask.getNotifyUrl()) || "暂无".equals(notifyTask.getNotifyUrl())) {
+                            return NotifyTaskHTTPEnumVO.SUCCESS.getCode();
+                        }
+                        return groupBuyNotifyService.groupBuyNotify(notifyTask.getNotifyUrl(), notifyTask.getParameterJson());
+                    }
+                    if (NotifyTypeEnumVO.MQ.getCode().equals(notifyTask.getNotifyType())) {
+                        publisher.publish(notifyTask.getNotifyMQ(), notifyTask.getParameterJson());
+                        return NotifyTaskHTTPEnumVO.SUCCESS.getCode();
+                    }
+                } finally {
+                    // 双检锁释放：必须先确认锁还在、且是当前线程持有
+                    if (lock.isLocked() && lock.isHeldByCurrentThread()) {
+                        lock.unlock();
+                    }
+                }
+            }
+            return NotifyTaskHTTPEnumVO.NULL.getCode();  // 没抢到锁
+        } catch (Exception e) {
+            Thread.currentThread().interrupt();  // 恢复中断标记
+            return NotifyTaskHTTPEnumVO.NULL.getCode();
+        }
+    }
+}</code></pre>
+
+  <h3>这个代码里有 5 个值得学的细节</h3>
+  <div class="grid">
+    <div class="card">
+      <h3>1. tryLock(3, 0, SECONDS)</h3>
+      <p><strong>3：</strong>最多等 3 秒抢锁。<strong>0：</strong>锁不会自动过期，完全依赖 unlock() 释放。好处是任务执行多久锁就持有多久，不怕任务没跑完锁过期了。</p>
+    </div>
+    <div class="card">
+      <h3>2. 双检锁释放</h3>
+      <p><code>lock.isLocked() && lock.isHeldByCurrentThread()</code>：先确认锁存在，再确认是当前线程持有，才释放。防止多线程环境下误释放别人的锁。</p>
+    </div>
+    <div class="card">
+      <h3>3. Thread.interrupt()</h3>
+      <p>捕获异常后调用 <code>Thread.currentThread().interrupt()</code> 恢复中断标记。因为 tryLock 可能抛出 InterruptedException，中断标记需要被上层感知。</p>
+    </div>
+    <div class="card">
+      <h3>4. NULL 返回值</h3>
+      <p>没抢到锁或异常时返回 NULL。而 <code>TradeTaskService</code> 只对 SUCCESS/ERROR 做状态更新，NULL 时任务状态不变，留给下次扫描。</p>
+    </div>
+    <div class="card">
+      <h3>5. "暂无" 的特殊处理</h3>
+      <p>HTTP 通知时，如果 notifyUrl 为空或等于"暂无"，直接当成功。这是一个兜底逻辑——下游还没配回调地址时，不要重试浪费资源。</p>
+    </div>
+  </div>
+
+  <h2>为什么要加 Redis 锁</h2>
+  <p>通知任务有两类并发风险：</p>
+  <ol>
+    <li>结算完成后线程池立刻通知，同一时间定时任务也可能扫到同一条任务。</li>
+    <li>服务部署多台机器时，每台机器都有可能执行定时任务。</li>
+  </ol>
+  <p>所以 <code>TradePort</code> 用 <code>notifyTask.lockKey()</code> 加锁，<code>GroupBuyNotifyJob</code> 用固定 key <code>group_buy_market_notify_job_exec</code> 加全局任务锁。</p>
+
+  <h2>GroupBuyNotifyJob 当前调度时间</h2>
+  <p>当前源码是：</p>
+  <pre><code>@Scheduled(cron = "0 0 0 * * ?")
+public void exec() { ... }</code></pre>
+  <p>这表示每天 0 点执行一次。学习时要以当前源码为准，不要按旧文档里的 15 秒或早上 8 点理解。</p>
+
+  <h2>notify_task SQL 怎么支撑补偿</h2>
+  <pre><code>查询待执行:
+select ...
+from notify_task
+where notify_status in (0, 2)
+limit 50
+
+成功:
+set notify_count = notify_count + 1,
+    notify_status = 1
+
+可重试:
+set notify_count = notify_count + 1,
+    notify_status = 2
+
+最终失败:
+set notify_count = notify_count + 1,
+    notify_status = 3</code></pre>
+
+  <h2>完整通知链路</h2>
+  <pre><code>最后一人支付成功
+  -> TradeRepository.settlementMarketPayOrder()
+  -> 插入 notify_task(status=0,count=0)
+  -> TradeSettlementOrderService 开线程池立刻执行一次
+  -> TradeTaskService.execNotifyJob(notifyTask)
+  -> TradePort.groupBuyNotify()
+       -> HTTP: OkHttp POST
+       -> MQ: RabbitTemplate 发消息
+  -> 更新 notify_task 状态
+
+如果没成功:
+  -> GroupBuyNotifyJob 每天 0 点扫描 status in (0,2)
+  -> 再走同一套 TradeTaskService / TradePort</code></pre>
+
+  <section class="card warn">
+    <h2>容易看错的点</h2>
+    <p><strong>1. 写 notify_task 和发通知不是同一步。</strong> 写任务在事务里，发通知在事务之后。</p>
+    <p><strong>2. MQ 不是一定从 Controller 直接发。</strong> 当前成团通知是先写任务，再由任务服务调用 <code>EventPublisher</code>。</p>
+    <p><strong>3. 定时任务不是只为失败服务。</strong> 它会扫描 <code>0</code> 和 <code>2</code>，也就是“还没执行”和“需要重试”。</p>
+    <p><strong>4. 多实例部署必须考虑重复通知。</strong> 所以全局任务锁和单任务锁都很关键。</p>
+  </section>
+
+  <h2>看源码路线</h2>
+  <ol>
+    <li><code>TradeRepository.settlementMarketPayOrder</code>：看成团时如何插入通知任务。</li>
+    <li><code>TradeSettlementOrderService</code>：看为什么结算后会异步立即执行一次。</li>
+    <li><code>TradeTaskService</code>：看任务查询、执行、状态更新。</li>
+    <li><code>TradePort</code>：看 HTTP/MQ 分支和 Redis 锁。</li>
+    <li><code>GroupBuyNotifyService</code>：看 HTTP POST。</li>
+    <li><code>EventPublisher</code>：看 MQ 发送。</li>
+    <li><code>GroupBuyNotifyJob</code>：看定时补偿和全局锁。</li>
+    <li><code>notify_task_mapper.xml</code>：看状态 SQL。</li>
+  </ol>
+
+  <h2>深度补充：本地消息表到底解决什么问题</h2>
+  <p><code>notify_task</code> 就是本地消息表。它解决的是“本地数据库事务”和“外部通知”之间的一致性问题。</p>
+  <p>成团时，本地要做两件事：把团改成完成、告诉下游团完成了。如果只改数据库不通知，下游不知道；如果先通知再改数据库，数据库失败时下游会收到假消息。于是项目选择：在同一个数据库事务里既改团状态，又插入一条通知任务。这样只要本地事务成功，后面总有任务可以补偿投递。</p>
+  <pre><code>同一个事务里:
+  update group_buy_order status = COMPLETE
+  insert notify_task status = WAIT
+
+事务提交后:
+  异步执行 notify_task
+  成功 -> status = SUCCESS
+  失败 -> status = RETRY / ERROR</code></pre>
+
+  <h2>深度补充：为什么既有立即通知，又有定时补偿</h2>
+  <p>立即通知是为了快。用户刚成团，下游商城最好马上知道，可以尽快发货或推进状态。</p>
+  <p>定时补偿是为了稳。立即通知可能因为网络、MQ、下游服务重启失败。只要任务表还在，定时任务就能继续捞出来重试。</p>
+  <table>
+    <thead>
+    <tr><th>机制</th><th>优点</th><th>缺点</th><th>项目里的位置</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>结算后立即异步通知</td>
+      <td>时效性好。</td>
+      <td>失败时不能只靠它。</td>
+      <td><code>TradeSettlementOrderService</code> 线程池执行。</td>
+    </tr>
+    <tr>
+      <td>定时任务补偿</td>
+      <td>稳定兜底。</td>
+      <td>有延迟。</td>
+      <td><code>GroupBuyNotifyJob</code> 扫 <code>notify_task</code>。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：HTTP 通知和 MQ 通知怎么选</h2>
+  <p>项目支持两种通知类型：</p>
+  <ul>
+    <li>HTTP：直接 POST 到 <code>notifyUrl</code>。</li>
+    <li>MQ：发 RabbitMQ 消息到指定 routing key。</li>
+  </ul>
+  <p>真实项目里怎么选？</p>
+  <table>
+    <thead>
+    <tr><th>通知方式</th><th>适合场景</th><th>风险</th><th>需要注意</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>HTTP</td>
+      <td>下游只有一个明确接口，想同步知道响应。</td>
+      <td>下游慢会拖慢通知执行；网络失败常见。</td>
+      <td>要有超时、重试、签名、幂等。</td>
+    </tr>
+    <tr>
+      <td>MQ</td>
+      <td>多个下游消费、异步解耦、吞吐量高。</td>
+      <td>消息可能重复消费；消费顺序要设计。</td>
+      <td>消费者必须幂等，消息要持久化。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：为什么通知也要 Redis 锁</h2>
+  <p>通知任务可能被多个路径同时执行：结算后立即执行一次，定时任务也可能扫到；多台机器部署时，每台机器也可能同时执行定时任务。没有锁的话，同一条 <code>notify_task</code> 可能被重复投递。</p>
+  <p><code>TradePort</code> 对每个任务加 <code>notifyTask.lockKey()</code>，<code>GroupBuyNotifyJob</code> 对整个定时任务加 <code>group_buy_market_notify_job_exec</code>。一个是单任务级别，一个是全局调度级别。</p>
+  <p>不过要注意：锁只能降低重复执行概率，不能替代下游幂等。真实项目里下游收到成团通知，也要用 <code>teamId</code> 或 <code>uuid</code> 做去重。</p>
+
+  <h2>深度补充：当前 NULL 返回值的小坑</h2>
+  <p>当前 <code>TradePort</code> 捕获异常或没抢到锁时可能返回 <code>NULL</code>。而 <code>TradeTaskService</code> 只对 <code>SUCCESS</code> 和 <code>ERROR</code> 做状态更新。这意味着 <code>NULL</code> 情况下，任务状态可能保持原样，等待下次扫描。</p>
+  <p>这不是不能运行，但你讲解时要准确：当前代码不是“所有失败都会立即变 RETRY”。有些情况是“不更新，留给下次”。真实生产里一般会更明确地定义返回状态，避免状态语义模糊。</p>
+
+  <section class="card warn">
+    <h2>深度补充：通知链路面试追问</h2>
+    <p><strong>本地消息表和 MQ 事务有什么区别？</strong> 本地消息表把业务状态和消息记录放同一个本地事务，后续异步投递；MQ 事务是消息中间件层面的事务能力。很多业务更喜欢本地消息表，因为可查、可补偿、可运营。</p>
+    <p><strong>为什么 notify_count 大于 4 才最终失败？</strong> 这是重试次数策略。给网络和下游恢复机会，但不能无限重试。</p>
+    <p><strong>为什么查询 limit 50？</strong> 控制单次任务量，避免一次扫太多导致任务执行时间过长。</p>
+    <p><strong>通知成功后为什么还要更新任务表？</strong> 不更新就会一直被扫出来重复通知。</p>
+  </section>
+
+  <h2>代码定位：通知补偿功能涉及哪些文件</h2>
+  <p>通知补偿不是只有一个定时任务。它包含“成团时写任务表”“立即尝试通知一次”“失败后定时扫表重试”“通知成功/失败更新状态”。</p>
+  <table>
+    <thead>
+    <tr><th>文件</th><th>看哪部分代码</th><th>这部分代码讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>settlementMarketPayOrder</code> 里满员后创建 <code>NotifyTask</code> 并 <code>notifyTaskDao.insert</code>。</td>
+      <td>成团和通知任务在同一个本地事务里落库。这样只要本地成团成功，通知任务就不会丢。</td>
+    </tr>
+    <tr>
+      <td><code>TradeSettlementOrderService.java</code></td>
+      <td>结算后如果 <code>notifyTaskEntity != null</code>，用线程池调用 <code>tradeTaskService.execNotifyJob</code>。</td>
+      <td>这是“立即通知一次”。不是等定时任务扫，成团后先主动试一下，提高时效。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/trade/service/task/TradeTaskService.java</code></td>
+      <td><code>execNotifyJob()</code>、<code>execNotifyJob(String teamId)</code>、<code>execNotifyJob(NotifyTaskEntity)</code>。</td>
+      <td>这是通知任务执行器。它查待执行任务，逐条调用 <code>TradePort</code>，再根据返回结果更新任务状态。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-domain/src/main/java/cn/bugstack/domain/trade/adapter/port/ITradePort.java</code></td>
+      <td>通知出口接口。</td>
+      <td>领域层只知道“我要发通知”，不关心具体是 HTTP 还是 MQ。</td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market-infrastructure/src/main/java/cn/bugstack/infrastructure/adapter/port/TradePort.java</code></td>
+      <td>按通知类型选择 <code>GroupBuyNotifyService</code> 或 <code>EventPublisher</code>，并用 Redis 锁做去重。</td>
+      <td>这里是真正出门投递的地方。HTTP 通知走 OkHttp，MQ 通知走 RabbitMQ 发布器。</td>
+    </tr>
+    <tr>
+      <td><code>GroupBuyNotifyService.java</code></td>
+      <td>发 HTTP POST 回调。</td>
+      <td>下游如果配置的是 HTTP 通知，就由它把 <code>parameterJson</code> 推给外部地址。</td>
+    </tr>
+    <tr>
+      <td><code>EventPublisher.java</code></td>
+      <td><code>publish(routingKey, message)</code>。</td>
+      <td>下游如果配置的是 MQ 通知，就由它把消息发布到 RabbitMQ。</td>
+    </tr>
+    <tr>
+      <td><code>GroupBuyNotifyJob.java</code></td>
+      <td><code>@Scheduled</code> 定时执行，先抢 <code>group_buy_market_notify_job_exec</code> 锁，再调用 <code>tradeTaskService.execNotifyJob()</code>。</td>
+      <td>这是补偿入口。立即通知失败或者没执行到的任务，会被它周期性捞出来重试。</td>
+    </tr>
+    <tr>
+      <td><code>notify_task_mapper.xml</code></td>
+      <td><code>queryUnExecutedNotifyTaskList</code> 查 <code>notify_status in (0,2)</code>，成功/失败/重试分别更新状态。</td>
+      <td>任务表状态是补偿机制的核心。哪些任务还能被扫出来，完全看这里的 SQL 条件。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>通知补偿源码主线:
+TradeRepository 插入 notify_task
+  -> TradeSettlementOrderService 立即异步通知
+  -> TradeTaskService.execNotifyJob
+  -> TradePort 按 HTTP/MQ 投递
+  -> 成功/重试/失败更新 notify_task
+  -> GroupBuyNotifyJob 定时扫 notify_status in (0,2)</code></pre>
+
+  <p class="footer">上一页：<a href="04-支付结算-成团推进.html">04-支付结算-成团推进</a> ｜ 回到：<a href="00-学习路线总览.html">00-学习路线总览</a></p>
+</main>
+</body>
+</html>

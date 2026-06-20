@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14-多线程异步加载与线程池</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#db2777;--soft:#fdf2f8;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fdf2f8 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fbcfe8}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>14｜多线程异步加载与线程池：让试算快 40% 的关键</h1>
+    <p>首页试算如果串行查活动再查商品，两个 60ms 的查询加起来就是 120ms。用线程池并行查，最快只要 60ms。这一页讲透它的实现。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>你去餐厅点菜，如果服务员先问后厨 A 有什么菜，等 A 回答完再去问后厨 B，这就是串行。如果两个服务员同时去问 A 和 B，这就是并行。首页试算要同时查"活动折扣"和"商品信息"两样东西，它们之间没有依赖关系，所以并行查更快。</p>
+  </section>
+
+  <h2>线程池全景：一个线程池，三个地方用</h2>
+  <p>项目只创建了一个业务线程池（<code>ThreadPoolExecutor</code>），但被注入了多个地方：</p>
+  <table>
+    <thead><tr><th>使用位置</th><th>干什么</th><th>线程数</th></tr></thead>
+    <tbody>
+    <tr><td><code>MarketNode.multiThread()</code></td><td>并行查活动折扣 + 查商品 SKU</td><td>每次 2 个</td></tr>
+    <tr><td><code>TradeSettlementOrderService</code></td><td>成团后异步立即发通知</td><td>每次 1 个</td></tr>
+    <tr><td><code>AbstractRefundOrderStrategy.sendRefundNotifyMessage</code></td><td>退款后异步发 MQ</td><td>每次 1 个</td></tr>
+    </tbody>
+  </table>
+  <p>三个场景共享同一个线程池（核心 20，最大 50，队列 5000）。高峰期试算请求多时，线程池会自动扩容到 50 个线程。</p>
+
+  <h2>ThreadPoolConfig 参数决策分析</h2>
+  <pre><code>core-pool-size: 20      // 平时保持 20 个线程待命
+max-pool-size: 50       // 忙时最多扩展到 50 个
+keep-alive-time: 5000   // 额外线程空闲 5 秒后回收
+block-queue-size: 5000  // 任务队列能排 5000 个等待任务
+policy: CallerRunsPolicy // 队列也满了就让调用者自己跑</code></pre>
+  <div class="grid">
+    <div class="card">
+      <h3>为什么核心线程 20？</h3>
+      <p>每次试算需要 2 个线程，20 个核心线程可以同时处理 10 个试算请求而不需要创建新线程。对中等并发场景足够。</p>
+    </div>
+    <div class="card">
+      <h3>为什么用 CallerRunsPolicy？</h3>
+      <p>这是"不丢任务"的策略。线程池满了、队列也满了，提交任务的线程（比如 Tomcat 线程）自己来执行。虽然会慢一点，但不会丢请求。</p>
+    </div>
+    <div class="card">
+      <h3>为什么用 LinkedBlockingQueue？</h3>
+      <p>链表结构适合频繁的插入和取出。虽然设置了 5000 容量上限（不是真正的无界队列），但足够应对突发流量。</p>
+    </div>
+    <div class="card">
+      <h3>keep-alive 为什么只有 5 秒？</h3>
+      <p>额外线程（第 21-50 个）在空闲 5 秒后就回收。高峰过了就释放资源，不占内存。</p>
+    </div>
+  </div>
+
+  <h2>MarketNode 并行查询的完整代码逻辑</h2>
+  <pre><code>@Override
+protected void multiThread(MarketProductEntity request, DynamicContext dynamicContext) throws Exception {
+    // 1. 创建两个 Callable 任务
+    QueryGroupBuyActivityDiscountVOThreadTask activityTask =
+        new QueryGroupBuyActivityDiscountVOThreadTask(repository, request);
+    QuerySkuVOFromDBThreadTask skuTask =
+        new QuerySkuVOFromDBThreadTask(repository, request);
+
+    // 2. 用 FutureTask 包装，方便超时控制和结果获取
+    FutureTask<GroupBuyActivityDiscountVO> activityFuture = new FutureTask<>(activityTask);
+    FutureTask<SkuVO> skuFuture = new FutureTask<>(skuTask);
+
+    // 3. 提交到线程池并行执行
+    threadPoolExecutor.execute(activityFuture);
+    threadPoolExecutor.execute(skuFuture);
+
+    // 4. 获取结果（带超时）
+    GroupBuyActivityDiscountVO activityVO = activityFuture.get(timeout, TimeUnit.MINUTES);
+    SkuVO skuVO = skuFuture.get(timeout, TimeUnit.MINUTES);
+
+    // 5. 结果放入上下文
+    dynamicContext.setGroupBuyActivityDiscountVO(activityVO);
+    dynamicContext.setSkuVO(skuVO);
+}</code></pre>
+
+  <h2>QueryGroupBuyActivityDiscountVOThreadTask —— 查活动折扣的线程</h2>
+  <pre><code>public class QueryGroupBuyActivityDiscountVOThreadTask
+        implements Callable<GroupBuyActivityDiscountVO> {
+
+    private IActivityRepository repository;
+    private String source;
+    private String channel;
+    private String goodsId;
+
+    @Override
+    public GroupBuyActivityDiscountVO call() throws Exception {
+        // 1. 通过 source+channel+goodsId 查 sc_sku_activity 映射
+        SCSkuActivityVO scSkuActivityVO = repository.querySCSkuActivityBySCGoodsId(source, channel, goodsId);
+        if (null == scSkuActivityVO) return null;
+
+        // 2. 通过 activityId 查活动+折扣（有缓存）
+        return repository.queryGroupBuyActivityDiscountVO(scSkuActivityVO.getActivityId());
+    }
+}</code></pre>
+
+  <h2>QuerySkuVOFromDBThreadTask —— 查商品的线程</h2>
+  <pre><code>public class QuerySkuVOFromDBThreadTask implements Callable<SkuVO> {
+    @Override
+    public SkuVO call() throws Exception {
+        return repository.querySkuByGoodsId(goodsId);
+    }
+}</code></pre>
+
+  <div class="card warn">
+    <h3>注意：timeout=500 是分钟不是毫秒</h3>
+    <p>代码里 <code>activityFuture.get(timeout, TimeUnit.MINUTES)</code> 配合 yml 里 <code>timeout=500</code>，这个 500 的单位是 <strong>分钟</strong>。实际上相当于没有超时限制。初学者经常看错。</p>
+  </div>
+
+  <h2>异步通知也是用同一个线程池</h2>
+  <p>结算完成后的立即通知不是同步发的，而是提交到线程池异步执行：</p>
+  <pre><code>// TradeSettlementOrderService 里：
+if (notifyTaskEntity != null) {
+    threadPoolExecutor.execute(() -> {
+        Map<String, Integer> result = tradeTaskService.execNotifyJob(notifyTaskEntity);
+        log.info("回调通知 result:{}", JSON.toJSONString(result));
+    });
+}</code></pre>
+  <p>为什么不同步发？因为通知可能调 HTTP 或发 MQ，慢的话会拖长整个结算接口的响应时间。异步发送，结算接口先返回成功给调用方，通知在后台慢慢做。</p>
+
+  <h2>CompletableFuture 升级方案</h2>
+  <p>当前代码用 <code>FutureTask</code>，项目注释里提到了可以用 <code>CompletableFuture</code> 升级：</p>
+  <pre><code>// 升级版（项目分支里有）：
+CompletableFuture<GroupBuyActivityDiscountVO> activityFuture =
+    CompletableFuture.supplyAsync(() -> queryActivity(), threadPoolExecutor);
+CompletableFuture<SkuVO> skuFuture =
+    CompletableFuture.supplyAsync(() -> querySku(), threadPoolExecutor);
+
+// 等两个都完成，合并结果
+CompletableFuture.allOf(activityFuture, skuFuture).join();
+GroupBuyActivityDiscountVO activity = activityFuture.get();
+SkuVO sku = skuFuture.get();</code></pre>
+  <p>好处：代码更简洁，异常处理更统一，支持链式组合（比如查完活动后再异步做其他事情）。</p>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：试算为什么用多线程？</strong><br>答：试算需要同时查活动折扣和商品信息，两条查询之间没有依赖，可以并行。串行 60+60=120ms，并行约 max(60,60)=60ms，减少约一半延迟。线程池配置核心 20、最大 50、CallerRunsPolicy 拒绝策略，既保证吞吐又不会丢任务。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="13-策略树与责任链框架剖析.html">13-策略树与责任链框架剖析</a> ｜ 下一页：<a href="15-Redis全方位运用详解.html">15-Redis全方位运用详解</a></p>
+</main>
+</body>
+</html>

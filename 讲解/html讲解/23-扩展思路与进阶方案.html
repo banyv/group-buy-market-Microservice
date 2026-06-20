@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>23-扩展思路与进阶方案</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#4f46e5;--soft:#eef2ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#eef2ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#c7d2fe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>23｜扩展思路与进阶方案：这个项目还能怎么增强</h1>
+    <p>学完基础版本后，你可以在这些方向上继续深挖。每一个扩展方向都可以作为简历上的独立亮点。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>当前项目是一个完整的团购交易闭环，但它还有很大的成长空间。比如高并发场景的优化、新业务玩法的支持、运维监控的完善。下面列的方向，每做一个都能让你的项目在面试中多一分竞争力。</p>
+  </section>
+
+  <h2>一、功能扩展</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 阶梯拼团</h3>
+      <p>越早参与拼团，优惠越大。第1人减50，第2人减30，第3人减10。需要在折扣计算里加"参与顺序"因子，MarketNode 查当前已有参与人数来决定折扣力度。</p>
+    </div>
+    <div class="card">
+      <h3>2. 团长优惠</h3>
+      <p>团长（开团第一人）享受额外折扣或返利。需要在 PayDiscountEntity 里加 isLeader 标记，折扣计算时特殊处理。</p>
+    </div>
+    <div class="card">
+      <h3>3. 分享返利</h3>
+      <p>用户分享拼团链接给好友，好友参团成功后分享者获得返利。需要在订单完成后发MQ，消费端计算返利并写返利记录表。</p>
+    </div>
+    <div class="card">
+      <h3>4. 一人成团</h3>
+      <p>设置 targetCount=1 即一人成团。当前代码已经支持（target=1 时第一人结算就是最后一人的逻辑自然成立），但可以加专门的"免拼"标记和价格策略。</p>
+    </div>
+    <div class="card">
+      <h3>5. 拼团选券</h3>
+      <p>团长可以选择使用哪种优惠券组合。需要在锁单时多传一个 couponId，结算时叠加优惠计算。</p>
+    </div>
+    <div class="card">
+      <h3>6. 活动预热和预告</h3>
+      <p>活动开始前 N 分钟把配置预热到 Redis 缓存，商品页展示"即将开始"状态和倒计时。需要在活动表加预热时间字段。</p>
+    </div>
+  </div>
+
+  <h2>二、性能优化</h2>
+  <table>
+    <thead><tr><th>优化点</th><th>当前状态</th><th>优化方案</th><th>预期收益</th></tr></thead>
+    <tbody>
+    <tr><td>试算并行化</td><td>FutureTask 两线程并行</td><td>改用 CompletableFuture 链式组合，支持更多并行任务</td><td>代码更简洁，异常处理更统一</td></tr>
+    <tr><td>动态线程池</td><td>固定参数线程池</td><td>接入动态线程池组件，可运行时调整核心线程数和队列大小</td><td>高峰扩容、低峰缩容，资源利用率提升</td></tr>
+    <tr><td>本地缓存</td><td>Redis 缓存为主</td><td>加 Caffeine/Guava 二级缓存，热点活动直接内存读取</td><td>减少 Redis 网络 IO，TP99 降低</td></tr>
+    <tr><td>Redis 热点 key</td><td>单 key 计数</td><td>热门队伍的 teamStockKey 分片（key_0, key_1, key_2），分散压力</td><td>避免单 key 成为瓶颈</td></tr>
+    <tr><td>数据库读写分离</td><td>单库</td><td>试算类查询走只读从库，锁单/结算写操作走主库</td><td>读压力分散，主库专注写入</td></tr>
+    <tr><td>分库分表</td><td>单库单表</td><td>group_buy_order_list 按 userId 哈希分表，避免单表数据膨胀</td><td>支撑亿级订单量</td></tr>
+  </tbody>
+  </table>
+
+  <h2>三、可靠性增强</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 完善补偿机制</h3>
+      <p>当前 GroupBuyNotifyJob 每天0点跑一次，可以缩短到每分钟。增加"支付成功但未结算"的补偿检查（商城调团购结算失败时的兜底）。</p>
+    </div>
+    <div class="card">
+      <h3>2. 增加对账任务</h3>
+      <p>定期对比 Redis 库存计数和 MySQL 订单状态，发现不一致时告警并自动修正。比如某个队伍的 lockCount 和实际锁单数对不上。</p>
+    </div>
+    <div class="card">
+      <h3>3. MQ 死信队列</h3>
+      <p>当前 MQ 消费失败靠重试，重试多次仍失败后进入死信队列，人工介入处理。防止消息无限重试占用资源。</p>
+    </div>
+    <div class="card">
+      <h3>4. 接口幂等强化</h3>
+      <p>锁单和结算接口除了 outTradeNo 幂等外，可以加全局唯一请求 ID（由调用方传入），防止网络重试导致的重复请求。</p>
+    </div>
+  </div>
+
+  <h2>四、运维监控</h2>
+  <ul>
+    <li><strong>普罗米修斯 + Grafana：</strong>项目 yml 已经配置了 Prometheus 端点，接入 Grafana 后可以监控接口 TP99、线程池活跃度、Redis 命中率、MQ 堆积量。</li>
+    <li><strong>ELK 日志采集：</strong>yml 里配置了 Logstash 地址，接入 ELK 后可以集中查看所有实例的日志，按 traceId 串联一次请求的完整链路。</li>
+    <li><strong>DCC 配置后台：</strong>当前 DCC 更新靠手动调 URL，可以做一个简单的配置管理页面，展示所有配置项的当前值、修改历史、支持一键回滚。</li>
+    <li><strong>健康检查接口：</strong>增加 <code>/health</code> 接口，检查 MySQL、Redis、RabbitMQ 连通性，用于 K8s 探活和负载均衡健康检测。</li>
+  </ul>
+
+  <h2>五、代码重构</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Controller 全局异常处理</h3>
+      <p>当前每个方法手工 try/catch。可以抽一个 <code>@ControllerAdvice</code> 统一处理 AppException 和 Exception，减少重复代码。</p>
+    </div>
+    <div class="card">
+      <h3>2. 折扣计算器配置化</h3>
+      <p>当前折扣表达式直接存数据库，解析逻辑在每个计算器里。可以用策略+表达式引擎（如 Aviator/QLExpress），让运营配表达式而不用开发新策略。</p>
+    </div>
+    <div class="card">
+      <h3>3. DTO 与 Entity 转换工具</h3>
+      <p>当前 Controller 里手工 build DTO，字段多了很啰嗦。可以引入 MapStruct 自动生成转换代码。</p>
+    </div>
+    <div class="card">
+      <h3>4. 通知任务表归档</h3>
+      <p>notify_task 长期累积会很大。成功的任务可以定期归档到历史表，减少主表扫描量。</p>
+    </div>
+  </div>
+
+  <h2>六、可以组合的其他微服务</h2>
+  <p>这个拼团服务可以和其他微服务组合成一个更大的项目，比如：</p>
+  <ul>
+    <li><strong>用户服务：</strong>登录、注册、用户画像</li>
+    <li><strong>商品服务：</strong>商品管理、库存管理</li>
+    <li><strong>优惠券服务：</strong>领券、用券、券过期</li>
+    <li><strong>支付服务：</strong>对接支付宝/微信支付</li>
+    <li><strong>物流服务：</strong>发货、物流追踪</li>
+    <li><strong>风控服务：</strong>刷单检测、黑名单</li>
+  </ul>
+  <p>在面试中，你可以说"拼团交易平台是我独立设计实现的微服务之一，它对外提供 HTTP 和 MQ 两种对接方式，可以灵活接入商城、支付、物流等其他微服务，形成完整的电商系统"。</p>
+
+  <h2>面试加分：你可以主动说的方向</h2>
+  <div class="card soft">
+    <p>面试官问"你还有什么想补充的？"时，可以主动说：</p>
+    <p>"当前项目已经实现了完整的拼团交易闭环。如果要继续优化，我考虑过几个方向：一是用 CompletableFuture 升级试算的并行加载，二是给热门队伍加 Redis 分片防止热点 key，三是给通知任务加死信队列和定时对账。另外在代码结构上，可以把 Controller 的手工异常处理抽成全局异常处理器，把 DTO 转换用 MapStruct 自动化。"</p>
+    <p>这段话展示了你能"看到当前系统的问题并给出改进方案"，是高级工程师的核心能力。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="22-项目面试速答手册.html">22-项目面试速答手册</a> ｜ 回到：<a href="00-学习路线总览.html">00-学习路线总览</a></p>
+</main>
+</body>
+</html>

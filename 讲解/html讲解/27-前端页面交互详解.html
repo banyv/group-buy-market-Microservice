@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>27-前端页面交互详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0891b2;--soft:#ecfeff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfeff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#a5f3fc}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>27｜前端页面交互详解：从浏览器到后端的完整旅程</h1>
+    <p>前端不是摆设，它是整个系统的"用户触手"。这一页把两套前端页面（团购前端 + 商城前端）的登录、商品展示、下单、支付、结算每个环节的 JS 代码和 HTTP 请求讲透。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>这个项目有两套前端页面，分别通过 Nginx 提供静态文件服务：① <code>docs/dev-ops/nginx/html/</code> 是团购前端（直接调团购市场接口），② <code>s-pay-mall-ddd/docs/nginx/html/</code> 是商城前端（先微信扫码登录，再调商城接口下单支付）。</p>
+    <p>两套前端都是纯 HTML/CSS/JS，没有用 Vue/React。后端接口地址硬编码在 JS 里。理解前端的关键是看懂 JS 在什么时候发什么 HTTP 请求、带什么参数、怎么处理响应。</p>
+  </section>
+
+  <h2>一、项目里到底有哪些前端文件</h2>
+  <table>
+    <thead><tr><th>位置</th><th>文件</th><th>属于哪个服务</th><th>干什么</th></tr></thead>
+    <tbody>
+    <tr><td><code>docs/dev-ops/nginx/html/</code></td><td><code>login.html</code> + <code>js/login.js</code></td><td>团购前端</td><td>简单用户名登录（纯客户端，cookie 存 username）</td></tr>
+    <tr><td><code>docs/dev-ops/nginx/html/</code></td><td><code>index.html</code> + <code>js/index.js</code></td><td>团购前端</td><td><strong>核心页面</strong>：商品展示 + 试算调价 + 锁单参团 + 结算支付，内联 JS 发真实 HTTP 请求</td></tr>
+    <tr><td><code>docs/dev-ops/nginx/html/css/</code></td><td><code>login.css</code>、<code>index.css</code></td><td>团购前端</td><td>手机端风格样式（375px 宽度、橙色主题 #ff5000）</td></tr>
+    <tr><td><code>s-pay-mall-ddd/docs/nginx/html/</code></td><td><code>login.html</code></td><td>商城前端</td><td>微信扫码登录页：调后端获取二维码 ticket，轮询检查是否扫码</td></tr>
+    <tr><td><code>s-pay-mall-ddd/docs/nginx/html/</code></td><td><code>index.html</code></td><td>商城前端</td><td>商品页 + 支付宝下单：调后端创建支付单，拿到支付宝表单自动提交</td></tr>
+    <tr><td><code>s-pay-mall-ddd/docs/nginx/html/</code></td><td><code>form.html</code></td><td>商城前端</td><td>支付宝支付表单的静态示例（含签名参数，用于调试）</td></tr>
+    <tr><td><code>docs/ui/html/</code></td><td><code>login.html</code>、<code>index.html</code></td><td>团购前端（纯 UI 版）</td><td>没有真实 API 调用的 mock 版本，用于 UI 设计演示</td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、团购前端——完整的试算→锁单→结算 JS 流程</h2>
+  <p>核心文件：<code>docs/dev-ops/nginx/html/index.html</code> 的内联 JS（约 250 行）</p>
+
+  <h3>步骤 1：页面加载 → 调试算接口查价格</h3>
+  <pre><code>// DOMContentLoaded 时执行：
+const goodsId = "9890001";
+const userId = getCookie("username");  // 从 login.html 存的 cookie 里取
+
+// 调团购市场首页接口
+fetch("http://127.0.0.1:8091/api/v1/gbm/index/query_group_buy_market_config", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+        userId: userId,
+        source: "s01",
+        channel: "c01",
+        goodsId: goodsId
+    })
+})
+.then(res => res.json())
+.then(res => {
+    // 拿到团购价、队伍列表、活动统计，动态更新页面
+    document.querySelector('.price-info').innerHTML = `
+        已拼 ${res.data.teamStatistic.allTeamUserCount} 件
+        原价 ¥${res.data.goods.originalPrice}
+        团购价 ¥${res.data.goods.payPrice}
+    `;
+    // 动态渲染可加入的队伍列表（含倒计时）
+    res.data.teamList.forEach(team => {
+        // 创建倒计时组件，显示剩余时间
+        new Countdown(el, team.validTimeCountdown);
+    });
+});</code></pre>
+
+  <h3>步骤 2：点击参团 → 调锁单接口占坑</h3>
+  <pre><code>// 点击"开团购买"或队伍里的"参与拼团"按钮
+function joinGroup(teamId, activityId) {
+    const outTradeNo = generateRandomNumber(12);  // 本地生成 12 位随机外部单号
+
+    fetch("http://127.0.0.1:8091/api/v1/gbm/trade/lock_market_pay_order", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            userId: getCookie("username"),
+            teamId: teamId,              // 新开团为 null，参老团为队伍ID
+            activityId: activityId,       // 100123
+            goodsId: "9890001",
+            source: "s01",
+            channel: "c01",
+            outTradeNo: outTradeNo,
+            notifyConfigVO: {
+                notifyType: "MQ",         // 成团后走 MQ 通知
+                notifyUrl: ""             // MQ 模式不用 URL
+            }
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.code === "0000") {
+            // 锁单成功，显示支付弹窗
+            showPayModal(res.data.payPrice, outTradeNo);
+        } else {
+            alert(res.info);  // E0005/E0006/E0007/E0008
+        }
+    });
+}</code></pre>
+
+  <h3>步骤 3：点击支付完成 → 调结算接口</h3>
+  <pre><code>// 支付弹窗里点"支付完成"
+function payComplete(outTradeNo) {
+    fetch("http://127.0.0.1:8091/api/v1/gbm/trade/settlement_market_pay_order", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            source: "s01",
+            channel: "c01",
+            userId: getCookie("username"),
+            outTradeNo: outTradeNo,
+            outTradeTime: new Date().toISOString()  // 支付时间
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.code === "0000") {
+            alert("支付&结算成功！");
+            location.reload();  // 刷新页面，重新试算看最新的队伍状态
+        } else {
+            alert(res.info);
+        }
+    });
+}</code></pre>
+
+  <h2>三、团购前端的登录：纯客户端的 Cookie 方案</h2>
+  <pre><code>// login.js —— 表单提交拦截
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    document.cookie = `username=${username}; path=/; max-age=86400`;  // 存 1 天
+    window.location.href = 'index.html';  // 跳到商品页
+});
+
+// index.js —— 页面加载时检查
+const username = getCookie('username');
+if (!username) {
+    window.location.href = 'login.html';  // 没登录就跳回登录页
+}
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}</code></pre>
+  <p>这个登录不调后端、不验证密码，只是让用户输入一个名字存进 cookie。真实项目会替换为 JWT token 或 OAuth 登录。</p>
+
+  <h2>四、团购前端的其他 JS 组件</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>轮播图</h3>
+      <p>纯 JS 实现，3 秒自动切换，带分页小圆点。不依赖第三方库。图片是静态占位图，没有从后端加载。</p>
+    </div>
+    <div class="card">
+      <h3>倒计时组件</h3>
+      <p><code>class Countdown</code> 从元素的文本内容解析 <code>HH:MM:SS</code> 格式，每秒更新。用于显示队伍剩余有效时间（从试算接口返回的 <code>validTimeCountdown</code> 字段）。</p>
+    </div>
+    <div class="card">
+      <h3>随机数生成</h3>
+      <p><code>generateRandomNumber(length)</code> 生成纯数字随机串，用作 <code>outTradeNo</code>（外部交易单号）。12 位数字的碰撞概率极低，但真实项目应该用雪花算法或 UUID。</p>
+    </div>
+    <div class="card">
+      <h3>支付弹窗</h3>
+      <p>模态弹窗显示支付金额和一个假的二维码图片，有"取消支付"和"支付完成"两个按钮。点"支付完成"才真正调结算接口。</p>
+    </div>
+  </div>
+
+  <h2>五、商城前端——微信扫码登录 + 支付宝支付</h2>
+  <p>核心文件：<code>s-pay-mall-ddd/docs/nginx/html/login.html</code> 和 <code>index.html</code></p>
+
+  <h3>商城登录：微信扫码（不同于团购的简单 cookie）</h3>
+  <pre><code>// login.html 的 JS：
+fetch("http://localhost:8080/api/v1/login/weixin_qrcode_ticket")
+    .then(res => res.json())
+    .then(res => {
+        // 用 ticket 构造微信二维码 URL 显示在页面上
+        document.getElementById('qrCode').src =
+            `https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=${res.data}`;
+
+        // 每 3 秒轮询，检查用户有没有扫码
+        const timer = setInterval(() => {
+            fetch(`http://localhost:8080/api/v1/login/check_login?ticket=${res.data}`)
+                .then(r => r.json())
+                .then(r => {
+                    if (r.code === "0000" && r.data) {
+                        // 扫码成功！把返回的 token 存 cookie
+                        document.cookie = `loginToken=${r.data}; path=/; max-age=2592000`;
+                        clearInterval(timer);
+                        window.location.href = 'index.html';  // 跳到商品页
+                    }
+                });
+        }, 3000);
+    });</code></pre>
+
+  <h3>商城下单：调后端创建支付宝支付单</h3>
+  <pre><code>// index.html 的 JS：
+document.querySelector('.buy-btn').addEventListener('click', function() {
+    const loginToken = getCookie('loginToken');
+
+    fetch("http://127.0.0.1:8080/api/v1/alipay/create_pay_order", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            userId: loginToken,           // 把微信登录拿到的 token 当 userId
+            productId: "100010090091",    // 键盘商品 ID
+            marketType: 1                 // 1=团购模式
+        })
+    })
+    .then(res => res.text())  // 后端返回的是 HTML 表单字符串（不是 JSON！）
+    .then(html => {
+        // 把支付宝表单注入页面，自动提交
+        document.body.innerHTML = html;
+        document.forms[0].submit();  // 自动跳转到支付宝沙箱支付页面
+    });
+});</code></pre>
+
+  <h2>六、两套前端的关键差异对比</h2>
+  <table>
+    <thead><tr><th>对比</th><th>团购前端</th><th>商城前端</th></tr></thead>
+    <tbody>
+    <tr><td>登录方式</td><td>输入用户名 → cookie</td><td>微信扫码 → 轮询 → token → cookie</td></tr>
+    <tr><td>后端地址</td><td><code>127.0.0.1:8091</code>（团购市场）</td><td><code>127.0.0.1:8080</code>（商城）</td></tr>
+    <tr><td>试算</td><td>JS 调团购试算接口，动态渲染价格和队伍</td><td>商品页价格固定 1.68 元，不调团购试算</td></tr>
+    <tr><td>下单</td><td>调团购锁单接口 → 显示支付弹窗</td><td>调商城下单接口 → 后端内部调团购锁单 → 返回支付宝表单</td></tr>
+    <tr><td>支付</td><td>模拟支付（点"支付完成"即调结算）</td><td>真实支付宝沙箱支付（表单自动提交到支付宝）</td></tr>
+    <tr><td>结算</td><td>前端调团购结算接口</td><td>支付宝回调 → 后端自动调团购结算 → 前端无需关心</td></tr>
+    <tr><td>支付完成后的行为</td><td>alert + 刷新页面</td><td>支付宝跳转回商城（return_url）</td></tr>
+  </tbody>
+  </table>
+
+  <h2>七、前端文件位置快速索引</h2>
+  <pre><code>团购前端（有 API 调用的真实版本）:
+  docs/dev-ops/nginx/html/login.html      简单登录页
+  docs/dev-ops/nginx/html/index.html      商品页★（内含试算/锁单/结算 JS）
+  docs/dev-ops/nginx/html/js/login.js     Cookie 读写 + 表单拦截
+  docs/dev-ops/nginx/html/js/index.js     getCookie、轮播图、倒计时、随机数
+  docs/dev-ops/nginx/html/css/index.css   手机端样式
+
+团购前端（纯 UI mock 版本，无后端交互）:
+  docs/ui/html/login.html
+  docs/ui/html/index.html
+
+商城前端:
+  s-pay-mall-ddd/docs/nginx/html/login.html   微信扫码登录页★
+  s-pay-mall-ddd/docs/nginx/html/index.html   商品页 + 支付宝下单★
+  s-pay-mall-ddd/docs/nginx/html/form.html    支付宝表单静态示例</code></pre>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：前端怎么和后端交互的？</strong><br>答：纯 HTML/CSS/JS，通过 Nginx 静态服务。团购前端直接调团购市场 HTTP 接口（试算→锁单→结算三步走），商城前端先微信扫码轮询登录，再调商城接口间接走团购锁单和支付宝支付。两套前端的 base URL 硬编码（127.0.0.1:8091 和 8080），真实部署时通过 Nginx 反向代理或环境变量注入。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="26-微服务架构全景总结.html">26-微服务架构全景总结</a> ｜ 下一页：<a href="28-商城微信登录全链路.html">28-商城微信登录全链路</a></p>
+</main>
+</body>
+</html>

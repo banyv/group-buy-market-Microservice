@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15-Redis全方位运用详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#dc2626;--soft:#fef2f2;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fef2f2 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fecaca}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>15｜Redis 全方位运用：5 种能力一个项目全用到</h1>
+    <p>这个项目把 Redis 当成了多面手：分布式锁、原子计数、BitSet 人群判断、发布订阅、缓存。不看不知道，一个 Redis 在项目里居然有 8 种不同的 key 模式。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>Redis 在这个项目里不是只做缓存，它扮演了 5 种角色：① 队伍坑位的"号码牌发放员"（AtomicLong 自增）；② 防止重复执行的"门锁"（分布式锁）；③ 人群标签的"开关阵列"（BitSet）；④ 配置变更的"广播喇叭"（Topic）；⑤ 数据查询的"临时备忘录"（缓存）。每种角色用的 Redis 数据结构和 key 设计都不一样。</p>
+  </section>
+
+  <h2>RedissonService 能力清单</h2>
+  <p><code>IRedisService</code>（接口）+ <code>RedissonService</code>（实现，<code>infrastructure/redis/RedissonService.java</code>）封装了所有 Redis 操作：</p>
+  <table>
+    <thead><tr><th>能力类别</th><th>方法</th><th>底层 Redisson API</th><th>项目哪里用</th></tr></thead>
+    <tbody>
+    <tr><td>字符串读写</td><td><code>setValue/getValue</code></td><td><code>RBucket</code></td><td><code>AbstractRepository.getFromCacheOrDb</code> 缓存活动/折扣配置</td></tr>
+    <tr><td>原子自增</td><td><code>incr/getAtomicLong</code></td><td><code>RAtomicLong</code></td><td><code>occupyTeamStock</code> 队伍坑位抢占、recovery 计数</td></tr>
+    <tr><td>分布式锁</td><td><code>getLock/setNx</code></td><td><code>RLock/RBucket.setIfAbsent</code></td><td>通知去重、库存恢复幂等、定时任务抢占</td></tr>
+    <tr><td>位图</td><td><code>getBitSet</code></td><td><code>RBitSet</code></td><td>人群标签判断 userId 是否在人群中</td></tr>
+    <tr><td>哈希映射</td><td><code>getIndexFromUserId</code></td><td>MD5 → BigInteger → mod</td><td>userId 转 BitSet 下标</td></tr>
+    <tr><td>发布订阅</td><td><code>getTopic</code>（在 Config 里直接用 RedissonClient）</td><td><code>RTopic</code></td><td>DCC 动态配置变更广播</td></tr>
+  </tbody>
+  </table>
+
+  <h2>8 种 Redis Key 模式全景</h2>
+  <table>
+    <thead><tr><th>Key 模式</th><th>用途</th><th>类型</th><th>生命周期</th></tr></thead>
+    <tbody>
+    <tr><td><code>group_buy_market_team_stock_key_{activityId}_{teamId}</code></td><td>队伍已抢坑位计数</td><td>AtomicLong</td><td>随团</td></tr>
+    <tr><td><code>..._recovery</code></td><td>退款/失败释放回来的坑位</td><td>AtomicLong</td><td>随团</td></tr>
+    <tr><td><code>..._{occupy}</code></td><td>每个坑位号的兜底锁</td><td>setNx</td><td>团有效时间+60分钟</td></tr>
+    <tr><td><code>refund_lock_{orderId}</code></td><td>退款库存恢复幂等锁</td><td>setNx</td><td>30 天</td></tr>
+    <tr><td><code>group_buy_market_notify_job_exec</code></td><td>通知补偿任务全局锁</td><td>RLock</td><td>任务执行期间</td></tr>
+    <tr><td><code>group_buy_market_timeout_refund_job_exec</code></td><td>超时退款任务全局锁</td><td>RLock</td><td>任务执行期间</td></tr>
+    <tr><td><code>notify_task_{taskId}</code></td><td>单任务通知去重锁</td><td>RLock</td><td>通知执行期间</td></tr>
+    <tr><td><code>{tagId}</code>（BitSet）</td><td>人群标签位图</td><td>RBitSet</td><td>持久</td></tr>
+    <tr><td><code>{cacheKey}</code>（活动/折扣）</td><td>活动配置缓存</td><td>RBucket</td><td>随 DCC 缓存开关</td></tr>
+  </tbody>
+  </table>
+
+  <h2>角色 1：队伍坑位抢占（AtomicLong 无锁化）</h2>
+  <p>参老团时，不用分布式锁串行排队，而是用 <code>redisService.incr(teamStockKey) + 1</code> 原子自增拿"号码牌"。Redis 单线程处理命令，incr 天然原子。判断逻辑：<code>occupy > target + recoveryCount</code> 则没坑了。不直接 decr 回去而是单独记 recoveryCount 的原因：发号器单调递增更安全。</p>
+
+  <h2>角色 2：分布式锁（4 个地方加锁）</h2>
+  <table>
+    <thead><tr><th>锁位置</th><th>锁粒度</th><th>实现方式</th><th>防什么</th></tr></thead>
+    <tbody>
+    <tr><td><code>TradePort.groupBuyNotify</code></td><td>单任务</td><td><code>tryLock(3,0,SECONDS)</code></td><td>多实例重复通知同一条任务</td></tr>
+    <tr><td><code>GroupBuyNotifyJob.exec</code></td><td>全局任务</td><td><code>tryLock</code> 固定 key</td><td>多实例同时扫任务表</td></tr>
+    <tr><td><code>TimeoutRefundJob</code></td><td>全局任务</td><td><code>tryLock</code> 固定 key</td><td>多实例同时扫超时订单</td></tr>
+    <tr><td><code>refund2AddRecovery</code></td><td>单订单</td><td><code>setNx</code> 30 天</td><td>MQ 重复消费导致恢复多次库存</td></tr>
+    <tr><td><code>occupyTeamStock</code> 兜底</td><td>单坑位号</td><td><code>setNx</code></td><td>特殊情况下同一坑位号被重复使用</td></tr>
+  </tbody>
+  </table>
+
+  <h2>角色 3：人群标签（BitSet）</h2>
+  <p>每个标签对应一个 <code>RBitSet</code>，key 就是 <code>tagId</code>。userId 通过 MD5 → BigInteger → mod(Integer.MAX_VALUE) 转成 bit 下标。判断时 <code>bitSet.get(index)</code> 查看该位是 0 还是 1。如果 BitSet 不存在（还没构建），默认返回 true（放行策略）。</p>
+
+  <h2>角色 4：DCC 配置变更（Topic 发布订阅）</h2>
+  <p><code>DCCController.update_config</code> 调用 <code>dccTopic.publish(new AttributeVO(key, value))</code> 把配置变更广播出去。所有订阅了这个 Topic 的服务实例都会收到消息，然后框架层更新 <code>@DCCValue</code> 注解的字段。</p>
+
+  <h2>角色 5：数据缓存（getFromCacheOrDb）</h2>
+  <p><code>AbstractRepository.getFromCacheOrDb</code> 提供了通用的缓存模板：先检查 DCC 缓存开关 → 开则查 Redis → 命中返回 → 未命中查 DB 并回写 Redis。这个模式把"要不要缓存、缓存多久、缓存挂了怎么办"都统一处理了。</p>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：Redis 在项目里承担哪些角色？</strong><br>答：五种角色——① AtomicLong 原子自增做队伍坑位抢占（无锁化）；② 分布式锁做任务调度去重和幂等（tryLock + setNx）；③ BitSet 做人群标签快速判断（O(1)）；④ Topic 发布订阅做 DCC 动态配置广播；⑤ RBucket 做活动配置缓存（带降级开关）。Key 设计上区分了业务计数、锁、缓存、标签四种前缀。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="14-多线程异步加载与线程池.html">14-多线程异步加载与线程池</a> ｜ 下一页：<a href="16-RabbitMQ消息队列详解.html">16-RabbitMQ消息队列详解</a></p>
+</main>
+</body>
+</html>

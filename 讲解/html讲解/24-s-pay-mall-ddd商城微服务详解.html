@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>24-s-pay-mall-ddd商城微服务详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#c2410c;--soft:#fff7ed;--warn:#fef2f2;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff7ed 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fed7aa}.warn{background:var(--warn);border-color:#fecaca}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>24｜s-pay-mall-ddd：支付商城微服务完整详解</h1>
+    <p>这个项目有两个微服务：团购市场（group-buy-market）管拼团规则，支付商城（s-pay-mall-ddd）管下单和支付。这一页把商城内部讲透——72 个文件、3 个 Controller、2 个 Job、2 个 MQ Listener、完整的下单→支付→成团链路。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>如果把两个微服务比作两个人：团购市场是"管规则的经理"——算价格、管队伍、宣布成团。支付商城是"收银员+门面"——接待用户、创建订单、调支付宝、通知发货。</p>
+    <p>商城自己不写团购逻辑，但它是用户的第一入口：微信扫码登录 → 选商品下单 → 如果是团购商品就调团购市场锁单 → 按团购价创建支付宝支付单 → 用户付款 → 支付宝回调 → 再调团购市场结算，同时自己推进订单状态。</p>
+  </section>
+
+  <h2>一、模块结构：也是 DDD 六模块</h2>
+  <table>
+    <thead><tr><th>模块</th><th>职责</th><th>典型文件</th></tr></thead>
+    <tbody>
+    <tr><td><code>s-pay-mall-ddd-api</code></td><td>接口合同 + DTO</td><td><code>IAuthService</code>、<code>IPayService</code>、<code>CreatePayRequestDTO</code>、<code>Response</code></td></tr>
+    <tr><td><code>s-pay-mall-ddd-app</code></td><td>启动 + 配置</td><td><code>Application.java</code>、<code>Retrofit2Config</code>、<code>AliPayConfig</code>、<code>GuavaConfig</code>、<code>ThreadPoolConfig</code></td></tr>
+    <tr><td><code>s-pay-mall-ddd-trigger</code></td><td>HTTP 入口 + Job + MQ Listener</td><td><code>LoginController</code>、<code>AliPayController</code>、<code>WeixinPortalController</code>、<code>NoPayNotifyOrderJob</code>、<code>TimeoutCloseOrderJob</code>、<code>OrderPaySuccessListener</code>、<code>TeamSuccessTopicListener</code></td></tr>
+    <tr><td><code>s-pay-mall-ddd-domain</code></td><td>三个子域：auth / goods / order</td><td><code>WeixinLoginService</code>、<code>AbstractOrderService</code>、<code>OrderService</code>、<code>GoodsService</code></td></tr>
+    <tr><td><code>s-pay-mall-ddd-infrastructure</code></td><td>DAO、Port、Gateway、MQ</td><td><code>IOrderDao</code>、<code>ProductPort</code>、<code>LoginPort</code>、<code>EventPublisher</code>、<code>IGroupBuyMarketService</code>（Retrofit2）</td></tr>
+    <tr><td><code>s-pay-mall-ddd-types</code></td><td>通用类型 + 微信公众号 SDK</td><td><code>ResponseCode</code>、<code>AppException</code>、<code>SignatureUtil</code>（微信签名校验）、<code>XmlUtil</code></td></tr>
+  </tbody>
+  </table>
+
+  <h2>二、启动配置：商城怎么开机</h2>
+  <p>商城跑在 <strong>8080</strong> 端口，团购市场跑在 <strong>8091</strong> 端口。两个服务通过 HTTP 和 MQ 通信。</p>
+
+  <h3>Application.java</h3>
+  <pre><code>@SpringBootApplication
+@Configurable
+@EnableScheduling
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class);
+    }
+}</code></pre>
+
+  <h3>6 个 Config 类</h3>
+  <table>
+    <thead><tr><th>Config 类</th><th>干什么</th><th>关键细节</th></tr></thead>
+    <tbody>
+    <tr><td><code>ThreadPoolConfig</code></td><td>创建业务线程池</td><td>核心 20，最大 50，队列 5000，CallerRunsPolicy。和团购市场一样的设计。</td></tr>
+    <tr><td><code>GuavaConfig</code></td><td>3 个 Bean：微信 accessToken 缓存（2 小时）、openid 缓存（1 小时）、EventBus</td><td>商城没用 Redis，全用 Guava 本地缓存！这是一个重要设计差异。</td></tr>
+    <tr><td><code>AliPayConfig</code></td><td>创建 AlipayClient Bean</td><td>对接支付宝沙箱环境（sandbox），用 RSA256 签名。app_id、私钥、公钥都在 yml 里。</td></tr>
+    <tr><td><code>Retrofit2Config</code></td><td>创建两个 Retrofit 客户端</td><td>一个调团购市场（baseUrl=127.0.0.1:8091），一个调微信 API（api.weixin.qq.com）。</td></tr>
+    <tr><td><code>AliPayConfigProperties</code></td><td>支付宝配置参数映射</td><td>app_id、merchant_private_key、alipay_public_key、gateway_url。</td></tr>
+    <tr><td><code>ThreadPoolConfigProperties</code></td><td>线程池配置参数映射</td><td>core-pool-size、max-pool-size 等从 yml 读取。</td></tr>
+  </tbody>
+  </table>
+
+  <h2>三、3 个 Controller：商城的对外接口</h2>
+
+  <h3>1. LoginController —— 微信扫码登录</h3>
+  <pre><code>@RestController @CrossOrigin("*")
+@RequestMapping("/api/v1/login/")
+public class LoginController implements IAuthService {
+
+    GET weixin_qrcode_ticket
+      -> 调微信 API 创建二维码 ticket → 返回 ticket 字符串给前端展示二维码
+
+    GET check_login?ticket=xxx
+      -> 查 Guava 缓存 openidToken 里有没有 ticket→openid 映射
+      -> 有则返回 openidToken（当 session token 用），没有则返回 null（用户还没扫码）
+}</code></pre>
+
+  <h3>2. AliPayController —— 下单 + 支付回调</h3>
+  <pre><code>@RestController @CrossOrigin("*")
+@RequestMapping("/api/v1/alipay/")
+public class AliPayController implements IPayService {
+
+    POST create_pay_order {userId, productId, teamId?, activityId?, marketType}
+      -> 组装 ShopCartEntity
+      -> 调 orderService.createOrder()
+      -> 返回支付宝支付表单 HTML（用户浏览器直接渲染支付页面）
+
+    POST alipay_notify_url（支付宝异步回调）
+      -> 验证签名 → 调 orderService.changeOrderPaySuccess(tradeNo, paymentTime)
+      -> 返回 "success" 给支付宝
+
+    POST group_buy_notify {teamId, outTradeNoList}
+      -> 团购市场成团后回调这个接口
+      -> 调 orderService.changeOrderMarketSettlement(outTradeNoList)
+}</code></pre>
+
+  <h3>3. WeixinPortalController —— 微信服务器回调</h3>
+  <pre><code>@RestController
+@RequestMapping("/api/v1/weixin/portal/")
+public class WeixinPortalController {
+
+    GET receive(微信服务器验证)
+      -> SHA-1 签名校验 → 返回 echostr（证明服务器是你的）
+
+    POST receive(微信事件推送，XML 格式)
+      -> 收到 SCAN 事件（用户扫码了）
+      -> 调 loginService.saveLoginState(ticket, openid)
+      -> 把 ticket→openid 写入 Guava 缓存
+      -> 返回 XML 模板消息
+}</code></pre>
+
+  <h2>四、下单全链路：6 步走完</h2>
+  <pre><code>1. 用户微信扫码 → openid 写 Guava 缓存
+2. 前端调 check_login?ticket=xxx → 拿到 openidToken
+3. 前端调 create_pay_order {userId=openidToken, productId, marketType=1}
+4. 商城 orderService.createOrder():
+   a. 查是否有已存在的未支付订单 → 有则直接返回支付链接
+   b. 查商品信息（ProductRPC mock 返回"测试商品 1.68 元"）
+   c. 生成 orderId（14 位随机数字），保存本地订单（status=CREATE）
+   d. 如果是 GROUP_BUY_MARKET → 调团购市场锁单 → 拿到 payPrice
+   e. 按 payPrice 创建支付宝预支付 → 拿到 payUrl → 订单变 PAY_WAIT
+5. 用户付款 → 支付宝回调 alipay_notify_url
+6. 验签通过 → orderService.changeOrderPaySuccess():
+   a. 如果是团购单 → 调团购市场 settlementMarketPayOrder
+   b. 发 MQ topic.order_pay_success
+   c. 订单变 PAY_SUCCESS</code></pre>
+
+  <h2>五、AbstractOrderService 源码：下单的模板方法</h2>
+  <pre><code>public abstract class AbstractOrderService implements IOrderService {
+
+    @Override
+    public PayOrderEntity createOrder(ShopCartEntity shopCartEntity) {
+        // 1. 查是否有未支付订单 → 有则返回已有 payUrl（防止重复下单）
+        PayOrderEntity unpaidOrder = repository.queryUnPayOrder(...);
+        if (unpaidOrder != null) return unpaidOrder;
+
+        // 2. 查是否有 CREATE 状态订单 → 有则按已有价格重创建支付
+        PayOrderEntity existOrder = repository.queryCreateStatusOrder(...);
+        if (existOrder != null) {
+            return doPrepayOrder(userId, productId, ..., existOrder.getPayAmount());
+        }
+
+        // 3. 全新下单：查商品
+        ProductEntity product = port.queryProductByProductId(productId);
+
+        // 4. 如果是团购订单，先调团购市场锁单
+        if (MarketTypeVO.GROUP_BUY_MARKET.equals(marketType)) {
+            MarketPayDiscountEntity discount = lockMarketPayOrder(...);
+            return doPrepayOrder(userId, productId, ..., discount);  // 用团购价
+        }
+
+        // 5. 普通订单，直接用商品原价
+        return doPrepayOrder(userId, productId, ..., product.getPrice());
+    }
+
+    // 抽象方法，留给子类实现
+    protected abstract MarketPayDiscountEntity lockMarketPayOrder(...);
+    protected abstract PayOrderEntity doPrepayOrder(...);
+}</code></pre>
+
+  <h2>六、ProductPort：商城调团购市场的桥梁</h2>
+  <pre><code>@Component
+public class ProductPort implements IProductPort {
+
+    @Resource private ProductRPC productRPC;           // 本地 mock（返回"测试商品 1.68"）
+    @Resource private IGroupBuyMarketService groupBuyMarketService;  // Retrofit2 → 团购市场
+
+    // 查商品
+    public ProductEntity queryProductByProductId(String productId) {
+        // 当前走本地 mock，真实项目应该调商品微服务
+        return productRPC.queryProductByProductId(productId);
+    }
+
+    // 调团购市场锁单
+    public MarketPayDiscountEntity lockMarketPayOrder(userId, teamId, activityId, productId, orderId) {
+        LockMarketPayOrderRequestDTO req = new LockMarketPayOrderRequestDTO();
+        req.setUserId(userId); req.setTeamId(teamId);
+        req.setActivityId(activityId); req.setGoodsId(productId);  // ← productId→goodsId 翻译
+        req.setSource(source); req.setChannel(chanel);
+        req.setOutTradeNo(orderId);  // ← 商城 orderId 作为团购 outTradeNo
+        req.setNotifyMQ();           // 成团通知走 MQ
+
+        Response<LockMarketPayOrderResponseDTO> resp = groupBuyMarketService.lockMarketPayOrder(req).execute().body();
+        // 把团购返回的价格转成 MarketPayDiscountEntity
+        return MarketPayDiscountEntity.builder()
+            .originalPrice(resp.getOriginalPrice())
+            .deductionPrice(resp.getDeductionPrice())
+            .payPrice(resp.getPayPrice()).build();
+    }
+
+    // 调团购市场结算
+    public void settlementMarketPayOrder(userId, orderId, orderTime) {
+        SettlementMarketPayOrderRequestDTO req = new SettlementMarketPayOrderRequestDTO();
+        req.setUserId(userId); req.setOutTradeNo(orderId); req.setOutTradeTime(orderTime);
+        groupBuyMarketService.settlementMarketPayOrder(req).execute();
+    }
+}</code></pre>
+
+  <h2>七、商城的 MQ 系统：一进一出</h2>
+  <p>商城有自己独立的 RabbitMQ 交换机（<code>s_pay_mall_exchange</code>），同时也监听团购市场的交换机（<code>group_buy_market_exchange</code>）。</p>
+  <pre><code>商城发出去的消息:
+  exchange: s_pay_mall_exchange
+  routing key: topic.order_pay_success
+  消息体: {"userId":"xxx", "tradeNo":"orderId"}
+  消费方: OrderPaySuccessListener → goodsService.changeOrderDealDone(发货)
+
+商城收进来的消息:
+  1. 来自团购市场 exchange: group_buy_market_exchange, routing key: topic.team_success
+     消费方: TeamSuccessTopicListener → orderService.changeOrderMarketSettlement(订单变 MARKET)
+
+  2. 来自商城自己 exchange: s_pay_mall_exchange, routing key: topic.order_pay_success
+     消费方: OrderPaySuccessListener → goodsService.changeOrderDealDone(订单变 DEAL_DONE)</code></pre>
+
+  <h2>八、2 个定时补偿 Job</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>NoPayNotifyOrderJob（每 30 分钟）</h3>
+      <p>扫描 <code>PAY_WAIT</code> 且超过 1 分钟的订单，主动调支付宝 TradeQuery 查到底有没有付款。如果有付款但没收到回调（支付宝回调可能丢），就手动推进订单状态。</p>
+      <p>这是"支付回调丢失"的补偿机制——不能只依赖支付宝通知，还要主动查询。</p>
+    </div>
+    <div class="card">
+      <h3>TimeoutCloseOrderJob（每 10 分钟）</h3>
+      <p>扫描 <code>PAY_WAIT</code> 且超过 30 分钟的订单，调用 <code>changeOrderClose</code> 关闭。和团购市场的 <code>TimeoutRefundJob</code> 形成互补——商城关单、团购释放坑位。</p>
+    </div>
+  </div>
+
+  <h2>九、pay_order 表的完整状态机</h2>
+  <pre><code>CREATE ──→ PAY_WAIT ──→ PAY_SUCCESS ──→ MARKET ──→ DEAL_DONE
+  (下单)    (等付款)     (钱到了)      (团购成团)  (发货完成)
+                │                          │
+                │ 超时 30 分钟             │ 非团购单直接跳到 DEAL_DONE
+                ↓                          ↓
+              CLOSE                    DEAL_DONE
+             (已关闭)</code></pre>
+  <p>团购订单比普通订单多一步 <code>MARKET</code>：个人付款成功 ≠ 团购完成，必须等到整团拼成，商城才认为这笔订单可以履约发货。</p>
+
+  <h2>十、商城和团购市场的完整交互时序</h2>
+  <pre><code>用户 → 商城 → 团购市场:
+
+[打开商品页]
+  商城（可选调团购试算，实际当前商城不走试算直接锁单）
+
+[参团下单]
+  商城 AliPayController.createPayOrder
+    → OrderService.createOrder
+    → ProductPort.lockMarketPayOrder(userId, teamId, activityId, productId, orderId)
+    → Retrofit2 HTTP POST → 团购 MarketTradeController.lockMarketPayOrder
+    → 团购返回 {orderId, originalPrice, deductionPrice, payPrice, teamId}
+    → 商城按 payPrice 创建支付宝预支付 → 订单变 PAY_WAIT
+
+[支付成功]
+  支付宝回调 → 商城 AliPayController.alipayNotify
+    → OrderService.changeOrderPaySuccess
+    → ProductPort.settlementMarketPayOrder(userId, orderId, orderTime)
+    → Retrofit2 HTTP POST → 团购 MarketTradeController.settlementMarketPayOrder
+    → 团购内部：子单 COMPLETE + 主单 completeCount+1 + 如果满员→notify_task+MQL
+    商城订单变 PAY_SUCCESS
+
+[成团通知]
+  团购 TradeTaskService/TradePort → EventPublisher → MQ group_buy_market_exchange/topic.team_success
+    → 商城 TeamSuccessTopicListener.listener(message)
+    → 解析 {"teamId":"xxx","outTradeNoList":["order001","order002"]}
+    → OrderService.changeOrderMarketSettlement(outTradeNoList)
+    → pay_order 批量变 MARKET
+    → 每个 outTradeNo 发 MQ topic.order_pay_success
+    → OrderPaySuccessListener → goodsService.changeOrderDealDone
+    → 订单变 DEAL_DONE（发货）</code></pre>
+
+  <h2>十一、商城和团购市场的设计差异总结</h2>
+  <table>
+    <thead><tr><th>对比</th><th>s-pay-mall-ddd（商城）</th><th>group-buy-market（团购）</th></tr></thead>
+    <tbody>
+    <tr><td>端口</td><td>8080</td><td>8091</td></tr>
+    <tr><td>缓存方案</td><td>Guava 本地缓存（无 Redis！）</td><td>Redisson Redis（分布式锁+BitSet+缓存+Topic）</td></tr>
+    <tr><td>MQ 交换机</td><td><code>s_pay_mall_exchange</code>（自己的）</td><td><code>group_buy_market_exchange</code>（自己的）</td></tr>
+    <tr><td>MQ 消费来自对方</td><td>消费 <code>topic.team_success</code>（团购发的）</td><td>不直接消费商城的 MQ</td></tr>
+    <tr><td>对外 HTTP 调用</td><td>Retrofit2 调团购锁单+结算</td><td>OkHttp POST 通知下游（通用回调）</td></tr>
+    <tr><td>支付对接</td><td>支付宝沙箱（AlipayClient SDK）</td><td>无（只接收"支付成功"事实）</td></tr>
+    <tr><td>登录</td><td>微信公众号扫码登录</td><td>无（由商城传入 userId）</td></tr>
+    <tr><td>定时任务</td><td>支付补偿查询（30分钟）+ 超时关单（10分钟）</td><td>通知补偿（每天0点）+ 超时退款（每分钟）</td></tr>
+    <tr><td>设计模式</td><td>模板方法（AbstractOrderService）、端口适配器</td><td>9 种（策略树、责任链、策略、枚举策略等）</td></tr>
+  </tbody>
+  </table>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：两个微服务怎么分工的？</strong><br>答：商城负责用户入口（登录、下单、支付宝支付、订单状态），团购市场负责营销规则（试算价格、锁单占坑、结算成团、通知下游）。商城通过 Retrofit2 HTTP 调团购锁单和结算，团购成团后通过 RabbitMQ 通知商城推进订单。两个服务各有独立的数据库、MQ 交换机、缓存策略（商城用 Guava 本地缓存，团购用 Redisson Redis）。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="23-扩展思路与进阶方案.html">23-扩展思路与进阶方案</a> ｜ 下一页：<a href="25-高并发场景与性能分析.html">25-高并发场景与性能分析</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16-RabbitMQ消息队列详解</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#ea580c;--soft:#fff7ed;--warn:#fef2f2;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#fff7ed 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#fed7aa}.warn{background:var(--warn);border-color:#fecaca}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>16｜RabbitMQ 消息队列：两条 Topic 串联三个服务</h1>
+    <p>团购市场用 RabbitMQ 发两类消息：成团成功通知商城、退款成功恢复库存。这一页把交换机、队列、路由 key、发布端、消费端全部讲清楚。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>MQ 就像一个邮局：交换机（Exchange）是邮局，队列（Queue）是邮箱，路由 key（Routing Key）是邮箱编号。<code>EventPublisher</code> 往邮局投递信件（发消息），<code>TopicListener</code> 定期检查自己的邮箱（消费消息）。这样生产者和消费者不需要知道对方在哪，完全解耦。</p>
+  </section>
+
+  <h2>MQ 整体架构图</h2>
+  <pre><code>                    交换机: group_buy_market_exchange (Topic类型, 持久化)
+                              |
+                +-------------+-------------+
+                |                           |
+    routing key: topic.team_success    routing key: topic.team_refund
+                |                           |
+    队列: ..._topic_team_success      队列: ..._topic_team_refund
+                |                           |
+    TeamSuccessTopicListener         RefundSuccessTopicListener
+     (记录日志)                       (恢复Redis锁单库存)</code></pre>
+
+  <h2>两条 Topic 的完整配置</h2>
+  <table>
+    <thead><tr><th>配置项</th><th>成团成功</th><th>退款成功</th></tr></thead>
+    <tbody>
+    <tr><td>交换机</td><td colspan="2"><code>group_buy_market_exchange</code>（共用）</td></tr>
+    <tr><td>routing key</td><td><code>topic.team_success</code></td><td><code>topic.team_refund</code></td></tr>
+    <tr><td>队列名</td><td><code>group_buy_market_queue_2_topic_team_success</code></td><td><code>group_buy_market_queue_2_topic_team_refund</code></td></tr>
+    <tr><td>消费者</td><td><code>TeamSuccessTopicListener</code></td><td><code>RefundSuccessTopicListener</code></td></tr>
+    <tr><td>消息内容</td><td><code>{"teamId":"xxx", "outTradeNoList":["order1","order2"]}</code></td><td><code>{"type":"unpaid_unlock","teamId":"xxx","orderId":"yyy"}</code></td></tr>
+    <tr><td>谁发</td><td><code>TradePort → EventPublisher</code></td><td><code>AbstractRefundOrderStrategy → TradeTaskService → EventPublisher</code></td></tr>
+    <tr><td>持久化</td><td colspan="2"><code>MessageDeliveryMode.PERSISTENT</code></td></tr>
+    <tr><td>prefetch</td><td colspan="2"><code>1</code>（每次只投递 1 条，公平分发）</td></tr>
+  </tbody>
+  </table>
+
+  <h2>EventPublisher —— 消息发送的唯一出口</h2>
+  <pre><code>@Component
+public class EventPublisher {
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Value("${spring.rabbitmq.config.producer.exchange}")
+    private String exchangeName;  // group_buy_market_exchange
+
+    public void publish(String routingKey, String message) {
+        rabbitTemplate.convertAndSend(exchangeName, routingKey, message, m -> {
+            m.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
+            return m;
+        });
+    }
+}</code></pre>
+  <p>关键点：消息设为 <code>PERSISTENT</code>（持久化到磁盘），RabbitMQ 重启后消息不会丢。</p>
+
+  <h2>两个 Listener 源码对比</h2>
+
+  <h3>RefundSuccessTopicListener —— 恢复库存（有实际业务逻辑）</h3>
+  <pre><code>@Component
+public class RefundSuccessTopicListener {
+    @Resource
+    private ITradeRefundOrderService tradeRefundOrderService;
+
+    @RabbitListener(
+        bindings = @QueueBinding(
+            value = @Queue(value = "${spring.rabbitmq.config.producer.topic_team_refund.queue}"),
+            exchange = @Exchange(value = "${spring.rabbitmq.config.producer.exchange}", type = ExchangeTypes.TOPIC),
+            key = "${spring.rabbitmq.config.producer.topic_team_refund.routing_key}"
+        )
+    )
+    public void listener(String message) {
+        log.info("接收消息（退单成功）- 恢复拼团队伍锁单量:{}", message);
+        TeamRefundSuccess teamRefundSuccess = JSON.parseObject(message, TeamRefundSuccess.class);
+        try {
+            tradeRefundOrderService.restoreTeamLockStock(teamRefundSuccess);
+        } catch (Exception e) {
+            log.info("接收消息（退单成功）- 恢复拼团队伍锁单量失败:{}", message, e);
+            throw new RuntimeException(e);  // 抛异常，MQ 会自动重试
+        }
+    }
+}</code></pre>
+
+  <h3>TeamSuccessTopicListener —— 成团通知（当前只打日志）</h3>
+  <pre><code>@Component
+public class TeamSuccessTopicListener {
+    @RabbitListener(
+        bindings = @QueueBinding(
+            value = @Queue(value = "${spring.rabbitmq.config.producer.topic_team_success.queue}"),
+            exchange = @Exchange(value = "${spring.rabbitmq.config.producer.exchange}", type = ExchangeTypes.TOPIC),
+            key = "${spring.rabbitmq.config.producer.topic_team_success.routing_key}"
+        )
+    )
+    public void listener(String message) {
+        log.info("接收消息（组队成功）:{}", message);
+        // 当前只记录日志。真实项目中应调商城接口推进订单状态
+    }
+}</code></pre>
+  <p>注意：两个 Listener 都用了 <code>@QueueBinding</code> 注解方式声明队列，这就是为什么 <code>RabbitMQConfig</code> 的 <code>@Configuration</code> 被注释了——框架根据 <code>@RabbitListener</code> 自动创建队列和绑定。</p>
+
+  <h2>MQ 在这个项目里的 4 个设计要点</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 为什么不直接用 HTTP 同步通知</h3>
+      <p>MQ 异步解耦：发送方不需要知道谁消费、消费方是否在线。退款恢复库存不需要实时性，用 MQ 更合适。而且 MQ 自带重试，消费失败自动重新投递。</p>
+    </div>
+    <div class="card">
+      <h3>2. 为什么消息要持久化</h3>
+      <p><code>PERSISTENT</code> 模式把消息写入磁盘。RabbitMQ 重启后消息还在。对于退款恢复库存这种关键操作，消息不能丢。</p>
+    </div>
+    <div class="card">
+      <h3>3. 为什么 prefetch=1</h3>
+      <p>每次只投递 1 条消息给消费者。如果消费者处理慢，消息不会全堆在消费者内存里，而是留在 RabbitMQ 队列中。这样多个消费者可以公平分配。</p>
+    </div>
+    <div class="card">
+      <h3>4. 为什么消费失败要抛异常</h3>
+      <p>Spring RabbitMQ 默认是自动 ack。如果 listener 抛异常，消息不会被 ack，RabbitMQ 会重新投递。配合分布式锁（refund2AddRecovery 的 setNx），重复消费不会重复恢复库存。</p>
+    </div>
+  </div>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：MQ 在项目里怎么用的？</strong><br>答：一个 Topic 交换机、两条路由 key，分别对应成团通知和退款恢复库存。发送端通过 <code>EventPublisher</code> 发持久化消息，消费端通过 <code>@RabbitListener</code> 监听。prefetch=1 公平分发，消费异常抛异常让 MQ 重试，配合分布式锁保证幂等。退款场景的三层最终一致性（本地消息表 + 分布式锁 + MQ 重试）是一个标准方案。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="15-Redis全方位运用详解.html">15-Redis全方位运用详解</a> ｜ 下一页：<a href="17-数据库完整设计文档.html">17-数据库完整设计文档</a></p>
+</main>
+</body>
+</html>

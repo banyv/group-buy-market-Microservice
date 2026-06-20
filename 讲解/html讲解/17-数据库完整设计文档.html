@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17-数据库完整设计文档</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#0f766e;--soft:#ecfdf5;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#ecfdf5 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bbf7d0}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>17｜数据库完整设计文档：11 张表怎么配合业务</h1>
+    <p>11-MyBatis表和SQL全景讲了 SQL 怎么执行，这一页从设计视角讲：每张表为什么这样设计、表之间怎么关联、索引怎么规划。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>数据库设计不只是"建表写字段"。你要回答三个问题：① 这张表记录的是配置、事实、还是任务？② 状态字段怎么流转？③ 表之间怎么关联？能回答这三个问题，就是一个合格的数据库设计。</p>
+  </section>
+
+  <h2>11 张表按数据性质分类</h2>
+  <table>
+    <thead><tr><th>分类</th><th>表名</th><th>记录的是</th><th>变更频率</th></tr></thead>
+    <tbody>
+    <tr><td rowspan="4">配置类</td><td><code>sku</code></td><td>商品信息（名称、原价）</td><td>低</td></tr>
+    <tr><td><code>group_buy_activity</code></td><td>活动配置（时间、目标人数、折扣关联）</td><td>中</td></tr>
+    <tr><td><code>group_buy_discount</code></td><td>折扣规则（满减/直减/折扣/N元购 表达式）</td><td>中</td></tr>
+    <tr><td><code>sc_sku_activity</code></td><td>渠道→商品→活动 映射关系</td><td>低</td></tr>
+    <tr><td rowspan="2">事实类</td><td><code>group_buy_order</code></td><td>拼团队伍事实（进度、状态）</td><td>高</td></tr>
+    <tr><td><code>group_buy_order_list</code></td><td>个人参与事实（锁单、支付、退款）</td><td>高</td></tr>
+    <tr><td rowspan="1">任务类</td><td><code>notify_task</code></td><td>通知任务（待发、重试、成功、失败）</td><td>高</td></tr>
+    <tr><td rowspan="3">人群类</td><td><code>crowd_tags</code></td><td>人群标签主表</td><td>低</td></tr>
+    <tr><td><code>crowd_tags_detail</code></td><td>人群标签明细（谁属于这个标签）</td><td>中</td></tr>
+    <tr><td><code>crowd_tags_job</code></td><td>人群标签计算任务</td><td>低</td></tr>
+    <tr><td rowspan="1">商城</td><td><code>pay_order</code></td><td>商城支付订单（在 s-pay-mall-ddd 中）</td><td>高</td></tr>
+  </tbody>
+  </table>
+
+  <h2>核心表关系图（ER 简化版）</h2>
+  <pre><code>sc_sku_activity ──(activity_id)──> group_buy_activity ──(discount_id)──> group_buy_discount
+                                         |
+                                    (activity_id)
+                                         |
+                              group_buy_order (主表，一个团一条)
+                                   |
+                              (team_id)
+                                   |
+                           group_buy_order_list (子表，每人一条)
+                                   |
+                              (out_trade_no)
+                                   |
+                               pay_order (商城表)
+
+crowd_tags ──(tag_id)──> crowd_tags_detail ──(user_id)──> Redis BitSet
+     |
+  (tag_id)
+     |
+crowd_tags_job
+
+notify_task (独立表，通过 team_id 关联到 group_buy_order)</code></pre>
+
+  <h2>4 个关键设计决策</h2>
+
+  <h3>决策 1：为什么主表和子表要拆成两张</h3>
+  <p><code>group_buy_order</code> 管团（一支队伍的目标人数、锁单数、完成数），<code>group_buy_order_list</code> 管人（谁参与了、外部订单号、个人状态）。拆开后：更新队伍进度只锁一行（主表），查个人订单只查子表。如果合成一张表，每次查"这个团有多少人完成了"要扫描所有参与者的行，效率很差。这是经典的"一对多"关系设计。</p>
+
+  <h3>决策 2：为什么 sc_sku_activity 要多一张映射表</h3>
+  <p>同一个商品从不同渠道进来，可能对应不同活动。如果直接放活动表里，要冗余很多行。拆出映射表让活动和渠道解耦：活动只管"我有什么规则"，映射表管"谁可以用什么活动"。这也是为什么试算时前端传 activityId 不完全可信——后端必须通过 source+channel+goodsId 重新路由一次。</p>
+
+  <h3>决策 3：为什么订单表要冗余价格</h3>
+  <p>group_buy_order 和 group_buy_order_list 都存了 original_price、deduction_price、pay_price。这是故意的——订单是历史事实，商品原价可能明天就改了，但用户下单时的价格不能变。这就是"订单快照"思想：下单时锁定一切数据。</p>
+
+  <h3>决策 4：为什么 notify_task 要独立成表</h3>
+  <p>通知不只是"成团后发一次"就完了。它有自己的生命周期（待执行→成功/重试→最终失败），需要独立的状态管理、补偿扫描、重试次数控制。如果通知信息塞在订单表里，表会越来越宽，而且补偿查询要扫全表。独立出来后，补偿 SQL 只查 <code>notify_status in (0,2) limit 50</code>，干净高效。</p>
+
+  <h2>索引设计建议</h2>
+  <table>
+    <thead><tr><th>表</th><th>建议索引</th><th>原因</th></tr></thead>
+    <tbody>
+    <tr><td><code>group_buy_order</code></td><td><code>team_id</code>（唯一）、<code>activity_id</code></td><td>锁单/结算/退款都按 team_id 更新；活动统计按 activity_id</td></tr>
+    <tr><td><code>group_buy_order_list</code></td><td><code>out_trade_no + user_id</code>（联合唯一）、<code>biz_id</code>（唯一）、<code>team_id</code>、<code>activity_id + user_id</code></td><td>幂等查询、限购计数、成团查外部单号</td></tr>
+    <tr><td><code>notify_task</code></td><td><code>notify_status</code>、<code>uuid</code>（唯一）</td><td>补偿扫描靠 status；防重复任务靠 uuid</td></tr>
+    <tr><td><code>sc_sku_activity</code></td><td><code>source + channel + goods_id</code>（联合）</td><td>首页试算的主查询条件</td></tr>
+    <tr><td><code>crowd_tags_detail</code></td><td><code>tag_id + user_id</code>（联合）</td><td>查某人是否在某个标签</td></tr>
+  </tbody>
+  </table>
+
+  <h2>关键字段的并发保护作用</h2>
+  <table>
+    <thead><tr><th>条件</th><th>出现位置</th><th>防什么</th></tr></thead>
+    <tbody>
+    <tr><td><code>lock_count < target_count</code></td><td><code>updateAddLockCount</code></td><td>并发参团超出目标人数（MySQL 行锁）</td></tr>
+    <tr><td><code>complete_count < target_count</code></td><td><code>updateAddCompleteCount</code></td><td>支付回调重复导致完成数超限</td></tr>
+    <tr><td><code>status = 0</code></td><td>子单 <code>updateOrderStatus2COMPLETE</code></td><td>支付宝重复回调重复结算</td></tr>
+    <tr><td><code>biz_id</code> 唯一约束</td><td>子单 <code>insert</code></td><td>用户超限购还继续插入（唯一索引兜底）</td></tr>
+    <tr><td><code>out_trade_no + user_id</code> 唯一</td><td>子单 <code>insert</code></td><td>同一笔商城订单重复锁单</td></tr>
+  </tbody>
+  </table>
+
+  <h2>面试速记</h2>
+  <div class="card soft">
+    <p><strong>问：团购数据库怎么设计的？</strong><br>答：11 张表分四类——配置（活动/折扣/商品/映射）、事实（主表+子表，一对多）、任务（通知任务独立生命周期）、人群（标签+明细+任务）。核心设计决策：主表管团进度、子表管人订单，用 team_id 关联；订单冗余价格做快照；notify_task 独立成表支持补偿扫描；SQL 条件（lock_count < target、status=旧状态、biz_id 唯一索引）都是并发防线。</p>
+  </div>
+
+  <p class="footer">上一页：<a href="16-RabbitMQ消息队列详解.html">16-RabbitMQ消息队列详解</a> ｜ 下一页：<a href="18-设计模式全景总结.html">18-设计模式全景总结</a></p>
+</main>
+</body>
+</html>

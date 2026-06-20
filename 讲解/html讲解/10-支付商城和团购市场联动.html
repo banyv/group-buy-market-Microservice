@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10-支付商城和团购市场联动</title>
+  <style>
+    :root{--bg:#f6f8fb;--panel:#fff;--ink:#1f2937;--muted:#64748b;--line:#d8e0ea;--accent:#2563eb;--soft:#eff6ff;--warn:#fff7ed;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.82}
+    .page{max-width:1180px;margin:0 auto;padding:32px 20px 56px} header{background:linear-gradient(135deg,#fff 0%,#eff6ff 100%);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:22px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.25} h2{margin:34px 0 14px;font-size:22px;border-left:5px solid var(--accent);padding-left:10px} h3{margin:22px 0 8px;font-size:18px}
+    p{margin:8px 0} a{color:var(--accent);text-decoration:none;font-weight:650} a:hover{text-decoration:underline}
+    code{font-family:Consolas,"JetBrains Mono",monospace;background:#eef2f7;padding:2px 5px;border-radius:4px;color:#0f172a}
+    pre{overflow-x:auto;background:var(--code);color:#e5e7eb;padding:16px;border-radius:8px;line-height:1.65}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}.soft{background:var(--soft);border-color:#bfdbfe}.warn{background:var(--warn);border-color:#fed7aa}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)} th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top} th{background:#f1f5f9;text-align:left}
+    .nav{color:var(--muted);font-size:14px;margin-bottom:14px}.footer{margin-top:34px;color:var(--muted);font-size:14px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <div class="nav"><a href="00-学习路线总览.html">返回总览</a></div>
+  <header>
+    <h1>10｜支付商城和团购市场：两个服务怎么联动</h1>
+    <p>这页把 <code>s-pay-mall-ddd</code> 和 <code>group-buy-market</code> 串起来讲。一个负责商城下单支付，一个负责团购规则和成团。</p>
+  </header>
+
+  <section class="card soft">
+    <h2>大白话先讲透</h2>
+    <p>商城像门店，团购市场像总部规则引擎。用户在商城下单，商城先问团购市场：“这个人参加这个团，能不能锁一个坑？优惠后多少钱？”用户支付成功后，商城再告诉团购市场：“这笔外部订单已经付款了，你去结算拼团吧。”拼团成功后，团购市场反过来通知商城：“这批订单成团了，你可以把商城订单推进到市场结算状态。”</p>
+  </section>
+
+  <h2>两个服务各负责什么</h2>
+  <table>
+    <thead>
+    <tr><th>服务</th><th>职责</th><th>关键代码</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>s-pay-mall-ddd</code></td>
+      <td>商品下单、支付宝预支付、支付宝回调、商城订单状态。</td>
+      <td><code>AliPayController</code>、<code>OrderService</code>、<code>ProductPort</code>、<code>pay_order_mapper.xml</code></td>
+    </tr>
+    <tr>
+      <td><code>group-buy-market</code></td>
+      <td>团购试算、锁单、结算、成团通知、退款。</td>
+      <td><code>MarketTradeController</code>、<code>TradeLockOrderService</code>、<code>TradeSettlementOrderService</code></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>第一段：商城创建支付单</h2>
+  <pre><code>AliPayController.createPayOrder()
+  -> orderService.createOrder(ShopCartEntity)
+  -> AbstractOrderService.createOrder()
+      1. 查是否已有未支付订单
+      2. 没有则查商品
+      3. 保存商城本地订单 pay_order
+      4. 如果是团购订单，调用团购市场锁单
+      5. 用锁单返回的 payPrice 创建支付宝预支付
+      6. 更新 pay_order 的 pay_url / PAY_WAIT / 优惠信息</code></pre>
+  <p>重点：商城先保存自己的订单，再去团购市场锁单。商城订单号 <code>orderId</code> 会作为团购市场的 <code>outTradeNo</code>。</p>
+
+  <h2>ProductPort：商城调用团购市场的出口</h2>
+  <p><code>ProductPort.lockMarketPayOrder</code> 会组装团购锁单请求：</p>
+  <pre><code>requestDTO.setUserId(userId);
+requestDTO.setTeamId(teamId);
+requestDTO.setGoodsId(productId);
+requestDTO.setActivityId(activityId);
+requestDTO.setSource(source);
+requestDTO.setChannel(chanel);
+requestDTO.setOutTradeNo(orderId);
+requestDTO.setNotifyMQ();</code></pre>
+  <p>这里有几个关键点：</p>
+  <ol>
+    <li><code>productId</code> 到团购市场里叫 <code>goodsId</code>。</li>
+    <li><code>orderId</code> 到团购市场里叫 <code>outTradeNo</code>，也就是外部交易单号。</li>
+    <li>当前代码调用 <code>setNotifyMQ()</code>，表示成团通知走 MQ。</li>
+  </ol>
+
+  <h2>IGroupBuyMarketService：Retrofit 接口</h2>
+  <pre><code>@POST("api/v1/gbm/trade/lock_market_pay_order")
+Call&lt;Response&lt;LockMarketPayOrderResponseDTO&gt;&gt; lockMarketPayOrder(...)
+
+@POST("api/v1/gbm/trade/settlement_market_pay_order")
+Call&lt;Response&lt;SettlementMarketPayOrderResponseDTO&gt;&gt; settlementMarketPayOrder(...)</code></pre>
+  <p>大白话：商城不是直接调用团购 Java 类，而是通过 HTTP 调团购服务接口。<code>IGroupBuyMarketService</code> 是 Retrofit 帮你声明 HTTP 调用的接口。</p>
+
+  <h3>Retrofit2Config：Retrofit 客户端怎么创建</h3>
+  <p><code>Retrofit2Config</code>（<code>s-pay-mall-ddd/s-pay-mall-ddd-app/.../config/Retrofit2Config.java</code>）负责创建 Retrofit 客户端：</p>
+  <pre><code>@Configuration
+public class Retrofit2Config {
+
+    @Value("${app.config.group-buy-market.api-url}")  // 团购市场的基础 URL
+    private String groupBuyMarketApiUrl;
+
+    @Bean
+    public IGroupBuyMarketService groupBuyMarketService() {
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(groupBuyMarketApiUrl)                // 团购市场地址
+                .addConverterFactory(JacksonConverterFactory.create())  // JSON 序列化
+                .build();
+        return retrofit.create(IGroupBuyMarketService.class);  // 动态代理生成 HTTP 实现
+    }
+
+    @Bean
+    public IWeixinApiService weixinApiService() {
+        // 同样方式创建微信 API 的 Retrofit 客户端
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("https://api.weixin.qq.com/")
+                .addConverterFactory(JacksonConverterFactory.create()).build();
+        return retrofit.create(IWeixinApiService.class);
+    }
+}</code></pre>
+  <p>Retrofit 的核心机制：你只定义接口 + 注解，Retrofit 用 Java 动态代理在运行时生成实现类，实际发出的就是 HTTP 请求。<code>baseUrl</code> 配置在 yml 里，这样换环境不需要改代码。</p>
+
+  <h2>第二段：支付宝回调商城</h2>
+  <pre><code>AliPayController.payNotify()
+  1. 判断 trade_status 是否 TRADE_SUCCESS
+  2. 收集支付宝回调参数
+  3. 验签
+  4. 取 out_trade_no 作为商城 orderId
+  5. orderService.changeOrderPaySuccess(orderId, payTime)</code></pre>
+  <p>如果这是一笔团购订单，<code>OrderService.changeOrderPaySuccess</code> 做两件事：</p>
+  <ol>
+    <li>商城本地订单改成支付成功相关状态。</li>
+    <li>调用 <code>port.settlementMarketPayOrder(userId, orderId, payTime)</code> 通知团购市场结算。</li>
+  </ol>
+
+  <h2>第三段：团购市场结算</h2>
+  <p>商城调用团购市场结算接口后，团购市场会走：</p>
+  <pre><code>MarketTradeController.settlementMarketPayOrder()
+  -> TradeSettlementOrderService
+  -> 结算责任链
+  -> TradeRepository.settlementMarketPayOrder()
+      -> group_buy_order_list status 0 -> 1
+      -> group_buy_order complete_count + 1
+      -> 如果满员，插入 notify_task</code></pre>
+  <p>这一步是把“商城已经收到钱”同步给团购市场，让团购市场把个人子单从锁单变成完成。</p>
+
+  <h2>第四段：成团后通知商城</h2>
+  <p>当最后一人支付完成，团购市场会生成通知任务。因为商城传的是 MQ 通知，所以后续会：</p>
+  <pre><code>TradeTaskService
+  -> TradePort
+  -> EventPublisher.publish(topic_team_success, parameterJson)
+  -> 商城 TeamSuccessTopicListener.listener(message)
+  -> orderService.changeOrderMarketSettlement(outTradeNoList)
+  -> pay_order status = MARKET</code></pre>
+  <p><code>outTradeNoList</code> 其实就是商城订单号列表。团购市场把成团的所有外部订单号发回商城，商城据此批量更新自己的 <code>pay_order</code>。</p>
+
+  <h3>MQ 通知的两端代码</h3>
+  <div class="grid">
+    <div class="card">
+      <h3>发消息端：团购市场</h3>
+      <pre><code>// TradePort 里，notifyType == MQ 时：
+String routingKey = notifyTask.getNotifyMq();
+String msg = notifyTask.getParameterJson();
+eventPublisher.publish(routingKey, msg);</code></pre>
+      <p>消息内容：<code>{"teamId":"xxx","outTradeNoList":["order001","order002"]}</code></p>
+      <p>routingKey 由商城在锁单时通过 <code>NotifyConfigVO</code> 传过来。</p>
+    </div>
+    <div class="card">
+      <h3>收消息端：商城</h3>
+      <pre><code>// 商城 TeamSuccessTopicListener
+@RabbitListener(queues = "${...team_success.queue}")
+public void listener(String message) {
+    // 解析 teamId + outTradeNoList
+    // 调用 orderService.changeOrderMarketSettlement
+}</code></pre>
+      <p>商城按 outTradeNoList 批量把 pay_order 改成 MARKET。</p>
+    </div>
+  </div>
+
+  <h2>商城订单状态怎么走</h2>
+  <table>
+    <thead>
+    <tr><th>状态</th><th>触发点</th><th>含义</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>CREATE</code></td>
+      <td>商城本地订单创建。</td>
+      <td>订单有了，但还没创建支付单。</td>
+    </tr>
+    <tr>
+      <td><code>PAY_WAIT</code></td>
+      <td>支付宝预支付创建成功。</td>
+      <td>等待用户付款。</td>
+    </tr>
+    <tr>
+      <td><code>PAY_SUCCESS</code></td>
+      <td>支付宝回调成功。</td>
+      <td>商城确认钱到了。</td>
+    </tr>
+    <tr>
+      <td><code>MARKET</code></td>
+      <td>收到团购成团通知。</td>
+      <td>团购市场也完成了结算。</td>
+    </tr>
+    <tr>
+      <td><code>DEAL_DONE</code></td>
+      <td>后续发货/履约完成。</td>
+      <td>交易最终完成。</td>
+    </tr>
+    <tr>
+      <td><code>CLOSE</code></td>
+      <td>超时未支付关单。</td>
+      <td>订单关闭。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>如果调用失败怎么办</h2>
+  <section class="card warn">
+    <p><strong>锁单失败：</strong><code>ProductPort.lockMarketPayOrder</code> 当前 catch 异常后返回 null。这样商城会按无营销优惠继续创建预支付，这个点在真实生产里通常要更严格处理，避免团购单没锁成功还继续卖团购价。</p>
+    <p><strong>结算失败：</strong><code>ProductPort.settlementMarketPayOrder</code> catch 后记录日志。代码注释里也提到真实公司会加 job 补偿，检查支付成功但团购未结算的订单。</p>
+    <p><strong>成团通知失败：</strong>团购市场有 <code>notify_task</code> 任务表和定时补偿，商城 MQ 消费失败也会由 MQ 重试。</p>
+  </section>
+
+  <h2>一条完整联动故事</h2>
+  <pre><code>用户点团购下单
+  -> 商城创建 pay_order(CREATE)
+  -> 商城调团购锁单，团购写 group_buy_order_list(CREATE)
+  -> 商城按团购 payPrice 创建支付宝支付单
+  -> pay_order 变 PAY_WAIT
+
+用户付款
+  -> 支付宝回调商城
+  -> pay_order 变 PAY_SUCCESS
+  -> 商城调团购结算
+  -> group_buy_order_list 变 COMPLETE
+  -> group_buy_order complete_count + 1
+
+如果团满
+  -> 团购写 notify_task
+  -> 发 MQ 给商城
+  -> 商城消费成团消息
+  -> pay_order 变 MARKET</code></pre>
+
+  <section class="card warn">
+    <h2>容易误解的点</h2>
+    <p><strong>1. 商城订单号就是团购 outTradeNo。</strong> 两边字段名不同，但业务上是同一个外部单号。</p>
+    <p><strong>2. 支付成功不等于成团。</strong> 支付成功只代表某个人付了钱；成团要看整个队伍人数。</p>
+    <p><strong>3. 团购市场不负责支付宝。</strong> 支付能力在商城，团购市场只接收“支付成功”这个事实。</p>
+    <p><strong>4. 成团通知是团购反向通知商城。</strong> 前面是商城调用团购，成团后是团购通知商城。</p>
+  </section>
+
+  <h2>深度补充：为什么商城不自己算团购价</h2>
+  <p>商城当然也可以自己写优惠逻辑，但那样团购规则就散在商城里了。以后另一个业务也想接团购，就要复制一套逻辑。这个项目把团购市场单独做成服务，就是让“营销规则”成为独立能力。</p>
+  <p>商城只关心：我要卖这个商品，用户想参加团购，你告诉我能不能锁单、优惠后多少钱。至于活动怎么匹配、折扣怎么算、人群怎么判断，全部交给团购市场。</p>
+
+  <h2>深度补充：为什么先保存商城订单再锁团购单</h2>
+  <p>商城先生成自己的 <code>orderId</code>，再把它作为团购的 <code>outTradeNo</code>。这样两个服务有了稳定关联键。如果先调团购锁单，但商城订单还没生成，团购市场就不知道外部单号是什么，后面支付回调和结算会很难对上。</p>
+  <p>顺序可以理解为：</p>
+  <pre><code>商城先造一个“外部单号”
+  -> 拿这个单号去团购市场占坑
+  -> 支付成功后仍然用这个单号通知团购结算
+  -> 成团后团购也用这个单号列表通知商城</code></pre>
+
+  <h2>深度补充：两个服务之间的数据翻译</h2>
+  <table>
+    <thead>
+    <tr><th>商城字段</th><th>团购字段</th><th>含义</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td><code>productId</code></td>
+      <td><code>goodsId</code></td>
+      <td>商品 ID，只是两个服务命名不同。</td>
+    </tr>
+    <tr>
+      <td><code>orderId</code></td>
+      <td><code>outTradeNo</code></td>
+      <td>商城外部订单号，团购用它做幂等和结算关联。</td>
+    </tr>
+    <tr>
+      <td><code>marketType</code></td>
+      <td>无直接同名</td>
+      <td>商城判断是否走团购市场。</td>
+    </tr>
+    <tr>
+      <td><code>payAmount</code></td>
+      <td><code>payPrice</code></td>
+      <td>用户最终要支付的钱。</td>
+    </tr>
+    <tr>
+      <td><code>marketDeductionAmount</code></td>
+      <td><code>deductionPrice</code></td>
+      <td>营销优惠金额。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：跨服务调用失败的真实处理</h2>
+  <p>当前 <code>ProductPort</code> 对锁单和结算失败主要是记录日志，有些地方返回 null。教学项目可以这样简化，但真实生产会更谨慎。</p>
+  <table>
+    <thead>
+    <tr><th>失败点</th><th>当前代码</th><th>真实项目建议</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>锁单失败</td>
+      <td>catch 后返回 null。</td>
+      <td>如果用户选择的是团购，应明确失败，不应悄悄按普通价或错误价继续。</td>
+    </tr>
+    <tr>
+      <td>结算失败</td>
+      <td>catch 后记录日志。</td>
+      <td>增加补偿任务，扫描支付成功但团购未结算的订单。</td>
+    </tr>
+    <tr>
+      <td>成团 MQ 消费失败</td>
+      <td>抛异常，让 MQ 重试。</td>
+      <td>消费者做幂等，避免重复把订单推进多次。</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>深度补充：为什么支付成功不直接发货</h2>
+  <p>普通商品支付成功后可以发货，但团购商品不行。团购订单支付成功，只代表“你这个人付款了”；还要等队伍其他人也付款，团真正成了，商城才应该进入后续履约。</p>
+  <p>所以商城状态里有 <code>PAY_SUCCESS</code> 和 <code>MARKET</code> 两个阶段：</p>
+  <ul>
+    <li><code>PAY_SUCCESS</code>：钱到了。</li>
+    <li><code>MARKET</code>：团购市场确认成团了。</li>
+  </ul>
+  <p>这两个状态分开，业务才不会把“个人付款成功”误当成“团购交易完成”。</p>
+
+  <h2>深度补充：两服务一致性怎么保证</h2>
+  <p>这里没有分布式事务。它靠的是幂等、状态机、补偿、消息最终一致。</p>
+  <pre><code>商城 -> 团购锁单:
+  outTradeNo 保证幂等
+
+商城 -> 团购结算:
+  group_buy_order_list status=0 条件更新防重复
+
+团购 -> 商城成团通知:
+  notify_task 任务表补偿
+  MQ 消费失败可重试
+  商城按 outTradeNoList 更新状态</code></pre>
+  <p>真实微服务里，能不用分布式事务就尽量不用。用本地事务保证本服务内部一致，再用消息和补偿保证跨服务最终一致，这是更常见的做法。</p>
+
+  <h2>代码定位：商城和团购市场联动涉及哪些文件</h2>
+  <p>这一页同时涉及两个服务：商城服务在 <code>s-pay-mall-ddd</code>，团购市场在 <code>group-buy-market-*</code>。讲的时候要把“谁调用谁”说清楚。</p>
+  <table>
+    <thead>
+    <tr><th>服务</th><th>文件</th><th>看哪部分代码</th><th>大白话讲解</th></tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-domain/src/main/java/cn/bugstack/domain/order/service/AbstractOrderService.java</code></td>
+      <td>创建订单时判断 <code>MarketTypeVO.GROUP_BUY_MARKET</code>，然后调用抽象方法 <code>lockMarketPayOrder</code>。</td>
+      <td>商城发现这是团购订单，就不能只按普通价格下单，要先去团购市场锁一个团购坑位。</td>
+    </tr>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-domain/src/main/java/cn/bugstack/domain/order/service/OrderService.java</code></td>
+      <td><code>lockMarketPayOrder</code> 委托给 <code>port.lockMarketPayOrder</code>；支付成功后如果是团购单，调用 <code>port.settlementMarketPayOrder</code>。</td>
+      <td>商城领域层不直接写 HTTP，而是通过端口调用外部团购市场。</td>
+    </tr>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-domain/src/main/java/cn/bugstack/domain/order/adapter/port/IProductPort.java</code></td>
+      <td><code>lockMarketPayOrder</code>、<code>settlementMarketPayOrder</code>。</td>
+      <td>这是商城领域层需要的外部能力：锁团购单、通知团购结算。</td>
+    </tr>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-infrastructure/src/main/java/cn/bugstack/infrastructure/adapter/port/ProductPort.java</code></td>
+      <td><code>lockMarketPayOrder</code> 组装团购锁单请求；<code>settlementMarketPayOrder</code> 组装团购结算请求。</td>
+      <td>这里是真正发 HTTP 的地方。商城订单号 <code>orderId</code> 会作为团购的 <code>outTradeNo</code>。</td>
+    </tr>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-infrastructure/src/main/java/cn/bugstack/infrastructure/gateway/IGroupBuyMarketService.java</code></td>
+      <td>Retrofit 接口 <code>lockMarketPayOrder</code>、<code>settlementMarketPayOrder</code>。</td>
+      <td>它把 Java 方法映射成 HTTP 调用，真正打到团购市场的接口地址。</td>
+    </tr>
+    <tr>
+      <td>团购</td>
+      <td><code>group-buy-market-trigger/src/main/java/cn/bugstack/trigger/http/MarketTradeController.java</code></td>
+      <td><code>lockMarketPayOrder</code> 和 <code>settlementMarketPayOrder</code>。</td>
+      <td>商城调用过来后，团购市场分别完成锁单和支付结算。</td>
+    </tr>
+    <tr>
+      <td>团购</td>
+      <td><code>TradeRepository.java</code></td>
+      <td><code>lockMarketPayOrder</code> 写团购主子单；<code>settlementMarketPayOrder</code> 推进成团并写通知任务。</td>
+      <td>团购市场的数据库账本在这里维护，商城不直接改团购库。</td>
+    </tr>
+    <tr>
+      <td>团购</td>
+      <td><code>TradeTaskService.java</code>、<code>TradePort.java</code></td>
+      <td>成团后执行通知任务，HTTP/MQ 通知商城。</td>
+      <td>团购成团后，要告诉商城“这些外部订单可以进入团购完成状态”。</td>
+    </tr>
+    <tr>
+      <td>商城</td>
+      <td><code>s-pay-mall-ddd-app/src/main/resources/mybatis/mapper/pay_order_mapper.xml</code></td>
+      <td><code>changeOrderMarketSettlement</code> 把商城订单状态改成 <code>MARKET</code>。</td>
+      <td>商城收到成团通知后，才把订单从支付成功推进到团购完成。</td>
+    </tr>
+    </tbody>
+  </table>
+  <pre><code>两服务联动源码主线:
+商城 AbstractOrderService 创建订单
+  -> OrderService.lockMarketPayOrder
+  -> ProductPort.lockMarketPayOrder
+  -> IGroupBuyMarketService Retrofit HTTP
+  -> 团购 MarketTradeController.lockMarketPayOrder
+
+支付成功:
+商城 OrderService.changeOrderPaySuccess
+  -> ProductPort.settlementMarketPayOrder
+  -> 团购 MarketTradeController.settlementMarketPayOrder
+  -> 团购成团写 notify_task
+  -> TradeTaskService/TradePort 通知商城
+  -> 商城 pay_order 改 MARKET</code></pre>
+
+  <p class="footer">上一页：<a href="09-退款逆向链路.html">09-退款逆向链路</a> ｜ 下一页：<a href="11-MyBatis表和SQL全景.html">11-MyBatis表和SQL全景</a></p>
+</main>
+</body>
+</html>
