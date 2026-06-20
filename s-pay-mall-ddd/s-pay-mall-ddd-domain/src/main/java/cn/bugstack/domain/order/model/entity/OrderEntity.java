@@ -16,6 +16,7 @@ import java.util.Date;
 public class OrderEntity {
 
     // 用户ID
+    private Long id;
     private String userId;
     private String productId;
     private String productName;
@@ -30,5 +31,6 @@ public class OrderEntity {
     private BigDecimal marketDeductionAmount;
     // 支付金额
     private BigDecimal payAmount;
+    private Date payTime;
 
 }

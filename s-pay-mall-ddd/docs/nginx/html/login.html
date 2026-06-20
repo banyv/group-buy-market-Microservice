@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>S Pay Mall 商城登录</title>
+    <script src="js/common.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -119,7 +120,7 @@
 </div>
 
 <script>
-    var sPayMallUrl = "http://127.0.0.1:8080";
+    var sPayMallUrl = AppConfig.sPayMallUrl;
 
     document.addEventListener("DOMContentLoaded", function() {
         // ./js/v4.js 替换 https://openfpcdn.io/fingerprintjs/v4

@@ -87,4 +87,27 @@
         where order_id = #{orderId}
     </update>
 
+    <select id="queryUserOrderList" resultMap="dataMap">
+        select id, user_id, product_id, product_name, order_id, order_time, total_amount, status, pay_url, pay_time, market_type, market_deduction_amount, pay_amount
+        from pay_order
+        where user_id = #{userId}
+        <if test="lastId != null">
+            and id &gt; #{lastId}
+        </if>
+        order by id asc
+        limit #{pageSize}
+    </select>
+
+    <select id="queryOrderByUserIdAndOrderId" resultMap="dataMap">
+        select id, user_id, product_id, product_name, order_id, order_time, total_amount, status, pay_url, pay_time, market_type, market_deduction_amount, pay_amount
+        from pay_order
+        where user_id = #{userId} and order_id = #{orderId}
+    </select>
+
+    <update id="refundOrder">
+        update pay_order
+        set status = 'CLOSE', update_time = now()
+        where user_id = #{userId} and order_id = #{orderId}
+    </update>
+
 </mapper>

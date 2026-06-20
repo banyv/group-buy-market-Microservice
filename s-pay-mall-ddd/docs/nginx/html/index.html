@@ -37,8 +37,10 @@
 <div class="action-bar">
     <button class="action-btn buy-alone"></button>
     <button class="action-btn group-buy"></button>
+    <button class="action-btn order-list-btn" onclick="window.location.href='order-list.html'">我的订单</button>
 </div>
 
+<script src="js/common.js"></script>
 <script src="js/index.js"></script>
 <script>
     // 新增支付确认函数
@@ -106,12 +108,12 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         // 根据测试诉求，设置基础地址
-        var sPayMallUrl = "http://127.0.0.1:8080";
-        var groupBuyMarketUrl = "http://127.0.0.1:8091";
-        var goodsId = "9890001";
+        var sPayMallUrl = AppConfig.sPayMallUrl;
+        var groupBuyMarketUrl = AppConfig.groupBuyMarketUrl;
+        var goodsId = AppConfig.goodsId;
 
         // 获取信息
-        var userId = getCookie("loginToken");
+        var userId = AppUtils.getCurrentUserId();
         if (!userId) {
             window.location.href = "login.html"; // 跳转到登录页
             return;
