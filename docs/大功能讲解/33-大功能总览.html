@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>33 | 大功能深度讲解 · 总览导航</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 14px; font-size: 14px; }
+  .intro { text-align: center; color: #c8cfee; max-width: 800px; margin: 0 auto 40px; line-height: 1.8; font-size: 14px; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 20px 22px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { font-size: 17px; margin-bottom: 6px; display: flex; align-items: center; }
+  .card .num { font-size: 28px; font-weight: bold; margin-right: 10px; opacity: .8; }
+  .card .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    margin-left: auto; font-weight: normal;
+  }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .q { color: #ffd700; font-size: 13px; margin-top: 8px; font-style: italic; }
+
+  /* Colors */
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  h2 {
+    margin: 40px 0 16px; font-size: 22px;
+    border-left: 4px solid #ffd700; padding-left: 12px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+
+  .systems { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0; }
+  .sys {
+    border-radius: 14px; padding: 18px;
+    border: 1px solid rgba(255,255,255,.12);
+  }
+  .sys .head { display:flex; align-items:center; gap:10px; margin-bottom: 12px; font-size: 17px; font-weight: bold; }
+  .sys ul { list-style: none; }
+  .sys li { padding: 7px 0 7px 22px; position: relative; font-size: 13px; color:#c8cfee; border-bottom: 1px dashed rgba(255,255,255,.08); }
+  .sys li:last-child { border: none; }
+  .sys li::before { content: "→"; position: absolute; left: 4px; color:#7ee787; }
+  .old  { background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); }
+  .new  { background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(183,148,246,.08)); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 30px 0 10px; padding: 16px; background: rgba(255,255,255,.04); border-radius: 12px; }
+  .legend .item { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#c8cfee; }
+  .legend .dot { width:14px; height:14px; border-radius:4px; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.7;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .systems { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../全流程图.html">← 全流程图</a> &nbsp;|&nbsp;
+    深色炫彩讲解 · 总览导航
+  </div>
+
+  <h1>33 | 大功能深度讲解 · 总览导航</h1>
+  <p class="subtitle">从架构到运维，从模式到并发，一口气看懂全部 —— 8 页深色炫彩专题</p>
+  <p class="intro">
+    前 32 页把项目按"学习路线"拆成一个个小块，适合第一次学。<br>
+    这 8 页反过来——站在高处把整个项目揉碎了看。每页一个大主题，<br>
+    适合学完基础后查漏补缺、面试突击、或者当系统设计文档用。
+  </p>
+
+  <h2>七大专题入口</h2>
+
+  <div class="grid">
+    <a class="card c-blue" href="34-微服务双系统架构.html">
+      <h3><span class="num">34</span>微服务双系统架构<span class="tag">架构</span></h3>
+      <p>商城管交易，团购管营销——两个微服务怎么分工？各自独立数据库、独立端口、独立模块结构，互相怎么通信？拆成两个服务到底好在哪？</p>
+      <p class="q">核心问题：为什么不是一个服务？为什么要两个？</p>
+    </a>
+
+    <a class="card c-purple" href="35-设计模式全家桶.html">
+      <h3><span class="num">35</span>设计模式全家桶<span class="tag">模式</span></h3>
+      <p>策略树、责任链、策略、枚举策略、模板方法、工厂、端口适配器、本地消息表、缓存模板——9 种设计模式，每种都在源码里找得到、讲得清。</p>
+      <p class="q">核心问题：每种模式解决了什么具体问题？不用模式会怎样？</p>
+    </a>
+
+    <a class="card c-green" href="36-完整业务流程一条线.html">
+      <h3><span class="num">36</span>完整业务流程一条线<span class="tag">流程</span></h3>
+      <p>从打开商品页试算团购价，到锁单参团、支付宝支付、结算成团、MQ 通知下游——完整 7 步正向流程 + 退单逆向流程，一条线串到底。</p>
+      <p class="q">核心问题：每一步数据怎么变？哪个类在处理？出错了怎么办？</p>
+    </a>
+
+    <a class="card c-orange" href="37-DDD领域驱动设计.html">
+      <h3><span class="num">37</span>DDD领域驱动设计<span class="tag">DDD</span></h3>
+      <p>DDD 是什么？六层架构怎么分层？Entity/VO/Aggregate/PO/DTO 到底怎么区分？两个服务各 3 个限界上下文怎么拆？依赖倒置是怎么实现的？</p>
+      <p class="q">核心问题：为什么业务层要跟技术层分家？这么分层长期有什么好处？</p>
+    </a>
+
+    <a class="card c-red" href="38-交易锁单与并发控制.html">
+      <h3><span class="num">38</span>交易锁单与并发控制<span class="tag">并发</span></h3>
+      <p>1000 人同时抢 3 人团，怎么保证刚好 3 人成功？BitMap 标签过滤 → Redis INCR 原子计数 → Redisson 分布式锁 → Recovery 恢复计数器 → DB CAS 乐观锁，5 层防护闭环。</p>
+      <p class="q">核心问题：每层分别拦住多少人？哪层最吃性能？哪层最可靠？</p>
+    </a>
+
+    <a class="card c-pink" href="39-页面优化与AI运维.html">
+      <h3><span class="num">39</span>页面优化与AI运维<span class="tag">运维</span></h3>
+      <p>前端 Vue/H5 拼团活动页怎么设计？多线程并行加载怎么把试算从 200ms 压到 100ms？Prometheus + Grafana + ELK 怎么搭？AI MCP 怎么帮查日志？</p>
+      <p class="q">核心问题：用户看到快不光靠后端快，前端和监控同样重要——怎么做的？</p>
+    </a>
+
+    <a class="card c-gold" href="40-剩余功能详解.html">
+      <h3><span class="num">40</span>剩余功能详解<span class="tag">查漏补缺</span></h3>
+      <p>微信扫码登录全链路、定时任务四件套（通知/退款/查询/关单）、DCC 动态配置不停机改业务、支付宝沙箱 RSA256 验签+主动查询防掉单、数据库 11+1 全景、Maven 装配——之前没讲完的，全在这里。</p>
+      <p class="q">核心问题：前面 7 页讲完核心，剩下这些细节怎么串起来？</p>
+    </a>
+  </div>
+
+  <h2>两套讲解的关系</h2>
+
+  <div class="systems">
+    <div class="sys old">
+      <div class="head">浅色讲解（32 个文件）</div>
+      <ul>
+        <li>按<b>学习路线</b>组织，一个文件讲一个功能点</li>
+        <li>适合<b>第一次学</b>，从 00 开始逐个看</li>
+        <li>浅色背景，清新风格</li>
+        <li>路径：<b>讲解/html讲解/</b></li>
+      </ul>
+    </div>
+    <div class="sys new">
+      <div class="head">深色炫彩讲解（8 个文件）</div>
+      <ul>
+        <li>按<b>6 大要求</b>组织，一个大专题一页</li>
+        <li>适合<b>查漏补缺、面试突击、系统总览</b></li>
+        <li>深色渐变背景，跟全流程图同风格</li>
+        <li>路径：<b>docs/大功能讲解/</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>推荐阅读顺序</h2>
+  <table>
+    <thead><tr><th>场景</th><th>推荐路线</th></tr></thead>
+    <tbody>
+      <tr><td>想快速了解项目全貌</td><td>33 → 34 → 36 → 38（4 页，1 小时）</td></tr>
+      <tr><td>面试前突击</td><td>33 → 35 → 37 → 38（4 页，重点讲设计模式和并发）</td></tr>
+      <tr><td>系统深入学完</td><td>33 → 34 → 35 → 36 → 37 → 38 → 39 → 40（8 页，3~4 小时）</td></tr>
+      <tr><td>跟旧讲解对照学</td><td>先看旧讲解某个专题（如 06-Redis防超卖），再看新讲解对应页（38-并发控制）——新旧互相印证</td></tr>
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <div class="item"><div class="dot" style="background:#00d4ff"></div> 架构</div>
+    <div class="item"><div class="dot" style="background:#b794f6"></div> 设计模式</div>
+    <div class="item"><div class="dot" style="background:#3ddc97"></div> 业务流程</div>
+    <div class="item"><div class="dot" style="background:#ffb347"></div> DDD</div>
+    <div class="item"><div class="dot" style="background:#ff6b6b"></div> 并发控制</div>
+    <div class="item"><div class="dot" style="background:#ff6ec7"></div> 运维</div>
+    <div class="item"><div class="dot" style="background:#ffd700"></div> 补漏</div>
+  </div>
+
+  <footer>
+    大功能深度讲解 · 第五批（33~40） &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">回到 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../全流程图.html">全流程图</a>
+  </footer>
+
+</div>
+</body>
+</html>

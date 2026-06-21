@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>34 | 微服务双系统架构</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #00d4ff; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  .systems { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .sys { border-radius: 14px; padding: 18px; border: 1px solid rgba(255,255,255,.12); }
+  .sys .head { display:flex; align-items:center; gap:10px; margin-bottom: 12px; font-size: 17px; font-weight: bold; }
+  .sys .emoji { font-size: 24px; }
+  .sys ul { list-style: none; }
+  .sys li { padding: 7px 0 7px 22px; position: relative; font-size: 13px; color:#c8cfee; border-bottom: 1px dashed rgba(255,255,255,.08); }
+  .sys li:last-child { border: none; }
+  .sys li::before { content: "▸"; position: absolute; left: 4px; color:#7ee787; }
+  .sys li b { color:#fff; }
+  .mall   { background: linear-gradient(135deg, rgba(0,212,255,.12), rgba(0,144,255,.05)); }
+  .market { background: linear-gradient(135deg, rgba(255,110,199,.12), rgba(232,74,154,.05)); }
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; overflow-x: auto; }
+  .flow .step { flex: 1; min-width: 0; padding: 12px 10px; text-align: center; position: relative; font-size: 12.5px; border-radius: 8px; margin: 0 4px; }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow { align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(0,212,255,.08), rgba(0,212,255,.02)); border: 1px solid rgba(0,212,255,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #9fe9ff; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 30px 0 10px; padding: 16px; background: rgba(255,255,255,.04); border-radius: 12px; }
+  .legend .item { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#c8cfee; }
+  .legend .dot { width:14px; height:14px; border-radius:4px; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width:900px) {
+    .grid, .grid3, .systems { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../全流程图.html">全流程图</a>
+  </div>
+
+  <h1>34 | 微服务双系统架构：商城管交易，团购管营销</h1>
+  <p class="subtitle">两个独立微服务，各司其职，通过 HTTP + MQ 协作完成拼团全流程</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：</b>这个项目不是一个大项目，是两个小项目在"打电话"。<br><br>
+      <b>商城（s-pay-mall-ddd）</b>管的是"卖货"的事——用户登录、浏览商品、下单、付钱、退款。就像一个收银台。<br>
+      <b>团购市场（group-buy-market）</b>管的是"拼团"的事——算优惠价格、锁库存、组队拼单、成团通知。就像一个促销引擎。<br><br>
+      为什么拆两个？因为<b>卖货</b>和<b>促销</b>是两个不同的关注点。商城不知道什么是"成团"，团购也不知道什么是"支付宝支付"。各自独立部署、独立数据库、独立扩展。要加新促销活动只动团购，要改支付方式只动商城——互不干扰。
+    </p>
+  </div>
+
+  <!-- 双系统面板 -->
+  <h2>两个系统一张图看懂</h2>
+  <div class="systems">
+    <div class="sys mall">
+      <div class="head"><span class="emoji">🏪</span> s-pay-mall-ddd · 支付商城</div>
+      <ul>
+        <li><b>端口：</b>8080</li>
+        <li><b>数据库：</b>s-pay-mall（独立 MySQL schema）</li>
+        <li><b>核心表：</b>pay_order（支付订单表）</li>
+        <li><b>缓存：</b>Guava 本地缓存（微信扫码 token）</li>
+        <li><b>MQ：</b>s_pay_mall_exchange</li>
+        <li><b>对外：</b>支付宝沙箱支付、微信登录</li>
+        <li><b>调用团购：</b>Retrofit2 HTTP 客户端 → Market:8091</li>
+        <li><b>模块结构：</b>6 层 DDD（api/app/domain/infrastructure/trigger/types），约 95 个 Java 文件</li>
+      </ul>
+    </div>
+    <div class="sys market">
+      <div class="head"><span class="emoji">🎯</span> group-buy-market · 拼团交易市场</div>
+      <ul>
+        <li><b>端口：</b>8091</li>
+        <li><b>数据库：</b>group_buy_market（独立 MySQL schema）</li>
+        <li><b>核心表：</b>11 张表（活动/订单/通知/人群标签等）</li>
+        <li><b>缓存：</b>Redis（Redisson 客户端，5 种角色用途）</li>
+        <li><b>MQ：</b>group_buy_market_exchange</li>
+        <li><b>对外：</b>OkHttp 回调下游、DCC 动态配置</li>
+        <li><b>被调用：</b>提供 HTTP API 供 Mall 调用</li>
+        <li><b>模块结构：</b>6 层 DDD（api/app/domain/infrastructure/trigger/types），约 199 个 Java 文件</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 拓扑图 -->
+  <h2>完整拓扑图</h2>
+  <pre>
+                          ┌────────────────────────────────────┐
+                          │         共享基础设施               │
+                          │  MySQL (3306)  Redis (6379)        │
+                          │  RabbitMQ (5672)                   │
+                          └────┬──────────┬──────────┬─────────┘
+                               │          │          │
+          ┌────────────────────┼──────────┼──────────┼──────────────────┐
+          │                    │          │          │                  │
+     ┌────▼─────┐         ┌───▼───┐  ┌───▼───┐  ┌──▼──────────┐  ┌───▼──────┐
+     │ 浏览器    │         │ Nginx │  │商城    │  │团购市场       │  │下游系统   │
+     │ Vue/H5   ├─────────► 反向  ├──►  :8080 ├──►  :8091       ├──► 业务方   │
+     │ 拼团页    │         │ 代理  │  │Mall    │  │Market        │  │(HTTP/MQ) │
+     └──────────┘         └───────┘  └───┬─────┘  └──────┬───────┘  └──────────┘
+                                         │               │
+                                    ┌────▼─────┐    ┌───▼──────────┐
+                                    │ 支付宝    │    │ 监控体系       │
+                                    │ 沙箱环境  │    │ Prometheus    │
+                                    │(RSA256)  │    │ Grafana:4000  │
+                                    └──────────┘    │ ELK (ES+Kib)  │
+                                                    └──────────────┘
+  </pre>
+
+  <!-- 五类通信方式 -->
+  <h2>两服务之间怎么通信</h2>
+  <table>
+    <thead><tr><th>通信方式</th><th>方向</th><th>场景</th><th>技术</th><th>同步/异步</th></tr></thead>
+    <tbody>
+      <tr><td>HTTP RPC</td><td>Mall → Market</td><td>锁单、结算、退款</td><td>Retrofit2（IGroupBuyMarketService 接口）</td><td>同步</td></tr>
+      <tr><td>MQ 消息</td><td>Market → Mall</td><td>成团通知、退款通知</td><td>RabbitMQ Topic（topic.team_success / topic.team_refund）</td><td>异步</td></tr>
+      <tr><td>OkHttp 回调</td><td>Market → 下游</td><td>通知外部业务系统</td><td>OkHttp3（TradePort.notifyWebhook）</td><td>异步</td></tr>
+      <tr><td>支付宝回调</td><td>支付宝 → Mall</td><td>支付成功异步通知</td><td>HTTP POST notify_url（RSA256 验签）</td><td>异步</td></tr>
+      <tr><td>微信事件推送</td><td>微信 → Mall</td><td>扫码登录事件</td><td>HTTP POST（WeixinPortalController）</td><td>异步</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 六层模块对比  -->
+  <h2>两个服务模块结构对比（都是 6 层 DDD）</h2>
+  <table>
+    <thead><tr><th>模块</th><th>商城 s-pay-mall-ddd</th><th>团购 group-buy-market</th></tr></thead>
+    <tbody>
+      <tr><td>api</td><td>IPayService 接口 + 支付/订单 DTO</td><td>IMarketIndexService、IMarketTradeService、IDCCService 接口 + DTO</td></tr>
+      <tr><td>app</td><td>Application.java、AliPayConfig、线程池配置</td><td>Application.java、RedisClientConfig、ThreadPoolConfig、RabbitMQConfig、GuavaConfig</td></tr>
+      <tr><td>domain</td><td>OrderService、AbstractOrderService、订单实体/聚合</td><td>activity / trade / Tag 三个子域，每个含 service + model + adapter（最重的一层 ~199 文件里的核心）</td></tr>
+      <tr><td>infrastructure</td><td>OrderRepository、ProductPort（调用 Market 的桥梁）、Retrofit 网关实现</td><td>TradeRepository、ActivityRepository、TagRepository、DCCService、RedissonService、EventPublisher、OkHttp 网关</td></tr>
+      <tr><td>trigger</td><td>AliPayController、NoPayNotifyOrderJob、TimeoutCloseOrderJob、MQ Listener</td><td>MarketIndexController、MarketTradeController、DCCController、TimeoutRefundJob、GroupBuyNotifyJob、MQ Listener</td></tr>
+      <tr><td>types</td><td>MarketTypeVO 等枚举、异常类</td><td>ResponseCode（20+ 错误码）、ActivityStatusEnumVO 等 9 个枚举、AppException</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 拆分理由卡片 -->
+  <h2>为什么拆成两个服务？——拆分原则</h2>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>单一职责原则<span class="tag">SRP</span></h3>
+      <p>商城只关心"交易"（下单、支付、退款），团购只关心"促销"（试算、锁库存、成团）。一个改支付方式，不会影响促销逻辑。</p>
+    </div>
+    <div class="card c-green">
+      <h3>独立部署<span class="tag">DevOps</span></h3>
+      <p>团购活动上线频繁（加新折扣、改规则），商城变更少（支付方式稳定）。独立部署意味着团购上线不用带商城一起重启。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>独立数据库<span class="tag">Data</span></h3>
+      <p>商城一个 DB（s-pay-mall），团购一个 DB（group_buy_market）。促销活动数据再大也不影响支付订单表的查询性能。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>故障隔离<span class="tag">Resilience</span></h3>
+      <p>团购挂了，商城还能正常卖东西（只是不能拼团价）。反过来，商城挂了团购的定时任务和通知照样跑。互相不是单点故障。</p>
+    </div>
+    <div class="card c-pink">
+      <h3>独立扩展<span class="tag">Scale</span></h3>
+      <p>拼团秒杀时团购压力大，可以单独给 Market 加实例。商城流量平稳，不需要跟着扩容——省钱。</p>
+    </div>
+    <div class="card c-red">
+      <h3>团队分工<span class="tag">Team</span></h3>
+      <p>营销团队改团购，交易团队改商城。不同团队维护不同代码仓库，互不阻塞。两服务的接口（API 层）就是团队之间的"合同"。</p>
+    </div>
+  </div>
+
+  <!-- 缓存差异 -->
+  <h2>缓存策略差异</h2>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>商城：本地缓存 Guava<span class="tag">Mall</span></h3>
+      <p>商城用 Guava Cache 缓存微信扫码 token。因为是单机场景，token 存活时间短（5 分钟），不需要跨实例共享。配置在 GuavaConfig 里：过期时间、最大容量。</p>
+      <p class="code">GuavaConfig.java → Cache&lt;String, String&gt; weixinScanCache</p>
+    </div>
+    <div class="card c-pink">
+      <h3>团购：Redis（Redisson）<span class="tag">Market</span></h3>
+      <p>团购用 Redis 做 5 种事情：①计数（INCR 锁库存）②分布式锁（Redisson getLock）③BitSet（人群标签）④缓存（活动/折扣数据）⑤发布订阅（DCC 动态配置）。因为拼团是分布式场景，必须跨实例共享状态。</p>
+      <p class="code">RedissonService.java → 提供 20+ 种 Redis 数据结构操作</p>
+    </div>
+  </div>
+
+  <!-- 延伸知识 -->
+  <h2>延伸知识：什么时候该拆微服务？</h2>
+  <div class="grid3">
+    <div class="card c-gold">
+      <h3>该拆的信号<span class="tag">拆</span></h3>
+      <p>①不同模块变更频率差异大（一周改一次 vs 一月改一次）<br>②数据库互相拖慢<br>③不同团队维护<br>④某模块需要独立扩容</p>
+    </div>
+    <div class="card c-orange">
+      <h3>不该拆的信号<span class="tag">不拆</span></h3>
+      <p>①拆了之后一个业务操作要跨 5 个服务<br>②分布式事务成为噩梦<br>③一个人维护 3 个微服务<br>④数据一致性比可用性更重要</p>
+    </div>
+    <div class="card c-green">
+      <h3>这个项目的取舍<span class="tag">刚刚好</span></h3>
+      <p>只拆了 2 个服务——够用但不复杂。跨服务操作只有 3 个（锁单/结算/退款），都用同步 HTTP 调用，MQ 只做异步通知。没有引入分布式事务框架，靠本地消息表 + 定时补偿保证最终一致性。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：讲一讲这个项目的微服务架构？</h3>
+    <p>
+      "这个项目采用两个独立微服务：<b>支付商城（s-pay-mall-ddd）</b>负责用户登录、下单、支付宝支付和退款，端口 8080；<b>拼团交易市场（group-buy-market）</b>负责团购试算、锁单、库存管理和成团推进，端口 8091。
+      两个服务各自独立数据库，通过 <b>Retrofit2 HTTP</b> 做同步调用（锁单/结算/退款 3 个接口），通过 <b>RabbitMQ Topic</b> 做异步通知（成团/退款 2 个 topic）。
+      拆分思路是<b>单一职责 + 独立部署 + 故障隔离</b>——商城只管交易，团购只管促销，互不耦合。商城调用团购的接口（IMarketTradeService）就是两个服务的边界合同。
+      两个服务都采用 6 层 DDD 架构（api/app/domain/infrastructure/trigger/types），但团购 domain 层更重，分成了 activity、trade、Tag 三个子域，承载了策略树、责任链、库存管理等核心业务逻辑。"
+    </p>
+  </div>
+
+  <footer>
+    34-微服务双系统架构 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="35-设计模式全家桶.html">35-设计模式 →</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/26-微服务架构全景总结.html">对照旧讲解：26-微服务架构全景总结</a>
+  </footer>
+
+</div>
+</body>
+</html>

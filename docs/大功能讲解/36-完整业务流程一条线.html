@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>36 | 完整业务流程一条线</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #3ddc97; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; overflow-x: auto; }
+  .flow .step { flex: 1; min-width: 0; padding: 12px 10px; text-align: center; position: relative; font-size: 12.5px; border-radius: 8px; margin: 0 4px; }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow { align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(61,220,151,.08), rgba(61,220,151,.02)); border: 1px solid rgba(61,220,151,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #9af0c5; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../全流程图.html">全流程图</a>
+  </div>
+
+  <h1>36 | 完整业务流程一条线：从打开商品页到成团通知</h1>
+  <p class="subtitle">6 步正向流程 + 退单逆向流程 + 锁单详细流程，一条线串到底</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：</b>一个用户从打开商品页面到拼团成功收到通知，数据在商城和团购两套系统里走了 6 大步。<br><br>
+      <b>第 1 步试算：</b>打开页面看到团购价（比如原价 100，拼团价 80）。这一步只查不写，不锁任何东西。<br>
+      <b>第 2 步锁单：</b>点击"我要参团"——这步是抢位置。系统先查活动有效、再查你没超限、再抢一个队伍库存坑位，成功后才写入订单。此时订单状态是"未支付"。<br>
+      <b>第 3 步支付：</b>用户去支付宝付钱。商城生成支付表单，用户扫码付钱，支付宝回调通知"钱到了"。<br>
+      <b>第 4 步结算：</b>钱到了，商城通知团购"这单支付成功"。团购把这个坑位从"占坑"改成"确定"，同时推进队伍成团进度。<br>
+      <b>第 5 步成团：</b>最后一个支付成功的人触发了成团条件（比如 3 人团，前 2 人已经支付，第 3 人支付完成）——complete_count 达到 target，队伍状态变成"已成团"。<br>
+      <b>第 6 步通知：</b>成团后往 notify_task 表插一条待通知记录。定时任务（或即时）把通知发出去——可能 HTTP 回调下游，也可能 MQ 广播。<br><br>
+      如果中间任何一步失败——没支付就退款恢复库存，支付了但没成团也退款，支付了且已成团那就走复杂的分账退款。
+    </p>
+  </div>
+
+  <!-- ====== 正向流程 6 步 ====== -->
+  <h2>正向流程：完整 6 步主链路</h2>
+
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>① 试算</b>用户打开商品页<br>查团购价/活动/折扣</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>② 锁单</b>点击参团按钮<br>抢坑位 + 写订单</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>③ 支付</b>跳转支付宝<br>付款 + 回调验签</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>④ 结算</b>支付成功联动<br>完成占坑→成交</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>⑤ 成团</b>最后一人触发<br>complete_count=target</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>⑥ 通知</b>写 notify_task<br>MQ/HTTP 通知下游</div>
+  </div>
+
+  <table>
+    <thead><tr><th>步骤</th><th>入口</th><th>核心类</th><th>数据变化</th></tr></thead>
+    <tbody>
+      <tr><td>① 试算</td><td>MarketIndexController<br>GET /api/v1/gbm/index/query_config</td><td>IndexGroupBuyMarketServiceImpl<br>→ Strategy Tree (Root→Switch→Market→Tag→End)</td><td>只读：查 group_buy_activity + group_buy_discount + sku + crowd_tags。返回 GoodsMarketResponseDTO。</td></tr>
+      <tr><td>② 锁单</td><td>MarketTradeController<br>POST /api/v1/gbm/trade/lock</td><td>TradeLockOrderService<br>→ Lock Rule Chain → ActivityRepository + TradeRepository</td><td>写：INSERT group_buy_order (lock_count+1) + INSERT group_buy_order_list (status=UNPAID)。Redis：INCR team_stock_key。</td></tr>
+      <tr><td>③ 支付</td><td>Mall AliPayController<br>POST /api/v1/alipay/create_pay_order</td><td>OrderService.doPrepayOrder<br>→ AlipayClient.pageExecute → 用户跳转支付宝</td><td>写：INSERT pay_order (status=PAY_WAIT)。支付宝回调后 UPDATE status=PAY_SUCCESS。</td></tr>
+      <tr><td>④ 结算</td><td>Mall → Market (Retrofit)<br>POST /api/v1/gbm/trade/settlement</td><td>TradeSettlementOrderService<br>→ Settlement Rule Chain</td><td>写：UPDATE group_buy_order_list (UNPAID→COMPLETE)。UPDATE group_buy_order (complete_count+1)。</td></tr>
+      <tr><td>⑤ 成团</td><td>④ 中自动触发</td><td>EndRuleFilter → 检查 complete_count >= target</td><td>写：UPDATE group_buy_order (status=COMPLETE)。INSERT notify_task。</td></tr>
+      <tr><td>⑥ 通知</td><td>GroupBuyNotifyJob / 即时调用</td><td>TradePort.groupBuyNotify → OkHttp/MQ</td><td>写：UPDATE notify_task (status=SUCCESS or FAIL)。成功则删除，失败则重试。</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 锁单详细流程 -->
+  <h2>锁单链路详细展开 —— 5 步层层把关</h2>
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>① 幂等检查</b>biz_id 唯一键<br>防重复提交</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>② 活动校验</b>ActivityUsability<br>RuleFilter</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>③ 限额校验</b>UserTakeLimit<br>RuleFilter</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>④ 库存占用</b>TeamStockOccupy<br>RuleFilter</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>⑤ 写库</b>@Transactional<br>主表+子表</div>
+  </div>
+
+  <div class="grid">
+    <div class="card c-blue"><h3>① 幂等检查<span class="tag">防重</span></h3><p>biz_id = activityId + "_" + userId + "_" + count（该用户在该活动第几次参团）。group_buy_order_list 表有唯一索引，重复提交直接抛 DuplicateKeyException。</p></div>
+    <div class="card c-purple"><h3>② 活动校验<span class="tag">拦无效</span></h3><p>查活动状态 != EFFECTIVE 抛 E0101。查当前时间是否在 startTime~endTime 之外，抛 E0102。通过后把 GroupBuyActivityEntity 放入 DynamicContext 传给下一个节点。</p></div>
+    <div class="card c-green"><h3>③ 限额校验<span class="tag">拦超限</span></h3><p>查该用户在该活动的已参团次数 >= takeLimitCount，抛 E0103。SQL：SELECT COUNT(*) FROM group_buy_order_list WHERE activity_id=? AND user_id=? AND status IN (...)</p></div>
+    <div class="card c-orange"><h3>④ 库存占用<span class="tag">抢坑位</span></h3><p>新开团跳过（没有 teamId）。参老团时：Redis INCR team_stock_key → 判断 occupy > target + recovery → setNx 占坑锁。5 层并发保护的发起点。</p></div>
+    <div class="card c-pink"><h3>⑤ 写库<span class="tag">持久化</span></h3><p>@Transactional(timeout=500ms)：① INSERT group_buy_order_list ② UPDATE group_buy_order SET lock_count = lock_count + 1 WHERE lock_count < target（CAS）。失败抛异常→恢复库存。</p></div>
+  </div>
+
+  <!-- 退单流程 -->
+  <h2>退单逆向流程 —— 三种情况，三种策略</h2>
+  <div class="flow">
+    <div class="step" style="background:rgba(255,107,107,.20);color:#ffa3a3"><b>情况一</b>未支付超时<br>TimeoutRefundJob 扫描</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>Unpaid2Refund</b>减锁单量 lock-1<br>恢复 Redis 库存</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>完成</b>订单状态=CLOSE<br>坑位还给队伍</div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(255,107,107,.20);color:#ffa3a3"><b>情况二</b>已支付未成团<br>用户主动退款</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>Paid2Refund</b>减锁单量 lock-1<br>减完成量 complete-1</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>支付宝退款</b>逆向打款<br>恢复库存 + MQ 通知</div>
+  </div>
+  <div class="flow">
+    <div class="step" style="background:rgba(255,107,107,.20);color:#ffa3a3"><b>情况三</b>已支付已成团<br>拼成后有人要退</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>PaidTeam2Refund</b>减锁单量 lock-1<br>减完成量 complete-1</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>队伍状态降级</b>COMPLETE→FAIL<br>或 COMPLETE_FAIL</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card c-red"><h3>未支付超时<span class="tag">情况一</span></h3><p><b>触发：</b>TimeoutRefundJob 每 1 分钟扫描一次，查 validEndTime 已过的 PROGRESS 状态订单。<br><b>操作：</b>只改数据库 lock_count-1，恢复 Redis recovery 计数。<br><b>不发 MQ：</b>因为还没支付，不需要逆向打款。</p></div>
+    <div class="card c-orange"><h3>已支付未成团<span class="tag">情况二</span></h3><p><b>触发：</b>用户主动退款。<br><b>操作：</b>lock_count-1，complete_count-1，支付宝逆向打款。<br><b>发 MQ：</b>topic.team_refund 通知下游。<br><b>Redis：</b>refund2AddRecovery 恢复库存。</p></div>
+    <div class="card c-gold"><h3>已支付已成团<span class="tag">情况三</span></h3><p><b>触发：</b>用户主动退款。<br><b>操作：</b>lock_count-1，complete_count-1，支付宝逆向打款。<br><b>队伍降级：</b>3 人团退 1 人 → 队伍状态从 COMPLETE 变成 COMPLETE_FAIL（团还成立但有人退了）。<br><b>注意：</b>已成团的 Redis 库存不恢复——因为团已经成了，坑位没意义了。</p></div>
+  </div>
+
+  <!-- 完整调用链 -->
+  <h2>完整调用链：从浏览器到数据库</h2>
+  <pre>
+浏览器（Vue/H5 JS）
+  │
+  ├─[1.试算] GET /api/v1/gbm/index/query_config?source=s01&channel=c01&goodsId=9890001
+  │  └─ MarketIndexController.queryGroupBuyMarketConfig()
+  │     └─ IndexGroupBuyMarketServiceImpl.queryGroupBuyMarketConfig()
+  │        └─ DefaultActivityStrategyFactory.getStrategyHandler() → RootNode.apply()
+  │           ├─ SwitchNode: 查 sc_sku_activity → 找到 activityId
+  │           ├─ MarketNode: 并行查 group_buy_discount + sku → 选折扣计算器
+  │           ├─ TagNode: 查 Redis RBitSet → 判断用户人群标签
+  │           └─ EndNode: 组装 GoodsMarketResponseDTO 返回
+  │
+  ├─[2.锁单] POST /api/v1/gbm/trade/lock (body: activityId, userId, teamId, ...)
+  │  └─ MarketTradeController.lockMarketPayOrder()
+  │     └─ TradeLockOrderService.lockMarketPayOrder()
+  │        └─ tradeRuleFilterChain.apply(ctx)
+  │           ├─ ActivityUsabilityRuleFilter: 查 group_buy_activity, 校验 EFFECTIVE + 时间
+  │           ├─ UserTakeLimitRuleFilter: 查 group_buy_order_list COUNT
+  │           └─ TeamStockOccupyRuleFilter: Redis INCR team_stock_key
+  │        └─ TradeRepository.lockMarketPayOrder() @Transactional
+  │           ├─ INSERT group_buy_order_list (biz_id 唯一键幂等)
+  │           └─ UPDATE group_buy_order SET lock_count = lock_count + 1
+  │
+  ├─[3.支付] POST /api/v1/alipay/create_pay_order (商城)
+  │  └─ AliPayController.createPayOrder()
+  │     └─ OrderService.createOrder() → doPrepayOrder()
+  │        └─ AlipayTradePagePayRequest → 返回 HTML form → 浏览器自动提交 → 跳转支付宝
+  │  └─ [支付完成] 支付宝 POST notify_url
+  │     └─ AliPayController.alipay_notify_url()
+  │        └─ AlipaySignature.rsa256CheckContent() 验签
+  │        └─ OrderService.changeOrderPaySuccess()
+  │           └─ IProductPort → Retrofit → Market market 结算接口
+  │
+  ├─[4.结算] POST /api/v1/gbm/trade/settlement_market_pay_order
+  │  └─ MarketTradeController.settlementMarketPayOrder()
+  │     └─ TradeSettlementOrderService.settlementMarketPayOrder()
+  │        └─ settlementRuleFilterChain.apply(ctx)
+  │           └─ EndRuleFilter: 判断 complete_count >= target → 成团
+  │        └─ TradeRepository.settlementMarketPayOrder() @Transactional
+  │           ├─ UPDATE group_buy_order_list SET status='COMPLETE'
+  │           ├─ UPDATE group_buy_order SET complete_count = complete_count + 1
+  │           └─ INSERT notify_task (如有成团)
+  │
+  ├─[5.通知] GroupBuyNotifyJob.exec() (每 30 分钟)
+  │  └─ 查 notify_task WHERE notify_status IN (0,2)
+  │     └─ TradePort.groupBuyNotify(notifyTask)
+  │        ├─ HTTP: OkHttp3 POST notifyUrl (带分布式锁防重)
+  │        └─ MQ: EventPublisher.send(topic.team_success, message)
+  │           └─ Mall TeamSuccessTopicListener 收到 → 更新 pay_order 状态
+
+  [逆向:退款]
+  ├─ TimeoutRefundJob.exec() (每 1 分钟)
+  │  └─ 扫过期订单 → TradeRefundOrderService → RefundOrderNodeFilter
+  │     └─ RefundTypeEnumVO.matchStatus() → 选策略
+  │        ├─ Unpaid2RefundStrategy: lockCount-1, recoveryTeamStock
+  │        ├─ Paid2RefundStrategy: lockCount-1, completeCount-1, Alipay退款, MQ通知
+  │        └─ PaidTeam2RefundStrategy: 同上 + 队伍状态降级
+  </pre>
+
+  <!-- 状态机 -->
+  <h2>状态机一览 —— 4 张核心表的状态流转</h2>
+  <table>
+    <thead><tr><th>表名</th><th>状态字段</th><th>状态流转</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>group_buy_order</b><br>(队伍表)</td>
+        <td>status</td>
+        <td>
+          PROGRESS（拼团中，锁单时创建）<br>
+          → COMPLETE（已成团，最后一人支付完成触发）<br>
+          → FAIL（拼团失败，超时未满或全部退款）<br>
+          → COMPLETE_FAIL（已成团但有人退款导致不满）
+        </td>
+      </tr>
+      <tr>
+        <td><b>group_buy_order_list</b><br>(订单明细表)</td>
+        <td>status</td>
+        <td>
+          UNPAID（锁单成功但未支付）<br>
+          → COMPLETE（支付完成 + 结算完成）<br>
+          → CLOSE（超时未支付 / 退款关闭）
+        </td>
+      </tr>
+      <tr>
+        <td><b>notify_task</b><br>(通知任务表)</td>
+        <td>notify_status</td>
+        <td>
+          0（待通知，成团时插入）<br>
+          → 1（已通知，HTTP/MQ 成功）<br>
+          → 2（失败，需重试，最多 N 次）
+        </td>
+      </tr>
+      <tr>
+        <td><b>pay_order</b><br>(商城支付订单表)</td>
+        <td>status</td>
+        <td>
+          PAY_WAIT（创建支付订单）<br>
+          → PAY_SUCCESS（支付宝回调验签通过）<br>
+          → PAY_CLOSE（超时关闭 / TimeoutCloseOrderJob 关单）
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：描述一条完整的拼团交易流程</h3>
+    <p>
+      "整个拼团流程分 6 步，跨两个微服务：<br>
+      <b>①试算：</b>用户打开商品页，前端调 Market 的 index 接口。Market 用策略树（6 节点）路由活动→查折扣→查人群标签→算出最终拼团价返回。只读不写。<br>
+      <b>②锁单：</b>用户点参团，前端调 Market 的 lock 接口。走锁单责任链 3 个 Filter：活动校验→用户限额→Redis 库存占用。通过后写 group_buy_order（队伍表）和 group_buy_order_list（订单表），lock_count+1。<br>
+      <b>③支付：</b>前端调 Mall 的支付宝创建支付接口，Mall 生成支付表单，浏览器自动提交到支付宝。用户付完钱，支付宝异步回调 Mall，Mall 验签后更新 pay_order 状态。<br>
+      <b>④结算：</b>Mall 调 Market 的 settlement 接口，Market 走结算责任链，把订单从 UNPAID 改成 COMPLETE，complete_count+1。<br>
+      <b>⑤成团：</b>结算链的 EndRuleFilter 判断 complete_count >= target → 队伍状态 PROGRESS→COMPLETE，同时插入 notify_task。<br>
+      <b>⑥通知：</b>GroupBuyNotifyJob 每 30 分钟扫待通知任务，用 OkHttp/MQ 通知下游。失败会自动重试。<br>
+      <b>退款走另一条链路：</b>根据订单状态（未支付/已支付未成团/已支付已成团）用枚举策略选不同的退款策略执行，分别处理库存恢复和支付宝逆向打款。"
+    </p>
+  </div>
+
+  <footer>
+    36-完整业务流程一条线 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="35-设计模式全家桶.html">← 35-设计模式</a> &nbsp;|&nbsp;
+    <a href="37-DDD领域驱动设计.html">37-DDD →</a> &nbsp;|&nbsp;
+    <a href="../全流程图.html">对照：全流程图</a>
+  </footer>
+
+</div>
+</body>
+</html>

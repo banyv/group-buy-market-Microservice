@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>35 | 设计模式全家桶</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #b794f6; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; overflow-x: auto; }
+  .flow .step { flex: 1; min-width: 0; padding: 12px 10px; text-align: center; position: relative; font-size: 12.5px; border-radius: 8px; margin: 0 4px; }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow { align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(183,148,246,.08), rgba(183,148,246,.02)); border: 1px solid rgba(183,148,246,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #dcc8ff; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/18-设计模式全景总结.html">对照旧讲解：18-设计模式全景总结</a>
+  </div>
+
+  <h1>35 | 设计模式全家桶：9 种模式在源码里怎么用</h1>
+  <p class="subtitle">每个设计模式都在解决一个具体的业务痛点，不是炫技，是不得已而为之</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：</b>设计模式不是背概念。这个项目里每一种模式都是被实际业务"逼"出来的——<br><br>
+      if/else 太多（N 种折扣算法）→ 用<b>策略模式</b>；校验步骤太多（锁单要先查活动、再查限额、再抢库存）→ 用<b>责任链</b>；
+      业务要分叉又汇总（试算要根据 source/channel/goodsId 找不同活动）→ 用<b>策略树</b>；
+      代码模板一样只是具体步骤不同（每个折扣计算器框架一样、每个退款策略框架一样）→ 用<b>模板方法</b>；
+      不想让业务层直接 import MyBatis → 用<b>端口适配器</b>；通知丢了要找回来 → 用<b>本地消息表</b>。<br><br>
+      本质上，设计模式就是一个字——<b>"拆"</b>。把一个大类拆成小类，把变化的部分隔离出去，让改 A 的时候不碰 B。
+    </p>
+  </div>
+
+  <!-- 速查总表 -->
+  <h2>9 种设计模式速查总表</h2>
+  <table>
+    <thead><tr><th>#</th><th>模式</th><th>在哪用</th><th>解决什么问题</th><th>关键类/文件</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>策略树</b></td><td>首页试算</td><td>根据 source+channel+goodsId 路由到不同活动、不同折扣</td><td>DefaultActivityStrategyFactory、RootNode→SwitchNode→MarketNode→TagNode→EndNode</td></tr>
+      <tr><td>2</td><td><b>责任链</b></td><td>锁单/退款/结算</td><td>把多步校验拆成独立节点，每个节点只管一件事，可插拔</td><td>TradeLockRuleFilterFactory(3节点)、TradeRefundRuleFilterFactory(3节点)、TradeSettlementRuleFilterFactory(4节点)</td></tr>
+      <tr><td>3</td><td><b>策略模式</b></td><td>折扣计算</td><td>N 种折扣算法（直减/折扣/满减/N元购），按配置的 marketPlan 自动选</td><td>IDiscountCalculateService + 4 个实现（ZJ/MJ/ZK/NC），Spring Bean 名路由</td></tr>
+      <tr><td>4</td><td><b>枚举策略</b></td><td>退款分发</td><td>根据订单状态（未支付/已支付未成团/已支付已成团）自动选退款策略</td><td>RefundTypeEnumVO.matchStatus() → getRefundStrategy()</td></tr>
+      <tr><td>5</td><td><b>模板方法</b></td><td>折扣计算/下单/退款</td><td>固定流程（校验→计算→返回），子类只改"计算"这一步</td><td>AbstractDiscountCalculateService、AbstractOrderService、AbstractRefundOrderStrategy</td></tr>
+      <tr><td>6</td><td><b>工厂模式</b></td><td>链装配</td><td>把责任链/策略树的节点装配逻辑集中管理</td><td>DefaultActivityStrategyFactory、TradeLockRuleFilterFactory、TradeRefundRuleFilterFactory</td></tr>
+      <tr><td>7</td><td><b>端口适配器</b></td><td>DDD 分层</td><td>domain 定义接口（端口），infrastructure 实现（适配器），业务层不依赖框架</td><td>ITradeRepository→TradeRepository、ITradePort→TradePort、IProductPort→ProductPort</td></tr>
+      <tr><td>8</td><td><b>本地消息表</b></td><td>通知/退款</td><td>先写 notify_task 表+提交事务，再异步发 MQ/HTTP，失败靠定时任务补偿</td><td>notify_task 表 + TradeTaskService + GroupBuyNotifyJob</td></tr>
+      <tr><td>9</td><td><b>缓存模板</b></td><td>活动/折扣数据</td><td>先查 Redis 缓存，没有再查 DB 并回写缓存，统一模板避免到处重复</td><td>AbstractRepository.getFromCacheOrDb()</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 策略树详解 -->
+  <h2>模式 1：策略树 —— 把"路由 + 计算"串成一棵树</h2>
+  <div class="soft"><p><b>大白话：</b>试算就像一个大堂经理。用户说"我是 s01 渠道来的，想买商品 9890001"。系统不能 if/else 写死，因为渠道、商品、人群标签随时可能变。策略树就是一棵"决策树"——每个节点是一个"把关人"，把关通过就传给下一个，最后算出价格。</p></div>
+
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.16);color:#9fe9ff"><b>① RootNode</b>入口节点，初始化上下文</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>② SwitchNode</b>根据 source+channel 找活动</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.22);color:#ffabd9"><b>③ MarketNode</b>并行查折扣+SKU，选折扣计算器</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>④ TagNode</b>查用户人群标签，决定是否享受 TAG 折扣</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>⑤ EndNode</b>汇总结果，返回 GoodsMarketResponseDTO</div>
+  </div>
+
+  <pre>// 策略树的装配——工厂类
+DefaultActivityStrategyFactory.java
+  → RootNode → SwitchNode → MarketNode → TagNode → EndNode
+  → （异常走 ErrorNode）
+
+// 每个节点都是一个独立的类，继承 AbstractGroupBuyMarketSupport
+// 节点之间通过 DynamicContext 传递数据，不用全局变量
+
+// MarketNode 是核心——并行查两件事 + 选折扣计算器
+MarketNode.java:
+  FutureTask&lt;GroupBuyActivityDiscountVO&gt; discountFuture = new FutureTask<>(() ->
+    repository.queryGroupBuyActivityDiscountVO(activityId));
+  FutureTask&lt;SkuVO&gt; skuFuture = new FutureTask<>(() ->
+    repository.querySkuVO(goodsId));
+  threadPoolExecutor.execute(discountFuture);
+  threadPoolExecutor.execute(skuFuture);
+  // 并行等待结果
+  GroupBuyActivityDiscountVO discount = discountFuture.get();
+  SkuVO sku = skuFuture.get();
+  // 根据 marketPlan 选折扣计算器
+  IDiscountCalculateService calculator = discountCalculateServiceMap.get(discount.getMarketPlan());
+  calculator.calculate(userId, sku.getOriginalPrice(), discount);</pre>
+
+  <div class="grid3">
+    <div class="card c-purple"><h3>为什么不用 if/else<span class="tag">对比</span></h3><p>if/else 加一个折扣类型要改主流程代码。策略树加一个节点就是新建一个类+注册到工厂——不碰已有代码（开闭原则）。</p></div>
+    <div class="card c-blue"><h3>为什么用树不用链<span class="tag">对比</span></h3><p>责任链是"线性的"（A→B→C→D），策略树是"分叉的"（A→B→C 或 A→B→D）。试算需要在 SwitchNode 分叉（不同渠道到不同 MarketNode），树更合适。</p></div>
+    <div class="card c-green"><h3>延伸：决策树 vs 策略树<span class="tag">概念</span></h3><p>机器学习里的决策树是根据数据自动分裂的。这里的策略树是人工设计的"路由+计算"的串联——本质是"责任链的升级版"，每个节点可以选择不同的下一跳。</p></div>
+  </div>
+
+  <h2>模式 2：责任链 —— 校验步骤太多？一个节点管一件事</h2>
+  <div class="soft"><p><b>大白话：</b>锁单之前要查 3 件事：活动还有没有效？用户有没有超限？队伍还有没有坑？如果写在一个方法里就是 100 行 if/else。责任链的做法是把每个校验拆成独立 Filter——链上任何一个 return false 就直接终止，后面都不用跑了。而且要加新的校验（比如黑名单拦截），加一个 Filter 注册进去就行，不用改已有代码。</p></div>
+
+  <pre>// 锁单责任链 —— 3 个 Filter 串成一条链
+TradeLockRuleFilterFactory.java
+  → "交易规则过滤链"
+  → LinkArmory 装配：
+      ① ActivityUsabilityRuleFilter  (活动有效性校验 → 抛 E0101/E0102)
+      ② UserTakeLimitRuleFilter     (用户参与次数校验 → 抛 E0103)
+      ③ TeamStockOccupyRuleFilter   (队伍库存占用校验 → Redis INCR + setNx)
+
+// 退款责任链 —— 3 个节点
+TradeRefundRuleFilterFactory.java
+  → "退单规则过滤链"
+  → LinkArmory 装配：
+      ① DataNodeFilter       (数据完整性校验)
+      ② UniqueRefundNodeFilter (幂等校验：同一单号不能重复退款)
+      ③ RefundOrderNodeFilter (根据 RefundTypeEnumVO 选退款策略执行)
+
+// 责任链框架来自 xfg-wrench 扳手组件
+cn.bugstack.wrench.design.framework.link.model2
+  → BusinessLinkedList（链容器）
+  → ILinkFilter（过滤器接口，每个 Filter 实现 apply 方法）</pre>
+
+  <div class="grid">
+    <div class="card c-purple"><h3>延伸：责任链 vs 策略模式<span class="tag">区分</span></h3><p>责任链是"把一件事拆成多步，每步可以中断"。策略模式是"多个算法实现同一个接口，选一个执行"。锁单用责任链（校验一关关过），折扣计算用策略（4 种算法选 1 种）。</p></div>
+    <div class="card c-orange"><h3>延伸：为什么有三条链而不是一条<span class="tag">设计</span></h3><p>锁单、退款、结算三个业务场景的校验步骤完全不同——混在一条链上要加很多"如果是锁单才校验，退款跳过"的判断，反而更难维护。分开三条链，每条链只管自己的事。</p></div>
+  </div>
+
+  <h2>模式 3：策略模式 —— N 种算法，按名字自动选</h2>
+  <div class="soft"><p><b>大白话：</b>折扣有 4 种：直减（减 20 元）、折扣（打 8 折）、满减（满 100 减 20）、N 元购（不管原价多少，9.9 拿走）。如果不是策略模式，就要写 <code>if(marketPlan=="ZJ"){...}else if(marketPlan=="ZK"){...}</code>。策略模式的做法是：4 个计算器都实现同一个接口，用 Spring Bean 名字注册。要哪个就用名字从 Map 里取——<code>discountCalculateServiceMap.get("ZJ").calculate(...)</code>。</p></div>
+
+  <pre>// 接口 + 4 个实现，按 Bean 名路由
+IDiscountCalculateService (domain/activity/service/discount/)
+  → BigDecimal calculate(userId, originalPrice, groupBuyDiscount);
+
+实现类（都在 impl/ 下）：
+  ZJCalculateService  @Service("ZJ")  → 直减：originalPrice - marketExpr(20)
+  ZKCalculateService  @Service("ZK")  → 折扣：originalPrice × marketExpr(0.8)
+  MJCalculateService  @Service("MJ")  → 满减：满 100 减 20 (marketExpr = "100,20")
+  NCalculateService   @Service("NC")  → N 元购：直接返回 9.9
+
+// 路由——Spring 自动把所有 IDiscountCalculateService 注入到 Map
+// key 是 Bean 名（"ZJ"/"ZK"/"MJ"/"NC"）
+// value 是对应的实现类
+@Autowired
+Map&lt;String, IDiscountCalculateService&gt; discountCalculateServiceMap;
+
+// 使用时：从活动配置拿到 marketPlan，直接从 Map 取
+IDiscountCalculateService svc = discountCalculateServiceMap.get(marketPlan);
+BigDecimal finalPrice = svc.calculate(userId, originalPrice, discount);</pre>
+
+  <h2>模式 4：枚举策略 —— 把"判断"和"执行"绑在一起</h2>
+  <div class="soft"><p><b>大白话：</b>退款有三种情况：未支付超时退款、已支付未成团退款、已支付已成团退款。每种情况走的退款逻辑不一样。传统写法是 if/else 或 switch。枚举策略的做法是把每种情况写成一个枚举值，枚举值里直接绑定了对应的策略 Bean 名。拿到订单状态后，一行代码就找到该用哪个策略。</p></div>
+  <pre>RefundTypeEnumVO.java:
+  UNPAID_UNLOCK  → matches("未支付") → getRefundStrategy() = "unpaid2RefundStrategy"
+  PAID_UNFORMED  → matches("已支付&未成团") → getRefundStrategy() = "paid2RefundStrategy"
+  PAID_FORMED    → matches("已支付&已成团") → getRefundStrategy() = "paidTeam2RefundStrategy"
+
+// 使用——一行代码找到策略
+RefundTypeEnumVO type = RefundTypeEnumVO.matchStatus(orderStatus);
+IRefundOrderStrategy strategy = refundOrderStrategyMap.get(type.getRefundStrategy());
+strategy.refundOrder(tradeRefundOrderEntity);</pre>
+
+  <h2>模式 5：模板方法 —— 流程固定，细节不同</h2>
+  <div class="soft"><p><b>大白话：</b>折扣计算不管什么类型，都是"拿原价 → 拿折扣规则 → 算出结果"。退款不管什么类型，都是"查订单 → 改状态 → 恢复库存 → 发通知"。模板方法就是把固定流程写在父类，把可变的部分留成抽象方法让子类实现。</p></div>
+  <pre>// 折扣计算模板
+AbstractDiscountCalculateService:
+  public BigDecimal calculate(userId, originalPrice, discount) {
+    // 1. 校验参数（固定）
+    validateParams(userId, originalPrice, discount);
+    // 2. 子类实现具体计算（可变）
+    BigDecimal result = doCalculate(userId, originalPrice, discount);
+    // 3. 结果处理（固定）
+    return result.setScale(2, RoundingMode.HALF_UP);
+  }
+  protected abstract BigDecimal doCalculate(...);  // 子类各写各的算法
+
+// 退款策略模板
+AbstractRefundOrderStrategy:
+  public void refundOrder(TradeRefundOrderEntity entity) {
+    // 1. 改订单状态（子类实现，因为三种情况改法不同）
+    updateOrderStatus(entity);
+    // 2. 恢复库存（模板方法调用，复用）
+    reverseStock(entity);
+    // 3. 发通知消息（固定流程，复用）
+    sendRefundNotifyMessage(entity);
+  }</pre>
+
+  <h2>模式 6：工厂模式 —— 装配的归工厂，执行的归节点</h2>
+  <p>工厂模式在这个项目里的角色是"装配工"。策略树有 6 个节点、锁单责任链有 3 个节点——谁负责把它们串起来？就是工厂。</p>
+  <pre>DefaultActivityStrategyFactory.java:  装配策略树
+TradeLockRuleFilterFactory.java:      装配锁单责任链
+TradeRefundRuleFilterFactory.java:    装配退款责任链
+
+// 工厂用 LinkArmory（xfg-wrench 框架）统一装配
+LinkArmory.assemble("链名", head, tail, node1, node2, node3...)
+  → 生成 BusinessLinkedList → 注册为 Spring Bean → 业务层直接注入使用</pre>
+
+  <h2>模式 7：端口适配器 —— domain 只说话，infrastructure 干活的</h2>
+  <div class="soft"><p><b>大白话：</b>这就是 DDD 最核心的设计——<b>依赖倒置</b>。domain 层说"我需要查订单"，但它不 import MyBatis——它只定义了一个接口 ITradeRepository。真正查订单的实现（TradeRepository）在 infrastructure 层，用了 MyBatis DAO、Redis、MySQL。<br><br>好处：假如哪天要把 MyBatis 换成 JPA，只改 infrastructure 层，domain 一行不动。业务逻辑（domain）和技术实现（infrastructure）被接口隔开了，这叫"端口适配器"。</p></div>
+  <pre>domain/adapter/repository/ITradeRepository.java    ← 端口（接口，在 domain）
+  → infrastructure/adapter/repository/TradeRepository.java ← 适配器（实现，在 infrastructure）
+
+domain/adapter/port/ITradePort.java                  ← 端口
+  → infrastructure/adapter/port/TradePort.java        ← 适配器
+
+s-pay-mall-ddd 同理：
+domain/adapter/port/IProductPort.java                 ← 端口
+  → infrastructure/adapter/port/ProductPort.java       ← 适配器（内部用 Retrofit 调 Market）</pre>
+
+  <h2>模式 8：本地消息表 —— 事务里写表，事务外发消息</h2>
+  <div class="soft"><p><b>大白话：</b>成团之后要通知下游。但不能直接在"成团"的事务里发 MQ——万一 MQ 发送失败，事务要不要回滚？如果回滚，已经改了的订单状态又得改回去，死循环。本地消息表的做法是——在同一个数据库事务里：①改订单状态为"已成团"，②往 notify_task 表插入一条"待通知"记录。事务提交后，再由定时任务（GroupBuyNotifyJob）扫描 notify_task 表，发 MQ/HTTP。失败就重试，最多重试 N 次。这就是"最终一致性"。</p></div>
+  <pre>// 核心流程
+TradeSettlementOrderService.settlementMarketPayOrder():
+  @Transactional
+  public void settlementMarketPayOrder(...) {
+    // 1. 更新订单状态（complete_count +1）
+    repository.updateOrderStatus(orderId, COMPLETE);
+    // 2. 插入通知任务（同一个事务）
+    notifyTaskRepository.insertNotifyTask(teamId, NOTIFY_TYPE, notifyUrl);
+    // 3. 事务提交 —— 两件事要么一起成功，要么都不做
+  }
+  // 4. 异步：GroupBuyNotifyJob 每 30 分钟扫 notify_task 表发通知</pre>
+
+  <h2>模式 9：缓存模板 —— 先查 Redis 再查 DB 再回写</h2>
+  <pre>AbstractRepository.getFromCacheOrDb():
+  public &lt;T&gt; T getFromCacheOrDb(String cacheKey, Supplier&lt;T&gt; dbQuery) {
+    // 1. 先查 Redis（快）
+    T cached = redisService.getValue(cacheKey);
+    if (cached != null) return cached;
+    // 2. Redis 没有，查 DB（慢）
+    T dbResult = dbQuery.get();
+    if (dbResult != null) {
+      // 3. 写回 Redis（下次就快了）
+      redisService.setValue(cacheKey, dbResult);
+    }
+    return dbResult;
+  }
+
+// 使用——ActivityRepository 和 TradeRepository 都在用这个模板
+ActivityRepository:
+  cacheSwitch == 0 ? getFromCacheOrDb("group_buy_activity_" + activityId, ...) : dbQuery</pre>
+
+  <!-- 延伸 -->
+  <h2>延伸知识：还有几种"隐藏"的设计模式</h2>
+  <div class="grid">
+    <div class="card c-gold">
+      <h3>DCC 动态配置 = 策略 + 观察者<span class="tag">组合模式</span></h3>
+      <p>@DCCValue 注解本质上是一个观察者模式——Redis pub/sub 通知 → 自动刷新字段值。而 downgradeSwitch/cutRange 这些配置字段本身就是策略模式的一种（用配置切换行为，不用改代码）。</p>
+    </div>
+    <div class="card c-red">
+      <h3>Redisson 分布式锁 = 代理模式<span class="tag">AOP</span></h3>
+      <p>RedissonClient.getLock() 返回的 RLock 对象实际上是一个代理——你调用 lock()/unlock() 时，它背后做了 Redis SETNX + Lua 脚本 + watchdog 续租。你感觉就像在用一个本地锁，实际上是分布式锁。</p>
+    </div>
+    <div class="card c-blue">
+      <h3>Spring 依赖注入 = IoC 容器<span class="tag">容器</span></h3>
+      <p>Map&lt;String, IDiscountCalculateService&gt; 能自动注入所有实现类，背后是 Spring 的依赖注入（DI）和控制反转（IoC）。你不用 new，容器帮你 new 好，你只用拿来就用。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记："这个项目用了哪些设计模式？"——面试官最常问的问题</h3>
+    <p>
+      "一共用了 <b>9 种设计模式</b>。最核心的是三个：<br>
+      ① <b>策略树</b>——首页试算，根据 source+channel+goodsId 路由到不同的活动和折扣，由 6 个节点（Root/Switch/Market/Tag/End/Error）串联决策。<br>
+      ② <b>责任链</b>——锁单和退款都用责任链，锁单链 3 个 Filter（活动校验→用户限额→库存占用），退款链 3 个 Filter（数据校验→幂等→执行退款）。好处是加新拦截规则不用改已有代码。<br>
+      ③ <b>策略模式</b>——4 种折扣算法（直减/折扣/满减/N元购），用 Spring Bean 名做路由，加新折扣类型只需加一个 @Service 实现类。<br>
+      另外还有<b>模板方法</b>（折扣计算框架和退款策略框架）、<b>工厂</b>（装配责任链和策略树）、<b>端口适配器</b>（DDD 依赖倒置）、<b>本地消息表</b>（分布式事务最终一致性）、<b>缓存模板</b>（Redis+DB 两级缓存）。每种模式都在解决一个具体的业务痛点，不是为了用模式而用模式。"
+    </p>
+  </div>
+
+  <footer>
+    35-设计模式全家桶 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="34-微服务双系统架构.html">← 34-双系统架构</a> &nbsp;|&nbsp;
+    <a href="36-完整业务流程一条线.html">36-业务流程 →</a>
+  </footer>
+
+</div>
+</body>
+</html>

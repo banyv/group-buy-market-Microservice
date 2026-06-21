@@ -131,17 +131,17 @@
   <table>
     <thead><tr><th>学习页</th><th>先学什么</th><th>看完应该会什么</th></tr></thead>
     <tbody>
-    <tr><td><a href=”01-项目分层架构.html”>01-项目分层架构</a></td><td>六个模块各干什么，为什么要分 api/domain/infrastructure。</td><td>能说清楚请求为什么先进 Controller，再进 domain，最后才落到 Mapper。</td></tr>
-    <tr><td><a href=”02-首页试算-策略树.html”>02-首页试算-策略树</a></td><td>用户打开商品页，系统怎样算团购价。</td><td>能看懂 <code>MarketIndexController</code>、策略树节点、四种折扣策略源码、缓存模式。</td></tr>
-    <tr><td><a href=”03-锁单-责任链和事务.html”>03-锁单-责任链和事务</a></td><td>用户点击参团，系统怎样先占坑。</td><td>能看懂幂等检查、队伍满员拦截、锁单责任链、主表/子表写入、异常处理。</td></tr>
-    <tr><td><a href=”04-支付结算-成团推进.html”>04-支付结算-成团推进</a></td><td>支付成功之后，系统怎样把”占坑”变成”成交”。</td><td>能看懂结算责任链四个节点、订单状态更新、最后一人成团、通知任务异步发送。</td></tr>
-    <tr><td><a href=”05-通知任务-HTTP-MQ-补偿.html”>05-通知任务-HTTP-MQ-补偿</a></td><td>成团之后怎样通知下游，失败怎样重试。</td><td>能看懂 <code>notify_task</code>、<code>TradePort</code> 分布式锁细节、<code>EventPublisher</code>、MQ 配置。</td></tr>
-    <tr><td><a href=”06-Redis队伍库存-防超卖.html”>06-Redis队伍库存-防超卖</a></td><td>参老团时为什么要先抢 Redis 队伍库存。</td><td>能看懂 <code>TeamStockOccupyRuleFilter</code>、无锁化 incr、recovery 计数、8 种 Redis key。</td></tr>
-    <tr><td><a href=”07-人群标签-BitSet.html”>07-人群标签-BitSet</a></td><td>活动怎样限制只有部分用户可见/可买。</td><td>能看懂 <code>TagService</code>、Redis BitSet、userId 哈希映射、<code>TagScopeEnumVO</code>。</td></tr>
-    <tr><td><a href=”08-DCC动态配置.html”>08-DCC动态配置</a></td><td>线上配置怎样不用重启就影响业务。</td><td>能看懂 <code>DCCController</code>、<code>@DCCValue</code>、dccTopic 发布订阅、4 个配置字段。</td></tr>
-    <tr><td><a href=”09-退款逆向链路.html”>09-退款逆向链路</a></td><td>未支付超时、已支付未成团、已成团退款分别怎么处理。</td><td>能看懂退款责任链、三种退款策略源码、MQ 三层最终一致性设计。</td></tr>
-    <tr><td><a href=”10-支付商城和团购市场联动.html”>10-支付商城和团购市场联动</a></td><td>商城下单、支付回调、团购锁单/结算、成团通知怎样互相调用。</td><td>能把 <code>s-pay-mall-ddd</code> 和 <code>group-buy-market</code> 两个服务串起来，看懂 MQ 两端代码。</td></tr>
-    <tr><td><a href=”11-MyBatis表和SQL全景.html”>11-MyBatis表和SQL全景</a></td><td>核心表分别存什么，SQL 为什么这么写。</td><td>能把 11 张表、23 个 SQL id、全部状态机对应到业务流程。</td></tr>
+    <tr><td><a href="01-项目分层架构.html">01-项目分层架构</a></td><td>六个模块各干什么，为什么要分 api/domain/infrastructure。</td><td>能说清楚请求为什么先进 Controller，再进 domain，最后才落到 Mapper。</td></tr>
+    <tr><td><a href="02-首页试算-策略树.html">02-首页试算-策略树</a></td><td>用户打开商品页，系统怎样算团购价。</td><td>能看懂 <code>MarketIndexController</code>、策略树节点、四种折扣策略源码、缓存模式。</td></tr>
+    <tr><td><a href="03-锁单-责任链和事务.html">03-锁单-责任链和事务</a></td><td>用户点击参团，系统怎样先占坑。</td><td>能看懂幂等检查、队伍满员拦截、锁单责任链、主表/子表写入、异常处理。</td></tr>
+    <tr><td><a href="04-支付结算-成团推进.html">04-支付结算-成团推进</a></td><td>支付成功之后，系统怎样把”占坑”变成”成交”。</td><td>能看懂结算责任链四个节点、订单状态更新、最后一人成团、通知任务异步发送。</td></tr>
+    <tr><td><a href="05-通知任务-HTTP-MQ-补偿.html">05-通知任务-HTTP-MQ-补偿</a></td><td>成团之后怎样通知下游，失败怎样重试。</td><td>能看懂 <code>notify_task</code>、<code>TradePort</code> 分布式锁细节、<code>EventPublisher</code>、MQ 配置。</td></tr>
+    <tr><td><a href="06-Redis队伍库存-防超卖.html">06-Redis队伍库存-防超卖</a></td><td>参老团时为什么要先抢 Redis 队伍库存。</td><td>能看懂 <code>TeamStockOccupyRuleFilter</code>、无锁化 incr、recovery 计数、8 种 Redis key。</td></tr>
+    <tr><td><a href="07-人群标签-BitSet.html">07-人群标签-BitSet</a></td><td>活动怎样限制只有部分用户可见/可买。</td><td>能看懂 <code>TagService</code>、Redis BitSet、userId 哈希映射、<code>TagScopeEnumVO</code>。</td></tr>
+    <tr><td><a href="08-DCC动态配置.html">08-DCC动态配置</a></td><td>线上配置怎样不用重启就影响业务。</td><td>能看懂 <code>DCCController</code>、<code>@DCCValue</code>、dccTopic 发布订阅、4 个配置字段。</td></tr>
+    <tr><td><a href="09-退款逆向链路.html">09-退款逆向链路</a></td><td>未支付超时、已支付未成团、已成团退款分别怎么处理。</td><td>能看懂退款责任链、三种退款策略源码、MQ 三层最终一致性设计。</td></tr>
+    <tr><td><a href="10-支付商城和团购市场联动.html">10-支付商城和团购市场联动</a></td><td>商城下单、支付回调、团购锁单/结算、成团通知怎样互相调用。</td><td>能把 <code>s-pay-mall-ddd</code> 和 <code>group-buy-market</code> 两个服务串起来，看懂 MQ 两端代码。</td></tr>
+    <tr><td><a href="11-MyBatis表和SQL全景.html">11-MyBatis表和SQL全景</a></td><td>核心表分别存什么，SQL 为什么这么写。</td><td>能把 11 张表、23 个 SQL id、全部状态机对应到业务流程。</td></tr>
     </tbody>
   </table>
 
@@ -149,18 +149,18 @@
   <table>
     <thead><tr><th>学习页</th><th>专题内容</th><th>适合什么时候看</th></tr></thead>
     <tbody>
-    <tr><td><a href=”12-项目启动与配置详解.html”>12-项目启动与配置详解</a></td><td>Application 入口、yml 逐段解析（Tomcat/线程池/MySQL/Redis/MQ/扳手）、8 个 Config 类源码。</td><td>看完 01 分层架构后，了解项目怎么”开机”。</td></tr>
-    <tr><td><a href=”13-策略树与责任链框架剖析.html”>13-策略树与责任链框架剖析</a></td><td>策略树 6 节点和执行模板、责任链 3 条链路 11 个 filter、两种框架的对比和适用场景。</td><td>看完 02+03 后，深入理解框架自身怎么工作。</td></tr>
-    <tr><td><a href=”14-多线程异步加载与线程池.html”>14-多线程异步加载与线程池</a></td><td>ThreadPoolConfig 参数决策、FutureTask 并行查询、CompletableFuture 升级方案、三处使用场景。</td><td>看完 02 后，理解试算为什么快。</td></tr>
-    <tr><td><a href=”15-Redis全方位运用详解.html”>15-Redis全方位运用详解</a></td><td>5 种角色（计数/锁/BitSet/Topic/缓存）、8 种 key 模式、RedissonService API 全景。</td><td>看完 06+07+08 后，把 Redis 知识串起来。</td></tr>
-    <tr><td><a href=”16-RabbitMQ消息队列详解.html”>16-RabbitMQ消息队列详解</a></td><td>交换机队列拓扑、两条 Topic 配置、EventPublisher 源码、两个 Listener 源码、4 个设计要点。</td><td>看完 05+09+10 后，理解 MQ 全貌。</td></tr>
-    <tr><td><a href=”17-数据库完整设计文档.html”>17-数据库完整设计文档</a></td><td>11 张表按性质分类、ER 关系图、4 个关键设计决策、索引规划、并发保护字段汇总。</td><td>看完 11 后，从设计视角理解表结构。</td></tr>
-    <tr><td><a href=”18-设计模式全景总结.html”>18-设计模式全景总结</a></td><td>9 种设计模式逐一讲解（策略树、责任链、策略、枚举策略、模板方法、工厂、端口适配器、本地消息表、缓存模板）。</td><td>全部业务看完后，面试前重点复习。</td></tr>
-    <tr><td><a href=”19-API接口与DTO全景.html”>19-API接口与DTO全景</a></td><td>4 个 Controller 和 6 个接口、9 个 DTO、统一 Response 模型、异常处理模板。</td><td>看完 02+03+04 后，了解接口全貌。</td></tr>
-    <tr><td><a href=”20-测试用例与调试指南.html”>20-测试用例与调试指南</a></td><td>13 个测试类逐个说明、怎么跑、测试数据准备、3 个学习技巧。</td><td>想动手跑代码时看。</td></tr>
-    <tr><td><a href=”21-枚举异常与常量全景.html”>21-枚举异常与常量全景</a></td><td>ResponseCode 20 个错误码、AppException、Constants、9 个业务枚举、BaseEvent。</td><td>看任何业务代码时当字典查。</td></tr>
-    <tr><td><a href=”22-项目面试速答手册.html”>22-项目面试速答手册</a></td><td>7 大类 20+ 面试题（架构/并发/DB/设计模式/场景/简历），每题附即答参考。</td><td>面试前重点看。</td></tr>
-    <tr><td><a href=”23-扩展思路与进阶方案.html”>23-扩展思路与进阶方案</a></td><td>6 个功能扩展方向、6 个性能优化、4 个可靠性增强、运维监控、代码重构建议。</td><td>学完后想深入时看。</td></tr>
+    <tr><td><a href="12-项目启动与配置详解.html">12-项目启动与配置详解</a></td><td>Application 入口、yml 逐段解析（Tomcat/线程池/MySQL/Redis/MQ/扳手）、8 个 Config 类源码。</td><td>看完 01 分层架构后，了解项目怎么”开机”。</td></tr>
+    <tr><td><a href="13-策略树与责任链框架剖析.html">13-策略树与责任链框架剖析</a></td><td>策略树 6 节点和执行模板、责任链 3 条链路 11 个 filter、两种框架的对比和适用场景。</td><td>看完 02+03 后，深入理解框架自身怎么工作。</td></tr>
+    <tr><td><a href="14-多线程异步加载与线程池.html">14-多线程异步加载与线程池</a></td><td>ThreadPoolConfig 参数决策、FutureTask 并行查询、CompletableFuture 升级方案、三处使用场景。</td><td>看完 02 后，理解试算为什么快。</td></tr>
+    <tr><td><a href="15-Redis全方位运用详解.html">15-Redis全方位运用详解</a></td><td>5 种角色（计数/锁/BitSet/Topic/缓存）、8 种 key 模式、RedissonService API 全景。</td><td>看完 06+07+08 后，把 Redis 知识串起来。</td></tr>
+    <tr><td><a href="16-RabbitMQ消息队列详解.html">16-RabbitMQ消息队列详解</a></td><td>交换机队列拓扑、两条 Topic 配置、EventPublisher 源码、两个 Listener 源码、4 个设计要点。</td><td>看完 05+09+10 后，理解 MQ 全貌。</td></tr>
+    <tr><td><a href="17-数据库完整设计文档.html">17-数据库完整设计文档</a></td><td>11 张表按性质分类、ER 关系图、4 个关键设计决策、索引规划、并发保护字段汇总。</td><td>看完 11 后，从设计视角理解表结构。</td></tr>
+    <tr><td><a href="18-设计模式全景总结.html">18-设计模式全景总结</a></td><td>9 种设计模式逐一讲解（策略树、责任链、策略、枚举策略、模板方法、工厂、端口适配器、本地消息表、缓存模板）。</td><td>全部业务看完后，面试前重点复习。</td></tr>
+    <tr><td><a href="19-API接口与DTO全景.html">19-API接口与DTO全景</a></td><td>4 个 Controller 和 6 个接口、9 个 DTO、统一 Response 模型、异常处理模板。</td><td>看完 02+03+04 后，了解接口全貌。</td></tr>
+    <tr><td><a href="20-测试用例与调试指南.html">20-测试用例与调试指南</a></td><td>13 个测试类逐个说明、怎么跑、测试数据准备、3 个学习技巧。</td><td>想动手跑代码时看。</td></tr>
+    <tr><td><a href="21-枚举异常与常量全景.html">21-枚举异常与常量全景</a></td><td>ResponseCode 20 个错误码、AppException、Constants、9 个业务枚举、BaseEvent。</td><td>看任何业务代码时当字典查。</td></tr>
+    <tr><td><a href="22-项目面试速答手册.html">22-项目面试速答手册</a></td><td>7 大类 20+ 面试题（架构/并发/DB/设计模式/场景/简历），每题附即答参考。</td><td>面试前重点看。</td></tr>
+    <tr><td><a href="23-扩展思路与进阶方案.html">23-扩展思路与进阶方案</a></td><td>6 个功能扩展方向、6 个性能优化、4 个可靠性增强、运维监控、代码重构建议。</td><td>学完后想深入时看。</td></tr>
     </tbody>
   </table>
 
@@ -187,6 +187,21 @@
     </tbody>
   </table>
 
+  <h2>第五批：大功能深度讲解（33~40）</h2>
+  <table>
+    <thead><tr><th>学习页</th><th>专题内容</th><th>适合什么时候看</th></tr></thead>
+    <tbody>
+    <tr><td><a href="../../docs/大功能讲解/33-大功能总览.html">33-大功能总览</a></td><td>8 页深色炫彩主题讲解的入口导航，涵盖架构/设计模式/流程/DDD/并发/运维/补漏 7 大主题。</td><td>看完 01~32 后，作为深度复盘入口。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/34-微服务双系统架构.html">34-微服务双系统架构</a></td><td>Mall vs Market 双系统拓扑对比、端口/数据库/缓存/MQ 通信方式全剖析。</td><td>看完 26 后，深入理解微服务拆分。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/35-设计模式全家桶.html">35-设计模式全家桶</a></td><td>9+ 种设计模式逐一讲解，每个模式配真实源码路径和改造思路。</td><td>看完 18 后，面试前重点看。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/36-完整业务流程一条线.html">36-完整业务流程一条线</a></td><td>试算→锁单→支付→结算→成团→通知→退款，完整 7 步流程图一条线串到底。</td><td>看完 02~05+09 后，串起完整主链路。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/37-DDD领域驱动设计.html">37-DDD领域驱动设计</a></td><td>六层架构详解，Entity/Aggregate/VO/PO/DTO 区分，Bounded Context 分析，依赖倒置原理。</td><td>看完 01 后，深入 DDD 原理。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/38-交易锁单与并发控制.html">38-交易锁单与并发控制</a></td><td>5 层并发保护：BitMap + Redis INCR + Redisson + Recovery + DB CAS，高并发下库存与订单状态一致。</td><td>看完 06+07+25 后，系统掌握高并发方案。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/39-页面优化与AI运维.html">39-页面优化与AI运维</a></td><td>前端 Vue/H5、多线程并行加载（串行 200ms→并行 100ms）、Prometheus+Grafana+ELK、AI MCP 运维。</td><td>看完 14+27+31 后，了解全栈运维。</td></tr>
+    <tr><td><a href="../../docs/大功能讲解/40-剩余功能详解.html">40-剩余功能详解</a></td><td>微信登录、定时任务四件套、DCC、支付宝验签防掉单、数据库 12 张表全景、Maven 多模块装配。</td><td>看完所有后，查漏补缺。</td></tr>
+    </tbody>
+  </table>
+
   <h2>推荐学习路线</h2>
   <pre><code>新手路线：00 → 01 → 02 → 03 → 04 → 05 → 09（主链路 7 页）
 进阶路线：上面 7 页 + 06 → 07 → 08 → 10 → 11 → 24 → 28 → 29（辅助能力 + 商城全貌，8 页）
@@ -195,8 +210,9 @@
 架构路线：上面 21 页 + 25 → 26 → 31 → 32（高并发 + 微服务 + 部署 + Maven，4 页）
 面试路线：上面全部 + 18 → 19 → 21 → 22 → 30（总结面试 + 测试，5 页）
 扩展路线：23（扩展思路）
+大功能路线：上面全部 + 33 → 34 → 35 → 36 → 37 → 38 → 39 → 40（深色炫彩深度讲解 8 页）
 
-总共 32 个 HTML 文件，覆盖了两个微服务 263 个 Java 文件 + 前端 HTML/JS + DevOps 配置 + Maven 依赖。</code></pre>
+总共 40 个 HTML 文件，覆盖了两个微服务全部源码 + 前端 HTML/JS + DevOps 配置 + Maven 依赖。</code></pre>
 
   <h2>项目主流程</h2>
   <div class="flow">

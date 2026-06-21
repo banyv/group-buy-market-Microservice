@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>37 | DDD 领域驱动设计详解</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #ffb347; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(255,179,71,.08), rgba(255,179,71,.02)); border: 1px solid rgba(255,179,71,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #ffcf8a; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/01-项目分层架构.html">对照旧讲解：01-项目分层架构</a>
+  </div>
+
+  <h1>37 | DDD 领域驱动设计：为什么拆 6 层</h1>
+  <p class="subtitle">DDD 不是理论框框——它是把"业务规则"和"技术实现"隔离开的工程方法</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：DDD 到底是什么？</b><br><br>
+      DDD（Domain-Driven Design，领域驱动设计）说人话就是——<b>写代码的时候，先想业务怎么说的，再想技术怎么做。</b><br><br>
+      举个例子：业务说"用户参团前要检查活动是否有效、用户是否超过了参团次数、队伍是否还有空位"。<br>
+      如果不用 DDD，你可能会在 Controller 里写一堆 if/else 调 DAO，业务逻辑和技术代码混在一起。<br>
+      用了 DDD，业务逻辑写在 domain 层——<b>TradeLockOrderService</b> 调用责任链 3 个 Filter 做检查，<br>
+      至于检查的时候 SQL 怎么写、Redis key 怎么拼，那都是 infrastructure 层的事。<br><br>
+      <b>核心原则就一句话：domain 说"我要查库存"，但绝不 import MyBatis。</b><br>
+      infrastructure 说"我给你查"，它才 import MyBatis 和 Redis。<br>
+      中间靠一个接口（ITradeRepository）连接——这叫<b>依赖倒置</b>。
+    </p>
+  </div>
+
+  <!-- 六层架构 -->
+  <h2>六层架构全景图</h2>
+  <pre>
+                        ┌──────────────────────────────┐
+                        │         api（接口合同层）      │
+                        │   DTO + Service 接口          │
+                        │   给调用方看的"说明书"         │
+                        └──────────────┬───────────────┘
+                                       │ 实现
+                        ┌──────────────▼───────────────┐
+                        │       trigger（触发器层）      │
+                        │   Controller + Job + Listener │
+                        │   外部请求的"入口"             │
+                        └──────────────┬───────────────┘
+                                       │ 调用
+                        ┌──────────────▼───────────────┐
+                        │        domain（领域层）★核心   │
+                        │   Service + Entity + Aggregate│
+                        │   + Repository接口 + Port接口  │
+                        │   "业务规则，纯 POJO"          │
+                        └──────┬────────────┬──────────┘
+                               │ 依赖接口   │ 依赖接口
+                    ┌──────────▼──┐    ┌────▼──────────┐
+                    │infrastructure│    │    types      │
+                    │（基础设施层） │    │  （工具层）    │
+                    │Repository实现│    │ 枚举/异常/常量 │
+                    │DAO/Redis/MQ  │    │ 横跨所有层     │
+                    └──────┬───────┘    └───────────────┘
+                           │
+                    ┌──────▼───────┐
+                    │    app       │
+                    │ （装配引导层）│
+                    │ Config/启动类 │
+                    │ Mapper XML    │
+                    └──────────────┘
+  </pre>
+
+  <h2>每一层是干什么的</h2>
+  <table>
+    <thead><tr><th>模块</th><th>职责</th><th>典型文件</th><th>绝对不能做什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>api</b><br>接口合同层</td>
+        <td>定义对外接口和 DTO。这是给调用方看的"合同"——参数、返回值、错误码都写清楚，版本号管好。</td>
+        <td>IMarketIndexService、IMarketTradeService、GoodsMarketResponseDTO、LockMarketPayOrderRequestDTO</td>
+        <td>不能有实现代码，不能 import Spring/MyBatis</td>
+      </tr>
+      <tr>
+        <td><b>trigger</b><br>触发器层</td>
+        <td>接收外部请求，转成 domain 能懂的参数，调 domain service，再把结果转成 HTTP Response。</td>
+        <td>MarketIndexController、MarketTradeController、DCCController、TimeoutRefundJob、GroupBuyNotifyJob、RefundSuccessTopicListener</td>
+        <td>不能有业务判断逻辑（只是传话筒）</td>
+      </tr>
+      <tr>
+        <td><b>domain</b><br>领域层 ★</td>
+        <td>全部业务逻辑、实体模型、领域服务、仓储接口、端口接口。这层是纯 POJO，不依赖任何框架。</td>
+        <td>TradeLockOrderService、TeamStockOccupyRuleFilter、GroupBuyOrderAggregate、ITradeRepository、ITradePort</td>
+        <td>不能 import MyBatis/Redis/Spring MVC（只能依赖接口，不依赖实现）</td>
+      </tr>
+      <tr>
+        <td><b>infrastructure</b><br>基础设施层</td>
+        <td>实现 domain 定义的仓储接口和端口接口。连接数据库、缓存、消息队列、外部 API——所有的"脏活累活"。</td>
+        <td>TradeRepository（MyBatis）、ActivityRepository（Redis+DB）、RedissonService、TradePort（OkHttp）、DCCService、EventPublisher</td>
+        <td>不能有业务判断（只做数据存取和技术操作）</td>
+      </tr>
+      <tr>
+        <td><b>app</b><br>装配引导层</td>
+        <td>Spring Boot 启动入口 + 所有 @Configuration + Mapper XML。把基础设施实现"注入"到领域层的接口上。</td>
+        <td>Application.java、RedisClientConfig、ThreadPoolConfig、RabbitMQConfig、GuavaConfig、mapper/*.xml</td>
+        <td>不能有业务逻辑（只管装配）</td>
+      </tr>
+      <tr>
+        <td><b>types</b><br>工具层</td>
+        <td>全项目共享的枚举、异常、常量。哪一层都能用，不依赖任何层。</td>
+        <td>ResponseCode（20+ 错误码）、ActivityStatusEnumVO、AppException、Constants</td>
+        <td>不能依赖其他模块（它是被所有人依赖的底层）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 三个限界上下文 -->
+  <h2>团购 Market 的 3 个限界上下文（Bounded Context）</h2>
+  <div class="soft"><p><b>大白话：</b>限界上下文就是业务领域的"专业词库"。在"试算"上下文里，"活动"关心的是折扣怎么算。在"交易"上下文里，"活动"关心的是能不能锁单。同一个词（活动）在不同上下文里含义不同，DDD 把它们拆到不同包，各管各的——互不串味。</p></div>
+
+  <div class="grid3">
+    <div class="card c-blue">
+      <h3>activity 上下文<span class="tag">试算</span></h3>
+      <p><b>包：</b>domain/activity/</p>
+      <p>管活动查询、折扣计算、策略树路由。</p>
+      <p><b>核心类：</b>DefaultActivityStrategyFactory、MarketNode、ZKCalculateService 等折扣计算器</p>
+      <p><b>聚合根：</b>无（主要是查询，没有复杂写操作）</p>
+      <p><b>仓储：</b>IActivityRepository → 查活动/折扣数据</p>
+    </div>
+    <div class="card c-pink">
+      <h3>trade 上下文<span class="tag">交易</span></h3>
+      <p><b>包：</b>domain/trade/</p>
+      <p>管锁单、结算、退款、通知。最复杂、代码最多。</p>
+      <p><b>核心类：</b>TradeLockOrderService、TradeSettlementOrderService、TradeRefundOrderService</p>
+      <p><b>聚合根：</b>GroupBuyOrderAggregate、GroupBuyRefundAggregate、GroupBuyTeamSettlementAggregate</p>
+      <p><b>仓储：</b>ITradeRepository → 订单/队伍 CRUD</p>
+    </div>
+    <div class="card c-green">
+      <h3>Tag 上下文<span class="tag">人群</span></h3>
+      <p><b>包：</b>domain/Tag/</p>
+      <p>管人群包的创建、标记、查询。门面性质的上下文。</p>
+      <p><b>核心类：</b>TagService、ITagRepository</p>
+      <p><b>聚合根：</b>无（主要是位图标记操作）</p>
+      <p><b>仓储：</b>ITagRepository → 人群标签 + Redis BitSet</p>
+    </div>
+  </div>
+
+  <h2>商城 Mall 的 3 个限界上下文</h2>
+  <div class="grid3">
+    <div class="card c-blue"><h3>order 上下文<span class="tag">订单</span></h3><p>管下单、支付、退款。核心类：OrderService、AbstractOrderService（模板方法）。聚合根：PayOrderAggregate。</p></div>
+    <div class="card c-purple"><h3>product 上下文<span class="tag">商品</span></h3><p>管商品信息查询、与 Market 的桥接。核心类：ProductPort（Retrofit 调 Market）。仓储：IProductRepository。</p></div>
+    <div class="card c-gold"><h3>auth 上下文<span class="tag">登录</span></h3><p>管微信扫码登录、token 管理。核心类：LoginPort（调微信 API）、WeixinPortalController（收微信事件）。</p></div>
+  </div>
+
+  <!-- Entity vs VO vs Aggregate vs PO vs DTO -->
+  <h2>Entity / VO / Aggregate / PO / DTO —— 5 种对象各司其职</h2>
+  <div class="soft"><p><b>大白话：</b>同一个"订单"，在不同场景下有 5 个"分身"。在业务层（domain）是 Entity，有行为方法；在数据库是 PO，只有 getter/setter；在跨层传输是 DTO，只有数据字段；值对象（VO）是不可变的小对象；聚合根（Aggregate）是一组 Entity 的"老大"，外部只跟它说话。5 种对象分清楚，代码才不乱。</p></div>
+
+  <table>
+    <thead><tr><th>对象类型</th><th>在哪层</th><th>有什么</th><th>真实例子</th></tr></thead>
+    <tbody>
+      <tr><td><b>Entity 实体</b></td><td>domain/model/entity</td><td>有唯一标识（ID），有业务行为方法，有自己的生命周期</td><td>MarketProductEntity、TradePaySuccessEntity、GroupBuyActivityEntity</td></tr>
+      <tr><td><b>Value Object 值对象</b></td><td>domain/model/valobj</td><td>没有 ID，不可变（创建后不改），比 Entity 轻量</td><td>GroupBuyProgressVO、NotifyConfigVO、GroupBuyActivityDiscountVO</td></tr>
+      <tr><td><b>Aggregate 聚合根</b></td><td>domain/model/aggregate</td><td>一组 Entity+VO 的"老大"。外部只通过聚合根操作内部对象，保证一致性。</td><td>GroupBuyOrderAggregate（内部包含 GroupBuyOrderEntity + List&lt;OrderDetailEntity&gt;）</td></tr>
+      <tr><td><b>PO 持久化对象</b></td><td>infrastructure/dao/po</td><td>对应数据库表一行。只有字段和 getter/setter，没有行为。</td><td>GroupBuyOrder、GroupBuyOrderList、NotifyTask、PayOrder</td></tr>
+      <tr><td><b>DTO 传输对象</b></td><td>api/dto</td><td>跨层/跨服务传数据用的。只带需要的数据，不暴露内部结构。</td><td>GoodsMarketRequestDTO、LockMarketPayOrderRequestDTO、GoodsMarketResponseDTO</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 依赖倒置核心 -->
+  <h2>最核心的设计：依赖倒置（端口适配器）</h2>
+  <div class="soft"><p><b>大白话：</b>传统分层是 Controller → Service → DAO（上层依赖下层）。DDD 反过来——domain 定义接口，infrastructure 实现接口。domain 不 import 任何框架类，infrastructure 可以随便换实现。这叫"高层不依赖低层，大家都依赖抽象"。</p></div>
+
+  <pre>
+// ===== domain 层只定义接口（端口）=====
+// 文件：domain/adapter/repository/ITradeRepository.java
+public interface ITradeRepository {
+    boolean lockMarketPayOrder(LockMarketPayOrderEntity entity);  // 锁单写库
+    boolean occupyTeamStock(String key, String recoveryKey, int target, int validTime);
+    boolean recoveryTeamStock(String recoveryTeamStockKey, int validTime);
+    // ... 不 import MyBatis，不 import Redis
+}
+
+// 文件：domain/adapter/port/ITradePort.java
+public interface ITradePort {
+    void groupBuyNotify(NotifyTaskEntity entity);      // 通知下游
+    void settlementMarketPayOrder(...);                 // 通知商城结算
+}
+
+// ===== infrastructure 层做实现（适配器）=====
+// 文件：infrastructure/adapter/repository/TradeRepository.java
+@Repository
+public class TradeRepository implements ITradeRepository {
+    @Autowired private IGroupBuyOrderDao dao;      // MyBatis DAO
+    @Autowired private IRedisService redisService; // Redisson
+
+    @Override
+    public boolean occupyTeamStock(...) { /* Redis INCR + setNx 实现 */ }
+}
+
+// 文件：infrastructure/adapter/port/TradePort.java
+@Component
+public class TradePort implements ITradePort {
+    @Override
+    public void groupBuyNotify(...) { /* OkHttp3 发送 HTTP 请求 */ }
+}
+
+// ===== app 层做装配（依赖注入）=====
+// Spring 自动把 TradeRepository 注入到 ITradeRepository 的使用者（domain service）
+// domain service 只依赖接口，Spring 运行时给它 TradeRepository 的实现
+</pre>
+
+  <div class="grid">
+    <div class="card c-orange">
+      <h3>好处 1：换数据库不用改业务<span class="tag">解耦</span></h3>
+      <p>哪天要从 MyBatis 换成 JPA，只改 infrastructure 层的 TradeRepository 实现，domain 层一行不用动。</p>
+    </div>
+    <div class="card c-green">
+      <h3>好处 2：测试不用起数据库<span class="tag">测试</span></h3>
+      <p>单元测试时 new 一个 ITradeRepository 的 mock 实现，domain service 就能独立测试，不用连 MySQL。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>好处 3：技术债隔离<span class="tag">隔离</span></h3>
+      <p>Redis 锁方案从 setNx 换成 Redisson，只改 infrastructure。domain 只知道"我要锁库存"，不关心怎么锁。</p>
+    </div>
+    <div class="card c-blue">
+      <h3>好处 4：多人并行开发<span class="tag">并行</span></h3>
+      <p>一个人写 domain 业务逻辑，一个人写 infrastructure 数据访问实现。接口一定好，各写各的，最后 Spring 装配。</p>
+    </div>
+  </div>
+
+  <!-- 商城 vs 团购 DDD 对比 -->
+  <h2>商城 vs 团购 DDD 落地对比</h2>
+  <table>
+    <thead><tr><th>对比维度</th><th>商城 s-pay-mall-ddd</th><th>团购 group-buy-market</th></tr></thead>
+    <tbody>
+      <tr><td><b>domain 复杂度</b></td><td>较低（订单 CRUD + 支付集成）</td><td>高（策略树 + 责任链 + 库存并发 + 退单策略）</td></tr>
+      <tr><td><b>限界上下文</b></td><td>3 个（order/product/auth）</td><td>3 个（activity/trade/Tag）</td></tr>
+      <tr><td><b>聚合根</b></td><td>1 个（PayOrderAggregate）</td><td>3 个（GroupBuyOrderAggregate、GroupBuyRefundAggregate、GroupBuyTeamSettlementAggregate）</td></tr>
+      <tr><td><b>仓储接口</b></td><td>IOrderRepository、IProductRepository</td><td>ITradeRepository、IActivityRepository、ITagRepository</td></tr>
+      <tr><td><b>端口接口</b></td><td>IProductPort（调 Market）、ILoginPort（调微信）</td><td>ITradePort（通知下游）</td></tr>
+      <tr><td><b>infrastructure 技术栈</b></td><td>MyBatis、Retrofit2、Guava Cache、AlipaySDK</td><td>MyBatis、Redisson、OkHttp3、RabbitMQ、xfg-wrench 扳手</td></tr>
+      <tr><td><b>Java 文件数</b></td><td>约 95 个</td><td>约 199 个</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 延伸知识 -->
+  <h2>延伸知识：DDD 的几个重要概念</h2>
+  <div class="grid3">
+    <div class="card c-orange">
+      <h3>什么是领域服务<span class="tag">DomainService</span></h3>
+      <p>有些业务操作不属于任何一个 Entity——比如锁单要同时操作队伍表和订单表。这种跨聚合的操作放领域服务（如 TradeLockOrderService），它协调多个聚合根和仓储，但自己不是 Entity。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>什么是六边形架构<span class="tag">Hexagonal</span></h3>
+      <p>端口适配器的另一个名字。把系统画成六边形——左边是"入站端口"（Controller/Listener），右边是"出站端口"（Repository/Port）。所有外部依赖都通过端口适配器接入，核心业务不碰外部。这个项目的 domain/adapter 就是六边形的"端口"。</p>
+    </div>
+    <div class="card c-pink">
+      <h3>什么是领域事件<span class="tag">DomainEvent</span></h3>
+      <p>"已成团"就是一个领域事件。这个项目用 MQ（RabbitMQ Topic）实现领域事件——成团后发 topic.team_success，下游订阅这个 topic 做自己的事。但要注意：项目选择把事件发在事务提交后（不是事务内），接受最终一致性的代价。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：这个项目的 DDD 分层是怎么设计的？</h3>
+    <p>
+      "项目采用 6 层 DDD 架构：<b>api</b>（接口合同，定义 DTO 和 Service 接口）→ <b>trigger</b>（触发器，Controller/Job/Listener 接收外部请求）→ <b>domain</b>（核心领域层，全部业务逻辑、实体、聚合根、仓储接口、端口接口，纯 POJO 不依赖框架）→ <b>infrastructure</b>（基础设施层，实现仓储和端口，连接 MyBatis/Redis/MQ/HTTP）→ <b>app</b>（装配引导，Spring Boot 启动 + Config）。<b>types</b> 横跨所有层，放枚举、异常、常量。<br><br>
+      最核心的设计是<b>依赖倒置</b>：domain 定义 ITradeRepository 接口，infrastructure 提供 TradeRepository 实现。domain 层不 import 任何框架类，改数据库/缓存方案只影响 infrastructure，不碰业务逻辑。<br><br>
+      团购服务的 domain 层又拆成 3 个<b>限界上下文</b>：activity（试算+折扣计算）、trade（锁单+结算+退款，最复杂）、Tag（人群标签）。每个上下文有自己的实体、聚合根、仓储接口——语义清晰，互不串味。"
+    </p>
+  </div>
+
+  <footer>
+    37-DDD领域驱动设计 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="36-完整业务流程一条线.html">← 36-业务流程</a> &nbsp;|&nbsp;
+    <a href="38-交易锁单与并发控制.html">38-并发控制 →</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>39 | 页面优化与AI运维</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #ff6ec7; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(255,110,199,.08), rgba(255,110,199,.02)); border: 1px solid rgba(255,110,199,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #ffabd9; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/27-前端页面交互详解.html">对照旧讲解：27-前端交互</a>
+  </div>
+
+  <h1>39 | 页面优化与 AI 运维：前端提速 + 监控告警 + AI 排障</h1>
+  <p class="subtitle">用户看到的不只是接口返回——还有前端渲染、后端监控、出问题时 AI 帮忙查日志</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：</b>"快"不只是后端接口快了就快。用户感觉快，要靠<b>前端渲染快 + 接口响应快 + 问题修复快</b>三件事一起好。<br><br>
+      前端渲染快 → 页面加载后立刻出内容，不卡白屏。接口响应快 → 试算从 200ms 压到 100ms，靠多线程并行查数据。问题修复快 → Prometheus+Grafana 监控指标，ELK 收集日志，AI MCP 辅助分析——出了事不用人肉翻日志，AI 帮你定位。<br><br>
+      这三件事——<b>前端、后端性能、可观测性</b>——就是这一页要讲的。
+    </p>
+  </div>
+
+  <!-- 前端 -->
+  <h2>前端：两套 Vue/H5 拼团活动页</h2>
+  <table>
+    <thead><tr><th>前端</th><th>路径</th><th>页面</th><th>核心 JS 逻辑</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>团购市场前端</b></td>
+        <td>docs/dev-ops/nginx/html/</td>
+        <td>index.html（商品详情+参团）、login.html（登录）</td>
+        <td>index.js：①调 market 试算接口取团购价 → ②用户点参团调 lock 接口 → ③锁单成功后调 mall 支付接口</td>
+      </tr>
+      <tr>
+        <td><b>商城前端</b></td>
+        <td>s-pay-mall-ddd/docs/nginx/html/</td>
+        <td>index.html（商城首页）、login.html（微信扫码登录）、order-list.html（订单列表）、form.html（支付表单）</td>
+        <td>index.js：①下单 → ②获取支付表单 → ③自动提交表单跳转支付宝<br>login.js：①微信扫码 → ②轮询 check_login → ③获取 token</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <div class="card c-pink">
+      <h3>前端调用后端全流程（JS 视角）<span class="tag">JS链路</span></h3>
+      <p>
+        ① <b>试算</b>：AJAX GET /api/v1/gbm/index/query_config → 拿到团购价、活动信息、队伍列表 → 渲染页面<br>
+        ② <b>锁单</b>：AJAX POST /api/v1/gbm/trade/lock → 拿到锁单成功 → 跳转支付<br>
+        ③ <b>支付</b>：AJAX POST /api/v1/alipay/create_pay_order → 拿到 form 表单 HTML → 自动 submit → 跳支付宝
+      </p>
+    </div>
+    <div class="card c-pink">
+      <h3>支付宝表单自动提交<span class="tag">技巧</span></h3>
+      <p>Mall 返回的不是 JSON，是一段完整的 HTML form 表单（AlipayTradePagePayResponse.getBody()）。前端用 <code>document.write(formHtml)</code> 直接渲染 + 自动 submit → 浏览器跳转到支付宝页面。用户全程无感。</p>
+    </div>
+  </div>
+
+  <!-- 多线程并行加载 -->
+  <h2>多线程并行加载：试算从 200ms 压到 100ms</h2>
+  <div class="soft"><p><b>大白话：</b>试算（MarketNode）要查两件事——活动折扣配置（查 group_buy_discount 表）和商品 SKU 信息（查 sku 表）。如果串行查：先查折扣（100ms）再查 SKU（100ms）= 总共 200ms。如果并行查：两个同时查，等最慢的那个（100ms）= 总共 100ms。50% 的提升就是多线程的功劳。</p></div>
+
+  <pre>
+// ===== MarketNode.java —— 并行查询的核心代码 =====
+// 文件：domain/activity/service/trial/node/MarketNode.java
+
+// 定义两个查询任务（FutureTask）
+FutureTask&lt;GroupBuyActivityDiscountVO&gt; discountFuture = new FutureTask<>(() ->
+    repository.queryGroupBuyActivityDiscountVO(activityId));
+
+FutureTask&lt;SkuVO&gt; skuFuture = new FutureTask<>(() ->
+    repository.querySkuVO(goodsId));
+
+// 投给线程池并行执行
+ThreadPoolExecutor pool = threadPoolConfig.getThreadPoolExecutor();
+pool.execute(discountFuture);
+pool.execute(skuFuture);
+
+// 阻塞等结果（谁先回来谁等着，最终两个都拿到才往下走）
+GroupBuyActivityDiscountVO discount = discountFuture.get();   // 阻塞
+SkuVO sku = skuFuture.get();                                   // 阻塞
+
+// 两个结果都拿到了，继续走折扣计算
+IDiscountCalculateService calculator =
+    discountCalculateServiceMap.get(discount.getMarketPlan());
+BigDecimal finalPrice = calculator.calculate(userId, sku.getOriginalPrice(), discount);
+
+// ===== ThreadPoolConfig.java —— 线程池配置 =====
+// 文件：app/config/ThreadPoolConfig.java
+@Bean
+public ThreadPoolExecutor threadPoolExecutor() {
+    return new ThreadPoolExecutor(
+        20,                          // corePoolSize（常驻 20 个线程）
+        50,                          // maximumPoolSize（最多扩到 50）
+        60, TimeUnit.SECONDS,        // 空闲线程存活时间
+        new LinkedBlockingDeque<>(5000),  // 有界队列（5000 个任务排队）
+        new ThreadPoolExecutor.CallerRunsPolicy()  // 拒绝策略：队列满了由调用者线程执行
+    );
+}</pre>
+
+  <div class="grid3">
+    <div class="card c-green">
+      <h3>为什么不用 CompletableFuture<span class="tag">技术选型</span></h3>
+      <p>FutureTask 是最基础的多线程工具，代码简单直接，够用。CompletableFuture 更强大（链式调用、异常处理、组合），但试算场景只需"并行取两个结果"，不需要复杂的编排。简单优先。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>CallerRunsPolicy 的作用<span class="tag">拒绝策略</span></h3>
+      <p>队列 5000 满了代表系统过载。CallerRunsPolicy 的意思是"队列满了就让提交任务的线程自己执行"——虽然慢，但不会丢任务。其他策略如 AbortPolicy（抛异常）在试算场景不合适——用户宁愿慢一点，也不该看到 500 错误。</p>
+    </div>
+    <div class="card c-blue">
+      <h3>延伸：如果 3 个查询并行呢<span class="tag">扩展</span></h3>
+      <p>如果要加第三个查询（比如同时查人群标签），加一个 FutureTask、投到线程池、再 get 一下就行。3 个并行 = 等最慢的那一个。从 300ms 串行压到 ~100ms 并行——查询数越多，并行收益越明显。</p>
+    </div>
+  </div>
+
+  <!-- 监控三件套 -->
+  <h2>监控体系三件套：Prometheus + Grafana + ELK</h2>
+  <div class="grid3">
+    <div class="card c-blue">
+      <h3>Prometheus<span class="tag">指标采集</span></h3>
+      <p><b>配置：</b>docs/dev-ops/prometheus/prometheus.yml</p>
+      <p>每 15 秒抓取 /actuator/prometheus 接口。Spring Boot 通过 Micrometer 自动暴露 JVM 指标（内存、GC、线程）、HTTP 请求指标（QPS、延迟、错误率）、自定义指标。</p>
+      <p class="code">management.endpoints.web.exposure.include: "*"<br>management.metrics.export.prometheus.enabled: true</p>
+    </div>
+    <div class="card c-purple">
+      <h3>Grafana<span class="tag">可视化面板</span></h3>
+      <p><b>端口：</b>4000 &nbsp;|&nbsp; <b>数据源：</b>Prometheus &nbsp;|&nbsp; <b>面板存储：</b>MySQL</p>
+      <p>把 Prometheus 采集的指标画成可视化的折线图、柱状图、仪表盘。可以配置告警规则——比如"试算接口 P99 延迟 > 500ms"就发通知。</p>
+      <p class="code">docs/dev-ops/grafana/grafana.ini<br>docs/dev-ops/grafana/provisioning/datasources/datasource.yml</p>
+    </div>
+    <div class="card c-red">
+      <h3>ELK<span class="tag">日志链路</span></h3>
+      <p><b>Logstash：</b>TCP 端口 4560 接收 JSON 格式日志</p>
+      <p><b>Elasticsearch：</b>存储日志，按天建索引（group-buy-market-log-2026.06.21）</p>
+      <p><b>Kibana：</b>Web UI 查询和分析日志，支持全文搜索、字段过滤、可视化</p>
+      <p class="code">docs/logstash/logstash.conf<br>logstash hosts: 36.133.45.36<br>application-dev.yml → logging.logstash.tcp.host</p>
+    </div>
+  </div>
+
+  <pre>
+// ===== ELK 日志收集配置 =====
+// logstash.conf:
+input {
+  tcp {
+    port => 4560
+    codec => json_lines
+  }
+}
+output {
+  elasticsearch {
+    hosts => ["es:9200"]
+    index => "group-buy-market-log-%{+YYYY.MM.dd}"
+  }
+}
+
+// ===== 应用端配置（application-dev.yml）=====
+logging:
+  logstash:
+    tcp:
+      host: 36.133.45.36
+      port: 4560
+// Spring Boot 通过 logback/logstash-encoder 自动把日志发到 Logstash
+</pre>
+
+  <!-- AI 运维 -->
+  <h2>AI MCP 辅助运维：不用人肉翻日志</h2>
+  <div class="soft"><p><b>大白话：</b>MCP（Model Context Protocol）是让 AI 能直接跟工具（如 Grafana、Elasticsearch、日志文件）对话的协议。以前查问题：看 Grafana 面板 → 发现 QPS 突降 → 去 Kibana 搜错误日志 → 一条条翻 → 找到异常堆栈 → 定位代码。现在：直接跟 AI 说"查一下最近 30 分钟 Market 服务的错误日志"，AI 自动调 Grafana MCP 看指标 + 调 ES 搜日志 → 直接告诉你"锁单责任链第 3 个节点报 E0104 了，是队伍满员，不是 bug"。</p></div>
+
+  <div class="grid">
+    <div class="card c-gold">
+      <h3>AI MCP 能干什么<span class="tag">能力</span></h3>
+      <p>① 查 Grafana 面板截图 → AI 读图分析趋势<br>② 搜 ES 错误日志 → AI 总结根因<br>③ 查 Redis 当前 key 状态 → AI 判断库存是否正常<br>④ 查 MQ 积压 → AI 判断消费是否滞后<br>⑤ 查 MySQL 慢查询 → AI 建议索引优化<br>本质：<b>AI 替你做"翻日志、搜指标、判断根因"的三步苦力活。</b></p>
+    </div>
+    <div class="card c-orange">
+      <h3>典型排障场景<span class="tag">实战</span></h3>
+      <p><b>场景一：MQ 消费失败</b>→ AI 查 ES 日志"Listener 报错"→ 定位是下游服务挂了 → 建议重启下游<br>
+      <b>场景二：回调重试失败</b>→ AI 查 notify_task 表 retry_count > 3 → 查 notify_url 不通 → 建议检查下游业务方服务<br>
+      <b>场景三：库存异常</b>→ AI 查 Redis team_stock_key 当前值 + DB 实际 lock_count → 不一致 → 建议手动跑 recovery 修复</p>
+    </div>
+  </div>
+
+  <!-- Docker Compose -->
+  <h2>Docker Compose 部署拓扑</h2>
+  <pre>
+// ===== 环境容器（docker-compose-environment.yml）=====
+MySQL 8.0.32          → 3306  → group_buy_market + s-pay-mall 两个数据库
+phpMyAdmin            → 8081  → MySQL Web 管理界面
+Redis 6.2             → 6379  → 缓存/计数/锁/BitSet
+Redis Commander       → 8082  → Redis Web 管理界面
+RabbitMQ              → 5672  → MQ 消息中间件
+
+// ===== 应用容器（docker-compose-app.yml）=====
+group-buy-market      → 8091  → 拼团交易市场
+  (镜像构建后通过 Dockerfile 部署)
+
+// ===== 监控容器 =====
+Prometheus            → 9090  → 指标采集
+Grafana               → 4000  → 可视化面板（MySQL 存储配置）
+Elasticsearch         → 9200  → 日志存储
+Logstash              → 4560  → 日志收集
+Kibana                → 5601  → 日志查询界面
+</pre>
+
+  <div class="grid3">
+    <div class="card c-green">
+      <h3>Tomcat 连接配置<span class="tag">调优</span></h3>
+      <p>server.tomcat.max-connections=20, threads.max=20, accept-count=10。项目设计为轻量级场景，连接数不大。如果要支撑更高并发，调大这几个参数 + 给 Market 加实例做负载均衡。</p>
+    </div>
+    <div class="card c-blue">
+      <h3>Redis 连接池<span class="tag">配置</span></h3>
+      <p>Redisson 连接池 pool.size=10。对于单机 Redis 场景足够。如果要做大量 BitSet 操作或高并发 INCR，可适当调大。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>Nginx 反向代理<span class="tag">生产</span></h3>
+      <p>前端静态文件部署在 Nginx，API 请求代理到后端。Nginx 可以做 SSL 终结、Gzip 压缩、静态资源缓存——这些都是生产环境性能优化的一部分。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：你们项目做了哪些监控和性能优化？</h3>
+    <p>
+      "<b>前端优化：</b>团购和商城两套 Vue/H5 页面，支付宝支付用表单自动提交（用户无感跳转），前端走完整试算→锁单→支付 JS 链路。<br><br>
+      <b>后端性能优化：</b>试算（MarketNode）用 FutureTask + ThreadPoolExecutor 并行加载活动折扣和 SKU 数据，从串行 200ms 压到并行 100ms。线程池配置 core=20 max=50 queue=5000，CallerRunsPolicy 保证过载不丢任务。<br><br>
+      <b>可观测性三件套：</b>Prometheus 每 15s 抓 /actuator/prometheus 采集 JVM+HTTP 指标；Grafana（端口 4000）画监控面板+配置告警；ELK（Logstash TCP 4560 → ES → Kibana）做日志收集和全文检索——出问题可以从 Kibana 搜 traceId 快速定位。<br><br>
+      <b>AI MCP 运维：</b>通过 MCP 协议让 AI 直接查询 Grafana 指标和 ES 日志，自动定位异常——比如 MQ 消费失败时 AI 能自动查到 Listener 报错原因并建议修复方案。"
+    </p>
+  </div>
+
+  <footer>
+    39-页面优化与AI运维 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="38-交易锁单与并发控制.html">← 38-并发控制</a> &nbsp;|&nbsp;
+    <a href="40-剩余功能详解.html">40-剩余功能 →</a>
+  </footer>
+
+</div>
+</body>
+</html>

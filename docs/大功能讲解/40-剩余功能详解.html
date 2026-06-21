@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>40 | 剩余功能详解</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #ffd700; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; overflow-x: auto; }
+  .flow .step { flex: 1; min-width: 0; padding: 12px 10px; text-align: center; position: relative; font-size: 12.5px; border-radius: 8px; margin: 0 4px; }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow { align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,215,0,.02)); border: 1px solid rgba(255,215,0,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #ffe566; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a>
+  </div>
+
+  <h1>40 | 剩余功能详解：前面没讲完的，全在这里</h1>
+  <p class="subtitle">微信登录 · 定时任务 · DCC · 支付宝沙箱 · 数据库全景 · Maven 装配 —— 七大板块一网打尽</p>
+
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：</b>前面 7 页讲了架构、模式、流程、DDD、并发、运维——是项目骨架。这一页把剩下的"血肉"全补上。<br>
+      微信怎么扫码登录？4 个定时任务怎么分工？DCC 怎么不重启改配置？支付宝怎么验签？数据库 12 张表关系是什么？Maven 6 个模块怎么依赖？<br>
+      每个都是一个独立的小专题，适合当字典查。
+    </p>
+  </div>
+
+  <!-- ====== 微信扫码登录 ====== -->
+  <h2>一、微信扫码登录全链路（7 步）</h2>
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>① 前端生成二维码</b>调 login 接口<br>拿到 redirect URL</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>② 用户扫码</b>微信客户端<br>授权确认</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(183,148,246,.22);color:#dcc8ff"><b>③ 微信回调</b>POST 事件到 商城<br>WeixinPortalController 接收</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,110,199,.18);color:#ffabd9"><b>④ 存 token</b>Guava Cache<br>key=sceneId, val=token</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>⑤ 前端轮询</b>JS 每 2 秒调<br>check_login 接口</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>⑥ 拿到 token</b>存储到 Cookie<br>后续请求带 token</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>⑦ 登录成功</b>页面刷新<br>显示用户信息</div>
+  </div>
+
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>核心类<span class="tag">Mall</span></h3>
+      <p><b>WeixinPortalController：</b>收微信事件推送（POST /api/v1/weixin/portal），验签后提取 FromUserName（OpenId）、EventKey（sceneId）。</p>
+      <p><b>LoginPort（ILoginPort 实现）：</b>调微信 API（IWeixinApiService Retrofit 接口）获取 access_token → 获取用户信息。</p>
+      <p><b>Guava Cache：</b>存储 sceneId → token 的临时映射，5 分钟过期。</p>
+      <p class="code">GuavaConfig.java → Cache&lt;String, String&gt; weixinScanCache</p>
+    </div>
+    <div class="card c-purple">
+      <h3>前端轮询逻辑<span class="tag">JS</span></h3>
+      <p>生成二维码后，JS 每 2 秒调 <code>GET /api/v1/login/check_login?sceneId=xxx</code></p>
+      <p>返回空 → 还没扫，继续轮询。<br>返回 token → 扫码成功！存 Cookie，刷新页面。<br>超时（5 分钟）→ 二维码过期，重新生成。</p>
+      <p class="code">login.js → setInterval(checkLogin, 2000)</p>
+    </div>
+  </div>
+
+  <div class="card c-green">
+    <h3>延伸：为什么用 Guava Cache 存 token 而不是 Redis<span class="tag">选型</span></h3>
+    <p>微信扫码登录是单机场景——用户扫码后微信回调到哪台机器不确定，但 Nginx 可以做 IP hash 保证同一用户的请求落到同一台机器。token 只用 5 分钟，不需要持久化和跨实例共享。Guava Cache 是 JVM 内存级别的，比 Redis 更快、更简单。<b>如果要做分布式（多台 Mall 实例），必须换 Redis。</b></p>
+  </div>
+
+  <!-- ====== 定时任务 ====== -->
+  <h2>二、定时任务四件套</h2>
+  <table>
+    <thead><tr><th>任务名</th><th>所属服务</th><th>Cron</th><th>做什么</th><th>分布式锁</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>TimeoutRefundJob</b></td>
+        <td>Market</td>
+        <td><code>0 */1 * * * ?</code>（每 1 分钟）</td>
+        <td>扫描 expired 的 group_buy_order（validEndTime 已过且 status=PROGRESS），对其中未支付的 group_buy_order_list 执行退款。选 Unpaid2RefundStrategy → lock_count-1 → recovery 恢复库存。</td>
+        <td>Redisson：<code>group_buy_market_timeout_refund_job_exec</code>，wait=3s, lease=60s</td>
+      </tr>
+      <tr>
+        <td><b>GroupBuyNotifyJob</b></td>
+        <td>Market</td>
+        <td><code>0/30 * * * * ?</code>（每 30 秒触发，约 30 分钟一批）</td>
+        <td>扫描 notify_task 表（notify_status IN (0,2)），逐条调 TradePort.groupBuyNotify() 发 HTTP/MQ 通知。成功标记 SUCCESS，失败标记 FAIL → 下次重试。</td>
+        <td>Redisson：<code>group_buy_market_notify_job_exec</code>，wait=3s, lease=0</td>
+      </tr>
+      <tr>
+        <td><b>NoPayNotifyOrderJob</b></td>
+        <td>Mall</td>
+        <td><code>0 0/30 * * * ?</code>（每 30 分钟）</td>
+        <td>扫描 pay_order 表（status=PAY_SUCCESS，但还未通知到 Market 的），调 Alipay TradeQuery 主动查支付状态——防止支付宝回调丢失导致"用户付了钱但系统不知道"（防掉单）。</td>
+        <td>无（单实例够用，30 分钟一次）</td>
+      </tr>
+      <tr>
+        <td><b>TimeoutCloseOrderJob</b></td>
+        <td>Mall</td>
+        <td><code>0 0/30 * * * ?</code>（每 30 分钟）</td>
+        <td>扫描 pay_order 表（status=PAY_WAIT 且创建时间 > 30 分钟），关闭超时未支付的订单。更新 status=PAY_CLOSE。</td>
+        <td>无</td>
+      </tr>
+      <tr>
+        <td><b>TagBatchJob</b>（手动触发）</td>
+        <td>Market</td>
+        <td>无 Cron，手动调用</td>
+        <td>TagService.execTagBatchJob(tagId, batchId) —— 样本用户数据 → 写入 Redis BitSet → 更新 crowd_tags 统计。</td>
+        <td>无（人工触发）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <div class="card c-orange">
+      <h3>延伸：Cron 表达式怎么读懂<span class="tag">知识</span></h3>
+      <p>Spring Cron 格式：<code>秒 分 时 日 月 周</code><br>
+      <code>0 */1 * * * ?</code> = 每分钟第 0 秒执行<br>
+      <code>0 0/30 * * * ?</code> = 每 30 分钟第 0 秒执行<br>
+      <code>0 0/30 * * * ?</code> 也可写为 <code>0 */30</code><br>
+      <code>?</code> 表示不指定（日和周互斥，用 ? 占位）</p>
+    </div>
+    <div class="card c-red">
+      <h3>Job 分布式锁的必要性<span class="tag">坑</span></h3>
+      <p>如果 Market 部署了 3 个实例，每 1 分钟 TimeoutRefundJob 会同时触发 3 次——如果不加锁，同一笔过期订单被 3 个实例同时退款，就会重复退款。Redisson 分布式锁保证同一时刻只有 1 个实例在跑这个 Job。</p>
+    </div>
+  </div>
+
+  <!-- ====== DCC 动态配置 ====== -->
+  <h2>三、DCC 动态配置：不重启改业务逻辑</h2>
+  <div class="soft"><p><b>大白话：</b>DCC（Dynamic Config Center）就是一个"不用重启就能改的配置文件"。比如双十一要临时下线某个渠道的团购活动——传统做法是改 yml → 重启服务（用户感知到抖动）。DCC 的做法是：改 Redis 里的一个值 → 业务代码自动感知 → 即时生效——用户完全无感知。<br>原理是 Redis pub/sub + @DCCValue 注解 + 字段值自动刷新。</p></div>
+
+  <pre>
+// ===== DCCService.java —— 动态配置核心 =====
+// 文件：infrastructure/dcc/DCCService.java
+
+// 四个可动态配置的字段
+@DCCValue("downgradeSwitch:0")      // 降级开关：0=正常, 1=降级（直接拒绝所有请求）
+private String downgradeSwitch;
+
+@DCCValue("cutRange:100")           // 灰度范围：0~100，按 userId hash 取模决定是否走新逻辑
+private String cutRange;
+
+@DCCValue("scBlacklist:s02c02")     // 渠道黑名单：逗号分隔，在黑名单里的 source+channel 不允许参与
+private String scBlacklist;
+
+@DCCValue("cacheSwitch:0")          // 缓存开关：0=缓存开启, 1=缓存关闭（直接查 DB）
+private String cacheSwitch;
+
+// 修改配置：任何人调 DCCController.updateConfig(key, value)
+// → Redis pub/sub 通知所有实例 → @DCCValue 自动刷新字段值
+
+// ===== 在业务代码里用 =====
+if ("1".equals(dccService.getDowngradeSwitch())) {
+    return Response.fail("系统繁忙，请稍后重试");  // 优雅降级
+}
+if (userId.hashCode() % 100 > Integer.parseInt(dccService.getCutRange())) {
+    // 不在灰度范围内，走老逻辑
+}
+if (dccService.getScBlacklist().contains(source + channel)) {
+    return Response.fail("该渠道暂不可用");
+}
+</pre>
+
+  <div class="grid3">
+    <div class="card c-purple"><h3>downgradeSwitch<span class="tag">降级</span></h3><p>大促流量过大时，运营可以一键设为"1"——所有请求直接返回"系统繁忙"。虽然伤用户体验，但保护了后端不被冲垮。比服务 OOM 好一万倍。</p></div>
+    <div class="card c-orange"><h3>cutRange 灰度<span class="tag">发布</span></h3><p>上线新功能时，先设 cutRange=10（10% 用户走新逻辑），观察没问题 → 50 → 100（全量）。出问题随时调回 0——秒级回滚，不用重新部署。</p></div>
+    <div class="card c-red"><h3>scBlacklist 黑名单<span class="tag">风控</span></h3><p>发现某个渠道有刷单行为，直接把 s02c02 加入黑名单→该渠道立即不可用。不需要改代码、不需要重启——运营自己就能操作。</p></div>
+  </div>
+
+  <!-- ====== 支付宝 ====== -->
+  <h2>四、支付宝沙箱：RSA256 验签 + 主动查询防掉单</h2>
+
+  <pre>
+// ===== AliPayConfig.java —— 支付宝客户端配置 =====
+@Configuration
+public class AliPayConfig {
+    @Bean
+    public AlipayClient alipayClient(AliPayConfigProperties props) {
+        return new DefaultAlipayClient(
+            props.getGatewayUrl(),          // https://openapi-sandbox.dl.alipaydev.com/gateway.do
+            props.getAppId(),               // 9021000157642474（沙箱 APPID）
+            props.getMerchantPrivateKey(),  // 商户私钥（RSA256）
+            "json", "UTF-8",
+            props.getAlipayPublicKey(),     // 支付宝公钥（验签用）
+            props.getSignType()             // RSA2
+        );
+    }
+}
+
+// ===== 支付回调验签 — AliPayController.alipay_notify_url() =====
+@PostMapping("/api/v1/alipay/alipay_notify_url")
+public String alipayNotify(HttpServletRequest request) {
+    // 1. 获取支付宝 POST 过来的参数
+    Map&lt;String, String&gt; params = getRequestParams(request);
+
+    // 2. RSA256 验签——核心安全步骤，防止伪造回调
+    boolean verified = AlipaySignature.rsa256CheckContent(
+        params, alipayPublicKey, "UTF-8", "RSA2");
+
+    if (!verified) {
+        return "fail";  // 验签失败，支付宝会重试
+    }
+
+    // 3. 验签通过，更新订单状态
+    String outTradeNo = params.get("out_trade_no");
+    String tradeStatus = params.get("trade_status");
+    if ("TRADE_SUCCESS".equals(tradeStatus)) {
+        orderService.changeOrderPaySuccess(outTradeNo, params.get("trade_no"));
+    }
+
+    return "success";  // 必须返回 "success"，否则支付宝会持续重试
+}
+
+// ===== 防掉单：主动查询 —— NoPayNotifyOrderJob =====
+// 每隔 30 分钟调 Alipay TradeQuery，查"创建了但还没收到回调"的订单
+AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();
+request.setBizContent("{\"out_trade_no\":\"" + outTradeNo + "\"}");
+AlipayTradeQueryResponse response = alipayClient.execute(request);
+if ("TRADE_SUCCESS".equals(response.getTradeStatus())) {
+    orderService.changeOrderPaySuccess(outTradeNo, response.getTradeNo());
+}</pre>
+
+  <div class="grid">
+    <div class="card c-red">
+      <h3>延伸：为什么要验签<span class="tag">安全</span></h3>
+      <p>支付宝回调是公网 HTTP 请求。如果没有验签，黑客可以伪造一个"支付成功"的回调 POST 到你的 notify_url，系统就把订单改成已支付——白嫖。RSA256 验签用支付宝公钥解密签名，比对内容一致，确保这个请求真的是支付宝发来的。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>延伸：什么是防掉单<span class="tag">可靠性</span></h3>
+      <p>"掉单"= 用户钱付了但系统不知道。可能原因：支付宝回调网络超时、Nginx 转发失败、服务重启等。防掉单手段 = 定时任务主动查支付宝"这笔订单到底付款没"——被动收回调 + 主动查询 = 双重保障。支付系统常用套路。</p>
+    </div>
+  </div>
+
+  <!-- ====== 数据库 ====== -->
+  <h2>五、数据库全景（12 张表）</h2>
+  <div class="soft"><p><b>大白话：</b>两个服务、两个独立数据库。团购 market 11 张表，商城 mall 1 张主表。表之间通过 activityId、teamId、orderId 等外键关联——但出于性能和微服务独立性考虑，没有设物理外键，靠业务代码保证关联正确。</p></div>
+
+  <h3>group_buy_market 数据库（11 张表）</h3>
+  <table>
+    <thead><tr><th>表名</th><th>性质</th><th>存什么</th><th>核心字段</th></tr></thead>
+    <tbody>
+      <tr><td><b>group_buy_activity</b></td><td>配置表</td><td>活动配置</td><td>activity_id, source, channel, goods_id, discount_id, group_type, take_limit_count, target, valid_time, status, tag_id, start_time, end_time</td></tr>
+      <tr><td><b>group_buy_discount</b></td><td>配置表</td><td>折扣规则</td><td>discount_id, discount_type, market_plan (ZJ/MJ/N/ZK), market_expr, tag_id</td></tr>
+      <tr><td><b>sku</b></td><td>基础数据</td><td>商品信息</td><td>goods_id, goods_name, original_price</td></tr>
+      <tr><td><b>sc_sku_activity</b></td><td>路由表</td><td>source+channel→活动映射</td><td>source, channel, goods_id, activity_id</td></tr>
+      <tr><td><b>group_buy_order</b></td><td>核心业务表</td><td>队伍（拼团）</td><td>team_id, activity_id, target_count, complete_count, lock_count, status, valid_start_time, valid_end_time</td></tr>
+      <tr><td><b>group_buy_order_list</b></td><td>核心业务表</td><td>订单明细</td><td>user_id, team_id, order_id, activity_id, out_trade_no, status, biz_id (唯一：activityId_userId_count)</td></tr>
+      <tr><td><b>notify_task</b></td><td>消息表</td><td>通知任务</td><td>team_id, uuid, notify_type, notify_url, notify_mq, parameter_json, notify_status</td></tr>
+      <tr><td><b>crowd_tags</b></td><td>标签统计</td><td>人群包统计</td><td>tag_id, statistics</td></tr>
+      <tr><td><b>crowd_tags_detail</b></td><td>标签明细</td><td>人群包-用户</td><td>tag_id, user_id (唯一)</td></tr>
+      <tr><td><b>crowd_tags_job</b></td><td>标签任务</td><td>批量打标任务</td><td>tag_id, batch_id, tag_type, tag_rule</td></tr>
+      <tr><td><b>notify_config</b></td><td>通知配置</td><td>各活动的通知方式</td><td>activity_id, notify_type (HTTP/MQ), notify_url, notify_mq_topic</td></tr>
+    </tbody>
+  </table>
+
+  <h3>s-pay-mall 数据库（1 张核心表）</h3>
+  <table>
+    <thead><tr><th>表名</th><th>性质</th><th>存什么</th><th>核心字段</th></tr></thead>
+    <tbody>
+      <tr><td><b>pay_order</b></td><td>核心业务表</td><td>支付订单</td><td>order_id, user_id, goods_id, total_amount, status (PAY_WAIT/PAY_SUCCESS/PAY_CLOSE), trade_no (支付宝交易号), market_type (NO_MARKET/GROUP_BUY_MARKET)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid3">
+    <div class="card c-blue"><h3>ER 关系<span class="tag">表关系</span></h3><p>sc_sku_activity (source+channel+goodsId → activityId) → group_buy_activity (activityId → discountId) → group_buy_discount (discountId → marketPlan+marketExpr)<br>group_buy_order (teamId) ← group_buy_order_list (teamId FK)<br>group_buy_order (teamId) → notify_task (teamId)</p></div>
+    <div class="card c-green"><h3>CAS 保护字段<span class="tag">并发</span></h3><p>group_buy_order.lock_count / complete_count → UPDATE 时用 WHERE 条件做 CAS。<br>group_buy_order_list.biz_id → UNIQUE 索引做幂等（同一个人在同一个活动里的第 N 次参团）。</p></div>
+    <div class="card c-purple"><h3>为什么不设物理外键<span class="tag">权衡</span></h3><p>物理外键在分库分表时是灾难，在微服务拆分时更不可能用（跨库没法设 FK）。靠业务码（biz_id、唯一索引）保证数据一致——虽然多写一点检查代码，但换来了扩展性。</p></div>
+  </div>
+
+  <!-- ====== Maven ====== -->
+  <h2>六、Maven 多模块依赖装配</h2>
+  <pre>
+// ===== 团购 Market pom.xml 依赖关系 =====
+group-buy-market (父 POM)
+├── group-buy-market-api          ← 最顶层，不依赖任何模块
+├── group-buy-market-app          ← 依赖所有模块（装配层，负责启动）
+│   └── 引入 api + domain + infrastructure + trigger + types
+├── group-buy-market-domain       ← 只依赖 types（领域层，纯业务）
+│   └── 只依赖 types（枚举/异常）
+├── group-buy-market-infrastructure ← 依赖 domain + types
+│   └── 实现 domain 的接口
+├── group-buy-market-trigger      ← 依赖 api + domain + types
+│   └── Controller 调 domain service
+└── group-buy-market-types        ← 无依赖（底层工具箱）
+
+// 关键：domain 不依赖 infrastructure
+// domain 定义接口 → infrastructure 实现接口 → app 装配（Spring DI）
+
+// ===== s-pay-mall-ddd 同理 =====
+s-pay-mall-ddd
+├── s-pay-mall-ddd-api / app / domain / infrastructure / trigger / types
+
+// ===== 外部依赖：xfg-wrench 扳手框架 =====
+// 提供策略树框架（AbstractMultiThreadStrategyRouter）
+// 提供责任链框架（BusinessLinkedList + ILinkFilter + LinkArmory）
+// 提供 DCC 动态配置框架（@DCCValue + Redis pub/sub）
+</pre>
+
+  <div class="grid">
+    <div class="card c-gold">
+      <h3>xfg-wrench 扳手组件<span class="tag">框架</span></h3>
+      <p>这是该项目自己封装的框架库，提供了策略树、责任链、DCC 动态配置三个核心框架组件。项目里用到的 <code>AbstractMultiThreadStrategyRouter</code>、<code>BusinessLinkedList</code>、<code>LinkArmory</code>、<code>@DCCValue</code> 都来自这个组件。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>Spring Boot 装配顺序<span class="tag">启动</span></h3>
+      <p>① SpringBoot 启动扫描 @Configuration → ② 创建 Bean（RedisClient、ThreadPool、RabbitMQ...）→ ③ 扫描 @Service/@Component 注入 → ④ Factory 装配责任链/策略树 Bean → ⑤ 启动完成，等待请求。关键：责任链和策略树的装配 Bean 在 ④ 阶段完成，不是请求时才装配。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：除了核心流程，这个项目还有哪些亮点？</h3>
+    <p>
+      "① <b>微信扫码登录 7 步全链路：</b>前端生成二维码→用户扫码→微信回调 WeixinPortalController→Guava 缓存 token→前端轮询 check_login→拿到 token→登录成功。用 Guava Cache 存临时 token 而不是 Redis，因为单机场景够用且更简单。<br>
+      ② <b>4 个定时任务分工明确：</b>TimeoutRefundJob（1 分钟，扫过期订单退款）、GroupBuyNotifyJob（30 分钟，发通知补偿）、NoPayNotifyOrderJob（30 分钟，主动查支付宝防掉单）、TimeoutCloseOrderJob（30 分钟，关超时订单）。前两个用 Redisson 分布式锁防多实例重复执行。<br>
+      ③ <b>DCC 动态配置：</b>用 Redis pub/sub + @DCCValue 注解实现不重启改配置。4 个配置字段：降级开关（一键拒绝所有请求）、灰度范围（分比例发布）、渠道黑名单（即时风控）、缓存开关（Debug 用）。<br>
+      ④ <b>支付宝 RSA256 验签 + 主动查询防掉单：</b>被动收异步回调 + 验签 + 主动 Job 查询，双重保障不漏单。<br>
+      ⑤ <b>数据库 12 张表（11+1）：</b>用 biz_id 唯一索引做幂等、lock_count/complete_count 做 CAS 并发控制、无物理外键保证微服务独立性。<br>
+      ⑥ <b>Maven 6 模块 + xfg-wrench 扳手框架：</b>domain 不依赖 infrastructure，策略树/责任链/DCC 框架统一由扳手组件提供。"
+    </p>
+  </div>
+
+  <footer>
+    40-剩余功能详解 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="39-页面优化与AI运维.html">← 39-运维</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">00-学习路线总览</a>
+  </footer>
+
+</div>
+</body>
+</html>

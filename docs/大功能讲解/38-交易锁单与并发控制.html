@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>38 | 交易锁单与并发控制</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 50%, #1a2332 100%);
+    color: #fff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 34px;
+    background: linear-gradient(90deg, #00d4ff, #ff6ec7, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle { text-align: center; color: #9aa5d0; margin-bottom: 40px; font-size: 14px; }
+  h2 { margin: 40px 0 16px; font-size: 22px; border-left: 4px solid #ff6b6b; padding-left: 12px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; }
+  p { margin: 8px 0; line-height: 1.8; color: #c8cfee; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+    backdrop-filter: blur(6px);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .card h3 { display: flex; align-items: center; font-size: 16px; margin-bottom: 8px; }
+  .card .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: auto; font-weight: normal; }
+  .card p { font-size: 13px; color: #c8cfee; line-height: 1.7; }
+  .card .code {
+    display: inline-block; margin-top: 8px;
+    font-family: Consolas, monospace; font-size: 11px;
+    background: rgba(0,0,0,.35); padding: 3px 8px; border-radius: 5px;
+    color: #7ee787;
+  }
+
+  .c-blue   { border-left-color:#00d4ff; } .c-blue   h3{color:#00d4ff;} .c-blue   .tag{background:rgba(0,212,255,.18);color:#00d4ff;}
+  .c-green  { border-left-color:#3ddc97; } .c-green  h3{color:#3ddc97;} .c-green  .tag{background:rgba(61,220,151,.18);color:#3ddc97;}
+  .c-purple { border-left-color:#b794f6; } .c-purple h3{color:#b794f6;} .c-purple .tag{background:rgba(183,148,246,.18);color:#b794f6;}
+  .c-pink   { border-left-color:#ff6ec7; } .c-pink   h3{color:#ff6ec7;} .c-pink   .tag{background:rgba(255,110,199,.18);color:#ff6ec7;}
+  .c-orange { border-left-color:#ffb347; } .c-orange h3{color:#ffb347;} .c-orange .tag{background:rgba(255,179,71,.18);color:#ffb347;}
+  .c-red    { border-left-color:#ff6b6b; } .c-red    h3{color:#ff6b6b;} .c-red    .tag{background:rgba(255,107,107,.18);color:#ff6b6b;}
+  .c-gold   { border-left-color:#ffd700; } .c-gold   h3{color:#ffd700;} .c-gold   .tag{background:rgba(255,215,0,.18);color:#ffd700;}
+
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; overflow-x: auto; }
+  .flow .step { flex: 1; min-width: 0; padding: 12px 10px; text-align: center; position: relative; font-size: 12.5px; border-radius: 8px; margin: 0 4px; }
+  .flow .step b { display:block; font-size:14px; margin-bottom:3px; }
+  .flow .arrow { align-self: center; color:#7e8bb5; font-size: 22px; padding: 0 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid rgba(255,255,255,.12); padding: 10px 14px; vertical-align: top; font-size: 13px; color: #c8cfee; }
+  th { background: rgba(255,255,255,.08); color: #fff; text-align: left; }
+
+  pre {
+    overflow-x: auto;
+    background: rgba(0,0,0,.4);
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.65;
+    font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+
+  .soft { background: linear-gradient(135deg, rgba(255,107,107,.08), rgba(255,107,107,.02)); border: 1px solid rgba(255,107,107,.18); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .soft p { color: #ffa3a3; font-size: 14px; line-height: 1.9; }
+  .soft b { color: #fff; }
+
+  .interview {
+    background: linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,179,71,.04));
+    border: 1px solid rgba(255,215,0,.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .interview h3 { color: #ffd700; }
+  .interview p { color: #e8d48b; font-size: 14px; }
+
+  .nav { color: #6b769c; font-size: 13px; margin-bottom: 16px; }
+  .nav a { color: #00d4ff; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  a { color: #00d4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  footer { text-align:center; color:#6b769c; font-size:12px; margin-top:40px; padding-top:20px; border-top: 1px solid rgba(255,255,255,.06); }
+
+  @media (max-width:900px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .flow { flex-wrap: wrap; }
+    .flow .step { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav">
+    <a href="33-大功能总览.html">← 33-大功能总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/00-学习路线总览.html">← 00-学习路线总览</a> &nbsp;|&nbsp;
+    <a href="../../讲解/html讲解/06-Redis队伍库存-防超卖.html">对照旧讲解：06-Redis防超卖</a>
+  </div>
+
+  <h1>38 | 交易锁单与并发控制：5 层保护，1000 人同时参团也不怕</h1>
+  <p class="subtitle">BitMap 标签过滤 → Redis INCR 原子计数 → Redisson 分布式锁 → Recovery 恢复 → DB CAS 兜底</p>
+
+  <!-- 大白话 -->
+  <div class="soft">
+    <p>
+      <b>大白话先讲透：1000 人同时抢一个 3 人团，怎么就刚好 3 个人成功？</b><br><br>
+      这个问题本质上就是：<b>怎么在分布式环境下，保证"坑位"不多不少？</b><br><br>
+      如果把所有判断都放数据库，1000 个请求打到 MySQL——慢、锁冲突、超卖。如果只用 Redis，Redis 挂了数据全丢。<br>
+      这个项目用了<b>5 层保护</b>，就像机场安检——越靠前的拦截越快、成本越低，越靠后的越准、越安全：<br>
+      ① <b>BitMap 标签过滤</b>（最快的挡箭牌：不在活动人群里的直接走人，根本不消耗后面资源）<br>
+      ② <b>Redis INCR 原子计数</b>（最快的抢坑方式：无锁化，一条 Redis 指令完成 +1）<br>
+      ③ <b>Redisson 分布式锁</b>（需要复杂操作时用：定时任务不能多个实例同时跑）<br>
+      ④ <b>Recovery 计数器恢复</b>（安全网：数据库事务失败后，把抢到的坑位"还回去"）<br>
+      ⑤ <b>DB CAS 乐观锁</b>（最终兜底：WHERE lock_count < target，数据库的最终防线）
+    </p>
+  </div>
+
+  <!-- 5 层保护总览 -->
+  <h2>5 层保护流程图</h2>
+  <div class="flow">
+    <div class="step" style="background:rgba(0,212,255,.18);color:#9fe9ff"><b>第1层</b>BitMap 标签前置过滤<br>拦截：不在活动人群</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(61,220,151,.18);color:#9af0c5"><b>第2层</b>Redis INCR 原子计数<br>拦截：坑位已满</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,215,0,.18);color:#ffe566"><b>第3层</b>Redisson 分布式锁<br>场景：定时任务去重</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,179,71,.22);color:#ffcf8a"><b>第4层</b>Recovery 恢复计数<br>场景：DB失败还坑位</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:rgba(255,107,107,.22);color:#ffa3a3"><b>第5层</b>DB CAS 乐观锁<br>拦截：最终数据兜底</div>
+  </div>
+
+  <!-- 逐层详解 -->
+  <h2>第 1 层：BitMap 人群标签前置过滤</h2>
+  <div class="grid">
+    <div class="card c-blue">
+      <h3>原理：用 Redis BitSet 存人群<span class="tag">BitMap</span></h3>
+      <p>人群标签本质是一个大 BitMap——每个用户在这个 BitMap 里有一个 bit 位（0 或 1）。1 代表用户属于这个人群，0 代表不在。<br><br>
+      把 userId 哈希成整数 → 用 <code>RBitSet.set(index, true)</code> 标记 → 查询时 <code>RBitSet.get(index)</code> 判断。<br>
+      Redis BitMap 10 万用户只要 12KB 内存——远小于用 Set 存的几百 MB。</p>
+    </div>
+    <div class="card c-blue">
+      <h3>在试算阶段的 TagNode 执行<span class="tag">位置</span></h3>
+      <p>TagNode 在策略树里排在 MarketNode（算价格）之后、EndNode（汇总）之前。<br>
+      查完折扣价格后，判断用户是否有 TAG 折扣的资格（比如"新用户专享"）。<br>
+      <span class="code">ITagRepository → Redis RBitSet.get(hash(userId))</span></p>
+    </div>
+  </div>
+
+  <h2>第 2 层：Redis INCR 原子计数 —— 最快抢坑位</h2>
+  <div class="soft"><p><b>大白话：</b>INCR 是 Redis 里最简单的命令——给一个 key 的值 +1。但关键在<b>"原子"</b>：1000 个请求同时 INCR，Redis 内部排队执行，不会出现"同时读到 0，都 +1 写成 1"的问题（多写问题）。INCR 一次大约 0.01ms，数据库 UPDATE 一次大约 5ms——差了 500 倍。所以抢坑位用 INCR，不用数据库。</p></div>
+
+  <pre>
+// ===== TeamStockOccupyRuleFilter —— Redis 库存占用 =====
+// 文件：domain/trade/service/lock/filter/TeamStockOccupyRuleFilter.java
+
+public boolean apply(DynamicContext ctx, TradeLockRuleFilterBackEntity entity) {
+    // 新开团：没有 teamId，不需要抢库存
+    if (StringUtils.isBlank(entity.getTeamId())) {
+        return next.apply(ctx, entity);
+    }
+
+    // 参老团：抢库存
+    String teamStockKey = repository.generateTeamStockKey(activityId, teamId);
+    String recoveryKey = repository.generateRecoveryTeamStockKey(activityId, teamId);
+
+    boolean occupied = repository.occupyTeamStock(
+        teamStockKey,           // "group_buy_market_team_stock_key_{activityId}_{teamId}"
+        recoveryKey,            // "{teamStockKey}_recovery"
+        target,                 // 目标人数（如 3 人团）
+        validTime               // 有效时间（如 15 分钟）
+    );
+
+    if (!occupied) {
+        throw new AppException(E0104, "队伍已满");
+    }
+
+    // 把 recoveryKey 存到动态上下文——后续写库失败用来恢复
+    entity.setRecoveryTeamStockKey(recoveryKey);
+    return next.apply(ctx, entity);
+}
+
+// ===== TradeRepository.occupyTeamStock() —— infrastructure 实现 =====
+public boolean occupyTeamStock(teamStockKey, recoveryKey, target, validTime) {
+    // 1. 查恢复计数器（之前有多少次抢到坑位但写库失败退回来的）
+    long recoveryCount = redisService.getAtomicLong(recoveryKey).get();
+
+    // 2. 原子 +1——这是最核心的一步，INCR 是原子的
+    long occupy = redisService.incr(teamStockKey) + 1;
+
+    // 3. 判断：当前占坑数 > 目标人数 + 恢复量 → 已满
+    if (occupy > target + recoveryCount) {
+        // 超出，但 INCR 已经执行了不能回退 —— recovery 机制会处理
+        return false;
+    }
+
+    // 4. 给这个坑位加一个 setNx 锁（防重复）
+    String lockKey = teamStockKey + "_" + occupy;
+    boolean locked = redisService.setNx(lockKey, validTime + 60min);
+    // locked=false 说明有人已经占了这个坑号（幂等保护）
+
+    return true;
+}</pre>
+
+  <div class="grid3">
+    <div class="card c-green"><h3>INCR 为什么快<span class="tag">性能</span></h3><p>Redis 单线程事件循环 + 内存操作。INCR 就是一条指令，不存在"读-改-写"的竞态窗口。单机 Redis 轻松 10万 QPS。</p></div>
+    <div class="card c-orange"><h3>为什么 +1 而不是直接 ocupy<span class="tag">细节</span></h3><p><code>occupy = redisService.incr(key) + 1</code> 是因为 INCR 返回的是执行后的值，+1 是给它一个起始偏移，让第一个参团的人看到 occupy=1（不是 0）。</p></div>
+    <div class="card c-pink"><h3>为什么不能只靠 Redis<span class="tag">边界</span></h3><p>Redis 是内存数据库，挂了/重启了数据就没了。虽然可以 RDB/AOF 持久化，但写入间隙仍有丢失风险。所以还需要第 5 层的 DB CAS 做最终兜底。</p></div>
+  </div>
+
+  <h2>第 3 层：Redisson 分布式锁 —— 多实例互斥</h2>
+  <pre>
+// RedissonService 包装了 RedissonClient，提供多种锁：
+// getLock / getFairLock / getReadWriteLock / getSemaphore
+
+// ===== 使用场景1：定时任务去重（多实例部署时只有一个跑）=====
+TimeoutRefundJob.java:
+  RLock lock = redissonClient.getLock("group_buy_market_timeout_refund_job_exec");
+  if (!lock.tryLock(3, 60, TimeUnit.SECONDS)) return; // 没抢到锁，直接退出
+
+GroupBuyNotifyJob.java:
+  RLock lock = redissonClient.getLock("group_buy_market_notify_job_exec");
+  if (!lock.tryLock(3, 0, TimeUnit.SECONDS)) return;
+
+// ===== 使用场景2：通知回调去重 =====
+TradePort.java:
+  RLock lock = redisService.getLock(notifyTask.lockKey());
+  if (!lock.tryLock(3, 0, TimeUnit.SECONDS)) return; // 已在处理，跳过
+
+// ===== 使用场景3：退款恢复库存互斥 =====
+TradeRepository.refund2AddRecovery():
+  redisService.setNx("refund_lock_" + orderId, 30 * 24 * 60 * 60 * 1000L);
+  // 30 天过期，保证同一笔退款不会重复恢复库存</pre>
+
+  <div class="grid">
+    <div class="card c-gold"><h3>延伸：Redisson watchdog 续租<span class="tag">看门狗</span></h3><p>tryLock(3, 60, SECONDS) 中 60 是锁的租期。如果方法执行超过 60 秒怎么办？Redisson 的 watchdog 每 10 秒自动续租，直到你主动 unlock。这样不会出现"锁过期了但任务还没跑完"的问题。</p></div>
+    <div class="card c-purple"><h3>延伸：setNx vs RedissonLock<span class="tag">选型</span></h3><p><code>redisService.setNx(key, ttl)</code> 是最简单的分布式锁（SET IF NOT EXISTS + 过期时间），适合一次性互斥场景（如退款防重）。Redisson RLock 适合需要续租、可重入、公平锁的复杂场景（如定时任务）。</p></div>
+  </div>
+
+  <h2>第 4 层：Recovery 计数器 —— "抢到了坑位但写库失败，把坑还回去"</h2>
+  <div class="soft"><p><b>大白话：</b>第 2 层的 INCR 已经把坑占了（occupy 已经 +1），但第 5 层的 DB 写库可能失败（超时、死锁、网络闪断等）。如果不把坑还回去，队伍永远少一个坑——"漏卖"比"超卖"更恶心。<br>Recovery 就是一个额外的计数器——每次 DB 写库失败，INCR recoveryKey 一下。下次有新人来 INCR 主计数器时，发现"主计数 + recovery > target"才拒绝。相当于"还回去的坑位可以重新分配"。</p></div>
+
+  <pre>
+// ===== 写库失败 → 调 recoveryTeamStock 还坑 =====
+TradeLockOrderService.lockMarketPayOrder():
+  try {
+      // ... 责任链抢了库存 ...
+      repository.lockMarketPayOrder(entity);  // DB 写库
+  } catch (Exception e) {
+      // 写库失败，把抢到的坑位"还回去"
+      repository.recoveryTeamStock(entity.getRecoveryTeamStockKey(), validTime);
+      throw e;
+  }
+
+// ===== recoveryTeamStock 实现 =====
+TradeRepository.recoveryTeamStock(recoveryKey, validTime):
+  // 原子 +1 恢复计数器
+  redisService.incr(recoveryKey);
+  // 设置过期时间（等于活动有效期）
+  redisService.expire(recoveryKey, validTime);
+
+// ===== 下次有人抢坑位时（在 occupyTeamStock 里） =====
+long recoveryCount = redisService.getAtomicLong(recoveryKey).get();
+if (occupy > target + recoveryCount) return false;  // ★ 加上恢复量判断
+</pre>
+
+  <!-- 第 5 层 -->
+  <h2>第 5 层：DB CAS 乐观锁 —— 数据库最终防线</h2>
+  <pre>
+// ===== group_buy_order_mapper.xml —— CAS 更新 =====
+&lt;update id="updateAddLockCount"&gt;
+  UPDATE group_buy_order
+  SET lock_count = lock_count + 1
+  WHERE team_id = #{teamId}
+    AND lock_count &lt; target_count           -- ★ CAS 条件：只有未满才更新
+    AND status = 'PROGRESS'
+&lt;/update&gt;
+
+// MyBatis 返回 affected rows：
+// 返回 0 → 更新失败（已被别人抢满）→ 抛异常 → 第4层的 recovery 执行
+
+// ===== 同理 —— 结算时 CAS =====
+&lt;update id="updateAddCompleteCount"&gt;
+  UPDATE group_buy_order
+  SET complete_count = complete_count + 1,
+      status = CASE WHEN complete_count + 1 >= target_count
+                    THEN 'COMPLETE' ELSE status END
+  WHERE team_id = #{teamId}
+    AND lock_count >= target_count               -- 锁定量达标
+    AND complete_count &lt; target_count            -- ★ CAS 条件
+&lt;/update&gt;
+</pre>
+
+  <!-- Redis Key 全景 -->
+  <h2>Redis Key 全景 —— 8 种 Key 各自干什么</h2>
+  <table>
+    <thead><tr><th>Key 模式</th><th>用途</th><th>数据结构</th><th>在哪用</th></tr></thead>
+    <tbody>
+      <tr><td><code>group_buy_market_team_stock_key_{activityId}_{teamId}</code></td><td>队伍库存占用计数</td><td>String (INCR)</td><td>TeamStockOccupyRuleFilter</td></tr>
+      <tr><td><code>{teamStockKey}_recovery</code></td><td>恢复计数器</td><td>String (INCR)</td><td>TradeLockOrderService (异常恢复)</td></tr>
+      <tr><td><code>{teamStockKey}_{occupyValue}</code></td><td>每个坑位的幂等锁</td><td>String (setNx)</td><td>TradeRepository.occupyTeamStock</td></tr>
+      <tr><td><code>refund_lock_{orderId}</code></td><td>退款防重锁（30 天过期）</td><td>String (setNx)</td><td>TradeRepository.refund2AddRecovery</td></tr>
+      <tr><td><code>group_buy_market_timeout_refund_job_exec</code></td><td>TimeoutRefundJob 分布式锁</td><td>Lock (Redisson)</td><td>TimeoutRefundJob</td></tr>
+      <tr><td><code>group_buy_market_notify_job_exec</code></td><td>GroupBuyNotifyJob 分布式锁</td><td>Lock (Redisson)</td><td>GroupBuyNotifyJob</td></tr>
+      <tr><td><code>{tagId}</code></td><td>人群标签 BitSet</td><td>BitSet (RBitSet)</td><td>TagRepository、TagNode</td></tr>
+      <tr><td><code>group_buy_activity_{activityId}</code> / <code>group_buy_discount_{discountId}</code></td><td>活动/折扣缓存</td><td>JSON String</td><td>ActivityRepository</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 场景推演 -->
+  <h2>场景推演：1000 人同时抢 3 人团，每层拦多少人？</h2>
+  <table>
+    <thead><tr><th>层级</th><th>大约通过人数</th><th>被拦人数</th><th>拦截原因</th></tr></thead>
+    <tbody>
+      <tr><td>① BitMap 标签过滤</td><td>600 人（假设 60% 在人群内）</td><td>400</td><td>不在活动人群范围</td></tr>
+      <tr><td>② Redis INCR 计数</td><td>3 人（incr 返回 1/2/3）</td><td>597</td><td>坑位已满（3 人团）</td></tr>
+      <tr><td>③ Redisson 锁</td><td>已在 ② 中通过，不触达</td><td>0</td><td>定时任务间互斥，与实时锁单无关</td></tr>
+      <tr><td>④ Recovery 恢复</td><td>同 ⑤</td><td>—</td><td>只在 DB 事务失败时激活</td></tr>
+      <tr><td>⑤ DB CAS 写库</td><td>3 人（最终确认）</td><td>0~N</td><td>Redis 说有坑但 DB CAS 也拦了一手</td></tr>
+      <tr><td colspan="4"><b>结论：</b>1000 人 → ② 就拦掉 997 人。只有 3 个人的请求走到 DB。Redis 成了<b>流量削峰</b>的第一道闸门，DB 只承担了 0.3% 的压力。</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 延伸知识 -->
+  <h2>延伸知识：几个并发核心概念大白话</h2>
+  <div class="grid3">
+    <div class="card c-blue">
+      <h3>INCR 为啥是原子的<span class="tag">原理</span></h3>
+      <p>Redis 是单线程处理命令的。当 1000 个客户端同时发 INCR key，Redis 内部排队：收到第 1 个 INCR → 执行 → 返回 → 收到第 2 个 INCR → ...。不会出现"同时读到 5，都 +1 写成 6"——因为在读和写之间没有别的命令能插进来。</p>
+    </div>
+    <div class="card c-orange">
+      <h3>CAS 乐观锁是啥<span class="tag">原理</span></h3>
+      <p>CAS = Compare And Swap（比较并交换）。SQL 里的 <code>WHERE lock_count < target</code> 就是 CAS：先比较"当前值是否 < 目标"，如果成立就执行 UPDATE；如果不成立（已经满了），UPDATE 返回 affectedRows=0。整个过程在一个 SQL 里完成，InnoDB 行锁保证了原子性。</p>
+    </div>
+    <div class="card c-green">
+      <h3>超卖 vs 漏卖哪个更严重<span class="tag">取舍</span></h3>
+      <p><b>超卖（卖多了）</b>→ 用户付了钱没货 → 纠纷 + 赔偿。更严重。<br><b>漏卖（卖少了）</b>→ 有货没卖出去 → 损失一些收入。相对可以接受。<br>这个项目的设计偏"宁可漏卖，不能超卖"——INCR 误判"满了"可以靠 recovery 修正，但决不能放一个超额的进 DB。</p>
+    </div>
+  </div>
+
+  <!-- 面试速记 -->
+  <div class="interview">
+    <h3>面试速记：怎么解决高并发下的超卖问题？</h3>
+    <p>
+      "项目用了 <b>5 层并发保护</b>，从快到慢、从轻到重：<br>
+      ① <b>BitMap 标签过滤</b>——Redis BitSet 判断用户人群资格，不在人群直接拦截，最快。<br>
+      ② <b>Redis INCR 原子计数</b>——用 INCR 原子操作代替数据库 UPDATE 来抢库存，比 DB 快 500 倍，且单线程模型天然无竞态。<br>
+      ③ <b>Redisson 分布式锁</b>——定时任务互斥（多实例部署时唯一执行），watchdog 自动续租防锁过期。<br>
+      ④ <b>Recovery 计数器</b>——抢到了 Redis 库存但 DB 写库失败时，INCR recoveryKey 把坑位还回去，防止漏卖。<br>
+      ⑤ <b>DB CAS 乐观锁</b>——SQL 里用 <code>WHERE lock_count < target</code> 做最终兜底，InnoDB 行锁保证不出错。<br>
+      关键思想是<b>流量削峰</b>——1000 人抢 3 人团，99.7% 的请求在 Redis 层就拦截了，只有 3 个请求走到数据库。"
+    </p>
+  </div>
+
+  <footer>
+    38-交易锁单与并发控制 &nbsp;|&nbsp;
+    <a href="33-大功能总览.html">33-总览</a> &nbsp;|&nbsp;
+    <a href="37-DDD领域驱动设计.html">← 37-DDD</a> &nbsp;|&nbsp;
+    <a href="39-页面优化与AI运维.html">39-运维 →</a>
+  </footer>
+
+</div>
+</body>
+</html>
