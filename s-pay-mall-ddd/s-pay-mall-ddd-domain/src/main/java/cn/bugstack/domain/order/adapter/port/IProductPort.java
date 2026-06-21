@@ -13,4 +13,6 @@ public interface IProductPort {
 
     void settlementMarketPayOrder(String userId, String orderId, Date orderTime);
 
+    void refundMarketPayOrder(String userId, String orderId);
+
 }

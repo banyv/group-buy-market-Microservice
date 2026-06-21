@@ -104,6 +104,9 @@ class OrderListManager {
     createOrderElement(order) {
         const orderDiv = document.createElement('div');
         const status = order.status || '';
+        const refundDisabled = status === 'CLOSE' || status === 'WAIT_REFUND';
+        const refundText = status === 'CLOSE' ? '已关闭' : (status === 'WAIT_REFUND' ? '退款中' : '申请退单');
+
         orderDiv.className = 'order-item';
         orderDiv.innerHTML = `
             <div class="order-header">
@@ -120,8 +123,8 @@ class OrderListManager {
             <div class="order-actions">
                 <button class="refund-btn"
                         onclick="orderManager.showRefundModal('${order.orderId}')"
-                        ${status === 'CLOSE' ? 'disabled' : ''}>
-                    ${status === 'CLOSE' ? '已关闭' : '申请退单'}
+                        ${refundDisabled ? 'disabled' : ''}>
+                    ${refundText}
                 </button>
             </div>
         `;
@@ -136,7 +139,8 @@ class OrderListManager {
             'PAY_SUCCESS': '支付成功',
             'DEAL_DONE': '交易完成',
             'CLOSE': '已关闭',
-            'MARKET': '已成团'
+            'MARKET': '已成团',
+            'WAIT_REFUND': '退款中'
         };
         return statusMap[status] || status;
     }
@@ -188,11 +192,12 @@ class OrderListManager {
             const result = await response.json();
 
             if (result.code === '0000' && result.data && result.data.success) {
-                this.showSuccess('退单成功');
+                this.showSuccess('退单申请已提交');
                 this.hideRefundModal();
                 this.refreshOrderList();
             } else {
-                this.showError('退单失败: ' + (result.data?.message || result.info || '未知错误'));
+                const message = result.data && result.data.message ? result.data.message : (result.info || '未知错误');
+                this.showError('退单失败: ' + message);
             }
         } catch (error) {
             console.error('退单操作出错:', error);

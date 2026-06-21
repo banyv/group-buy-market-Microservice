@@ -7,6 +7,7 @@ import cn.bugstack.infrastructure.gateway.IGroupBuyMarketService;
 import cn.bugstack.infrastructure.gateway.ProductRPC;
 import cn.bugstack.infrastructure.gateway.dto.*;
 import cn.bugstack.infrastructure.gateway.response.Response;
+import cn.bugstack.types.common.Constants;
 import cn.bugstack.types.exception.AppException;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
@@ -68,7 +69,9 @@ public class ProductPort implements IProductPort {
             // 获取结果
             Response<LockMarketPayOrderResponseDTO> response = call.execute().body();
             log.info("营销锁单{} requestDTO:{} responseDTO:{}", userId, JSON.toJSONString(requestDTO), JSON.toJSONString(response));
-            if (null == response) return null;
+            if (null == response) {
+                throw new AppException(Constants.ResponseCode.UN_ERROR.getCode(), "market lock order failed");
+            }
 
             // 异常判断
             if (!"0000".equals(response.getCode())) {
@@ -76,6 +79,9 @@ public class ProductPort implements IProductPort {
             }
 
             LockMarketPayOrderResponseDTO responseDTO = response.getData();
+            if (null == responseDTO) {
+                throw new AppException(Constants.ResponseCode.UN_ERROR.getCode(), "market lock order response data is empty");
+            }
 
             // 获取拼团优惠
             return MarketPayDiscountEntity.builder()
@@ -83,9 +89,12 @@ public class ProductPort implements IProductPort {
                     .deductionPrice(responseDTO.getDeductionPrice())
                     .payPrice(responseDTO.getPayPrice())
                     .build();
+        } catch (AppException e) {
+            log.warn("钀ラ攢閿佸崟澶辫触{} code:{} info:{}", userId, e.getCode(), e.getInfo());
+            throw e;
         } catch (Exception e) {
             log.error("营销锁单失败{}", userId, e);
-            return null;
+            throw new AppException(Constants.ResponseCode.UN_ERROR.getCode(), "market lock order failed", e);
         }
     }
 
@@ -113,6 +122,29 @@ public class ProductPort implements IProductPort {
 
         } catch (Exception e) {
             log.error("营销结算失败{}", userId, e);
+        }
+    }
+
+    @Override
+    public void refundMarketPayOrder(String userId, String orderId) {
+        RefundMarketPayOrderRequestDTO requestDTO = new RefundMarketPayOrderRequestDTO();
+        requestDTO.setSource(source);
+        requestDTO.setChannel(chanel);
+        requestDTO.setUserId(userId);
+        requestDTO.setOutTradeNo(orderId);
+
+        try {
+            Call<Response<RefundMarketPayOrderResponseDTO>> call = groupBuyMarketService.refundMarketPayOrder(requestDTO);
+
+            Response<RefundMarketPayOrderResponseDTO> response = call.execute().body();
+            log.info("营销退单{} requestDTO:{} responseDTO:{}", userId, JSON.toJSONString(requestDTO), JSON.toJSONString(response));
+            if (null == response) return;
+
+            if (!"0000".equals(response.getCode())) {
+                throw new AppException(response.getCode(), response.getInfo());
+            }
+        } catch (Exception e) {
+            log.error("营销退单失败{}", userId, e);
         }
     }
 

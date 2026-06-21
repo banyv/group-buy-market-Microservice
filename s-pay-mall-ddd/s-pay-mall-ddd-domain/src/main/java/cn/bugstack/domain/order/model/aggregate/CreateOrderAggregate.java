@@ -29,6 +29,7 @@ public class CreateOrderAggregate {
                 .orderId(RandomStringUtils.randomNumeric(12))
                 .orderTime(new Date())
                 .orderStatusVO(OrderStatusVO.CREATE)
+                .marketType(code)
                 .build();
 
 

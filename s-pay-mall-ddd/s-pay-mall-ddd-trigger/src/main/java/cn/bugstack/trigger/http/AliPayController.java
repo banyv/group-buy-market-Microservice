@@ -14,12 +14,22 @@ import cn.bugstack.domain.order.model.entity.ShopCartEntity;
 import cn.bugstack.domain.order.model.valobj.MarketTypeVO;
 import cn.bugstack.domain.order.service.IOrderService;
 import cn.bugstack.types.common.Constants;
+import cn.bugstack.types.exception.AppException;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.alipay.api.AlipayApiException;
+import com.alipay.api.AlipayClient;
+import com.alipay.api.domain.AlipayTradeQueryModel;
 import com.alipay.api.internal.util.AlipaySignature;
+import com.alipay.api.request.AlipayTradeQueryRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -31,7 +41,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
-@RestController()
+@RestController
 @CrossOrigin("*")
 @RequestMapping("/api/v1/alipay/")
 public class AliPayController implements IPayService {
@@ -41,26 +51,28 @@ public class AliPayController implements IPayService {
 
     @Resource
     private IOrderService orderService;
+    @Resource
+    private AlipayClient alipayClient;
 
     /**
      * http://localhost:8080/api/v1/alipay/create_pay_order
-     * <p>
-     * {
-     * "userId": "10001",
-     * "productId": "100001"
-     * }
      */
     @RequestMapping(value = "create_pay_order", method = RequestMethod.POST)
     @Override
     public Response<String> createPayOrder(@RequestBody CreatePayRequestDTO createPayRequestDTO) {
         try {
-            log.info("商品下单，根据商品ID创建支付单开始 userId:{} productId:{}", createPayRequestDTO.getUserId(), createPayRequestDTO.getUserId());
+            log.info("create pay order start userId:{} productId:{} marketType:{} activityId:{} teamId:{}",
+                    createPayRequestDTO.getUserId(),
+                    createPayRequestDTO.getProductId(),
+                    createPayRequestDTO.getMarketType(),
+                    createPayRequestDTO.getActivityId(),
+                    createPayRequestDTO.getTeamId());
+
             String userId = createPayRequestDTO.getUserId();
             String productId = createPayRequestDTO.getProductId();
             String teamId = createPayRequestDTO.getTeamId();
             Integer marketType = createPayRequestDTO.getMarketType();
 
-            // 下单
             PayOrderEntity payOrderEntity = orderService.createOrder(ShopCartEntity.builder()
                     .userId(userId)
                     .productId(productId)
@@ -69,14 +81,27 @@ public class AliPayController implements IPayService {
                     .activityId(createPayRequestDTO.getActivityId())
                     .build());
 
-            log.info("商品下单，根据商品ID创建支付单完成 userId:{} productId:{} orderId:{}", userId, productId, payOrderEntity.getOrderId());
+            log.info("create pay order complete userId:{} productId:{} orderId:{}", userId, productId, payOrderEntity.getOrderId());
             return Response.<String>builder()
                     .code(Constants.ResponseCode.SUCCESS.getCode())
                     .info(Constants.ResponseCode.SUCCESS.getInfo())
                     .data(payOrderEntity.getPayUrl())
                     .build();
+        } catch (AppException e) {
+            log.warn("create pay order rejected userId:{} productId:{} code:{} info:{}",
+                    createPayRequestDTO.getUserId(),
+                    createPayRequestDTO.getProductId(),
+                    e.getCode(),
+                    e.getInfo());
+            return Response.<String>builder()
+                    .code(e.getCode())
+                    .info(e.getInfo())
+                    .build();
         } catch (Exception e) {
-            log.error("商品下单，根据商品ID创建支付单失败 userId:{} productId:{}", createPayRequestDTO.getUserId(), createPayRequestDTO.getUserId(), e);
+            log.error("create pay order failed userId:{} productId:{}",
+                    createPayRequestDTO.getUserId(),
+                    createPayRequestDTO.getProductId(),
+                    e);
             return Response.<String>builder()
                     .code(Constants.ResponseCode.UN_ERROR.getCode())
                     .info(Constants.ResponseCode.UN_ERROR.getInfo())
@@ -87,13 +112,12 @@ public class AliPayController implements IPayService {
     @RequestMapping(value = "group_buy_notify", method = RequestMethod.POST)
     @Override
     public String groupBuyNotify(@RequestBody NotifyRequestDTO requestDTO) {
-        log.info("拼团回调，组队完成，结算开始 {}", JSON.toJSONString(requestDTO));
+        log.info("group buy notify start requestDTO:{}", JSON.toJSONString(requestDTO));
         try {
-            // 营销结算
             orderService.changeOrderMarketSettlement(requestDTO.getOutTradeNoList());
             return "success";
         } catch (Exception e) {
-            log.info("拼团回调，组队完成，结算失败 {}", JSON.toJSONString(requestDTO));
+            log.error("group buy notify failed requestDTO:{}", JSON.toJSONString(requestDTO), e);
             return "error";
         }
     }
@@ -103,9 +127,9 @@ public class AliPayController implements IPayService {
      */
     @RequestMapping(value = "alipay_notify_url", method = RequestMethod.POST)
     public String payNotify(HttpServletRequest request) throws AlipayApiException, ParseException {
-        log.info("支付回调，消息接收 {}", request.getParameter("trade_status"));
+        log.info("alipay notify received trade_status:{}", request.getParameter("trade_status"));
 
-        if (!request.getParameter("trade_status").equals("TRADE_SUCCESS")) {
+        if (!"TRADE_SUCCESS".equals(request.getParameter("trade_status"))) {
             return "false";
         }
 
@@ -116,27 +140,22 @@ public class AliPayController implements IPayService {
         }
 
         String tradeNo = params.get("out_trade_no");
-        String gmtPayment = params.get("gmt_payment");
-        String alipayTradeNo = params.get("trade_no");
-
         String sign = params.get("sign");
         String content = AlipaySignature.getSignCheckContentV1(params);
-        boolean checkSignature = AlipaySignature.rsa256CheckContent(content, sign, alipayPublicKey, "UTF-8"); // 验证签名
-        // 支付宝验签
+        boolean checkSignature = AlipaySignature.rsa256CheckContent(content, sign, alipayPublicKey, "UTF-8");
         if (!checkSignature) {
             return "false";
         }
 
-        // 验签通过
-        log.info("支付回调，交易名称: {}", params.get("subject"));
-        log.info("支付回调，交易状态: {}", params.get("trade_status"));
-        log.info("支付回调，支付宝交易凭证号: {}", params.get("trade_no"));
-        log.info("支付回调，商户订单号: {}", params.get("out_trade_no"));
-        log.info("支付回调，交易金额: {}", params.get("total_amount"));
-        log.info("支付回调，买家在支付宝唯一id: {}", params.get("buyer_id"));
-        log.info("支付回调，买家付款时间: {}", params.get("gmt_payment"));
-        log.info("支付回调，买家付款金额: {}", params.get("buyer_pay_amount"));
-        log.info("支付回调，支付回调，更新订单 {}", tradeNo);
+        log.info("alipay notify verified subject:{} tradeStatus:{} tradeNo:{} outTradeNo:{} totalAmount:{} buyerId:{} gmtPayment:{} buyerPayAmount:{}",
+                params.get("subject"),
+                params.get("trade_status"),
+                params.get("trade_no"),
+                tradeNo,
+                params.get("total_amount"),
+                params.get("buyer_id"),
+                params.get("gmt_payment"),
+                params.get("buyer_pay_amount"));
 
         orderService.changeOrderPaySuccess(tradeNo, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(params.get("gmt_payment")));
 
@@ -145,18 +164,12 @@ public class AliPayController implements IPayService {
 
     /**
      * http://localhost:8080/api/v1/alipay/query_user_order_list
-     * <p>
-     * {
-     * "userId": "10001",
-     * "lastId": null,
-     * "pageSize": 10
-     * }
      */
     @RequestMapping(value = "query_user_order_list", method = RequestMethod.POST)
     @Override
     public Response<QueryOrderListResponseDTO> queryUserOrderList(@RequestBody QueryOrderListRequestDTO requestDTO) {
         try {
-            log.info("查询用户订单列表开始 userId:{} lastId:{} pageSize:{}", requestDTO.getUserId(), requestDTO.getLastId(), requestDTO.getPageSize());
+            log.info("query user order list start userId:{} lastId:{} pageSize:{}", requestDTO.getUserId(), requestDTO.getLastId(), requestDTO.getPageSize());
 
             String userId = requestDTO.getUserId();
             Long lastId = requestDTO.getLastId();
@@ -192,14 +205,14 @@ public class AliPayController implements IPayService {
             responseDTO.setHasMore(hasMore);
             responseDTO.setLastId(!orderList.isEmpty() ? orderList.get(orderList.size() - 1).getId() : null);
 
-            log.info("查询用户订单列表完成 userId:{} 返回订单数量:{} hasMore:{}", userId, orderInfoList.size(), hasMore);
+            log.info("query user order list complete userId:{} count:{} hasMore:{}", userId, orderInfoList.size(), hasMore);
             return Response.<QueryOrderListResponseDTO>builder()
                     .code(Constants.ResponseCode.SUCCESS.getCode())
                     .info(Constants.ResponseCode.SUCCESS.getInfo())
                     .data(responseDTO)
                     .build();
         } catch (Exception e) {
-            log.error("查询用户订单列表失败 userId:{}", requestDTO.getUserId(), e);
+            log.error("query user order list failed userId:{}", requestDTO.getUserId(), e);
             return Response.<QueryOrderListResponseDTO>builder()
                     .code(Constants.ResponseCode.UN_ERROR.getCode())
                     .info(Constants.ResponseCode.UN_ERROR.getInfo())
@@ -209,46 +222,98 @@ public class AliPayController implements IPayService {
 
     /**
      * http://localhost:8080/api/v1/alipay/refund_order
-     * <p>
-     * {
-     * "userId": "xfg02",
-     * "orderId": "928263928388"
-     * }
      */
     @RequestMapping(value = "refund_order", method = RequestMethod.POST)
     @Override
     public Response<RefundOrderResponseDTO> refundOrder(@RequestBody RefundOrderRequestDTO requestDTO) {
         try {
-            log.info("用户退单开始 userId:{} orderId:{}", requestDTO.getUserId(), requestDTO.getOrderId());
+            log.info("refund order start userId:{} orderId:{}", requestDTO.getUserId(), requestDTO.getOrderId());
 
             String userId = requestDTO.getUserId();
             String orderId = requestDTO.getOrderId();
 
-            boolean success = orderService.refundOrder(userId, orderId);
+            boolean success = orderService.refundMarketOrder(userId, orderId);
 
             RefundOrderResponseDTO responseDTO = new RefundOrderResponseDTO();
             responseDTO.setSuccess(success);
             responseDTO.setOrderId(orderId);
-            responseDTO.setMessage(success ? "退单成功" : "退单失败，订单不存在、已关闭或不属于该用户");
+            responseDTO.setMessage(success ? "refund order success" : "refund order failed, order missing, closed, or not owned by user");
 
-            log.info("用户退单完成 userId:{} orderId:{} success:{}", userId, orderId, success);
+            log.info("refund order complete userId:{} orderId:{} success:{}", userId, orderId, success);
             return Response.<RefundOrderResponseDTO>builder()
                     .code(Constants.ResponseCode.SUCCESS.getCode())
                     .info(Constants.ResponseCode.SUCCESS.getInfo())
                     .data(responseDTO)
                     .build();
         } catch (Exception e) {
-            log.error("用户退单失败 userId:{} orderId:{}", requestDTO.getUserId(), requestDTO.getOrderId(), e);
+            log.error("refund order failed userId:{} orderId:{}", requestDTO.getUserId(), requestDTO.getOrderId(), e);
 
             RefundOrderResponseDTO responseDTO = new RefundOrderResponseDTO();
             responseDTO.setSuccess(false);
             responseDTO.setOrderId(requestDTO.getOrderId());
-            responseDTO.setMessage("退单失败，系统异常");
+            responseDTO.setMessage("refund order failed, system error");
 
             return Response.<RefundOrderResponseDTO>builder()
                     .code(Constants.ResponseCode.UN_ERROR.getCode())
                     .info(Constants.ResponseCode.UN_ERROR.getInfo())
                     .data(responseDTO)
+                    .build();
+        }
+    }
+
+    /**
+     * http://localhost:8080/api/v1/alipay/active_pay_notify
+     */
+    @RequestMapping(value = "active_pay_notify", method = RequestMethod.POST)
+    public Response<String> activePayNotify(@RequestParam String outTradeNo) {
+        try {
+            log.info("active pay notify start outTradeNo:{}", outTradeNo);
+
+            AlipayTradeQueryModel bizModel = new AlipayTradeQueryModel();
+            bizModel.setOutTradeNo(outTradeNo);
+
+            AlipayTradeQueryRequest queryRequest = new AlipayTradeQueryRequest();
+            queryRequest.setBizModel(bizModel);
+
+            String body = alipayClient.execute(queryRequest).getBody();
+            log.info("active pay notify alipay query result:{}", body);
+
+            JSONObject responseJson = JSON.parseObject(body);
+            JSONObject queryResponse = responseJson.getJSONObject("alipay_trade_query_response");
+
+            if (queryResponse != null && "10000".equals(queryResponse.getString("code"))) {
+                String tradeStatus = queryResponse.getString("trade_status");
+                String gmtPayment = queryResponse.getString("send_pay_date");
+
+                if ("TRADE_SUCCESS".equals(tradeStatus)) {
+                    orderService.changeOrderPaySuccess(outTradeNo, new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(gmtPayment));
+
+                    return Response.<String>builder()
+                            .code(Constants.ResponseCode.SUCCESS.getCode())
+                            .info(Constants.ResponseCode.SUCCESS.getInfo())
+                            .data("trade success, order status updated")
+                            .build();
+                }
+
+                return Response.<String>builder()
+                        .code(Constants.ResponseCode.SUCCESS.getCode())
+                        .info(Constants.ResponseCode.SUCCESS.getInfo())
+                        .data("trade status: " + tradeStatus)
+                        .build();
+            }
+
+            String errorMsg = queryResponse != null ? queryResponse.getString("msg") : "query failed";
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .data("query failed: " + errorMsg)
+                    .build();
+        } catch (Exception e) {
+            log.error("active pay notify failed outTradeNo:{}", outTradeNo, e);
+            return Response.<String>builder()
+                    .code(Constants.ResponseCode.UN_ERROR.getCode())
+                    .info(Constants.ResponseCode.UN_ERROR.getInfo())
+                    .data("system error: " + e.getMessage())
                     .build();
         }
     }

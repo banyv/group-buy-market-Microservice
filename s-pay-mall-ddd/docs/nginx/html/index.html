@@ -106,6 +106,68 @@
         }
     }
 
+    function formatAmount(amount) {
+        const number = Number(amount);
+        return Number.isFinite(number) ? number.toFixed(2) : amount;
+    }
+
+    function extractPayAmount(payFormHtml, fallbackPrice) {
+        const container = document.createElement('div');
+        container.innerHTML = payFormHtml;
+
+        const bizContentInput = container.querySelector('input[name="biz_content"]');
+        if (bizContentInput && bizContentInput.value) {
+            try {
+                const bizContent = JSON.parse(bizContentInput.value);
+                if (bizContent.total_amount) {
+                    return bizContent.total_amount;
+                }
+            } catch (e) {
+                console.warn('解析支付宝表单金额失败', e);
+            }
+        }
+
+        const match = payFormHtml.match(/"total_amount"\s*:\s*"?([0-9.]+)"?/);
+        return match ? match[1] : fallbackPrice;
+    }
+
+    function submitCreatePayOrder(button, requestBody, fallbackPrice, sPayMallUrl) {
+        if (button.disabled) return;
+
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = '处理中...';
+
+        fetch(sPayMallUrl + '/api/v1/alipay/create_pay_order', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+        })
+            .then(response => response.json())
+            .then(json => {
+                if (json.code !== "0000" || !json.data) {
+                    const errorInfo = json.info || '下单失败，请稍后再试';
+                    console.error('Error:', errorInfo);
+                    alert(errorInfo);
+                    return;
+                }
+
+                document.querySelectorAll('form').forEach(form => form.remove());
+                document.body.insertAdjacentHTML('beforeend', json.data);
+                showPaymentConfirm(formatAmount(extractPayAmount(json.data, fallbackPrice)));
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('下单失败，请稍后再试');
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.textContent = originalText;
+            });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         // 根据测试诉求，设置基础地址
         var sPayMallUrl = AppConfig.sPayMallUrl;
@@ -207,24 +269,7 @@
                             marketType: 1
                         };
 
-                        fetch(url, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(requestBody) // 将请求体转换为JSON字符串
-                        })
-                            .then(response => response.json()) // 解析JSON格式的响应
-                            .then(json => {
-                                if (json.code === "0000") { // 假设成功的code是"0000"
-                                    document.querySelectorAll('form').forEach(form => form.remove());
-                                    document.body.insertAdjacentHTML('beforeend', json.data);
-                                    showPaymentConfirm(goods.payPrice);
-                                } else {
-                                    console.error('Error:', json.info); // 输出错误信息
-                                }
-                            })
-                            .catch(error => console.error('Error:', error));
+                        submitCreatePayOrder(button, requestBody, price, sPayMallUrl);
 
                     });
                 });
@@ -241,24 +286,7 @@
                             marketType: 0
                         };
 
-                        fetch(sPayMallUrl + '/api/v1/alipay/create_pay_order', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(requestBody) // 将请求体转换为JSON字符串
-                        })
-                            .then(response => response.json()) // 解析JSON格式的响应
-                            .then(json => {
-                                if (json.code === "0000") { // 假设成功的code是"0000"
-                                    document.querySelectorAll('form').forEach(form => form.remove());
-                                    document.body.insertAdjacentHTML('beforeend', json.data);
-                                    showPaymentConfirm(goods.payPrice);
-                                } else {
-                                    console.error('Error:', json.info); // 输出错误信息
-                                }
-                            })
-                            .catch(error => console.error('Error:', error));
+                        submitCreatePayOrder(button, requestBody, price, sPayMallUrl);
                     });
                 });
 

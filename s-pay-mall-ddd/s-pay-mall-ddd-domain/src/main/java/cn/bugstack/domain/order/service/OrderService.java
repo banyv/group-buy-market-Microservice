@@ -11,7 +11,10 @@ import cn.bugstack.domain.order.model.valobj.OrderStatusVO;
 import com.alibaba.fastjson.JSONObject;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.AlipayClient;
+import com.alipay.api.domain.AlipayTradeRefundModel;
 import com.alipay.api.request.AlipayTradePagePayRequest;
+import com.alipay.api.request.AlipayTradeRefundRequest;
+import com.alipay.api.response.AlipayTradeRefundResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -54,7 +57,6 @@ public class OrderService extends AbstractOrderService {
 
     @Override
     protected PayOrderEntity doPrepayOrder(String userId, String productId, String productName, String orderId, BigDecimal totalAmount, MarketPayDiscountEntity marketPayDiscountEntity) throws AlipayApiException {
-        // 支付金额
         BigDecimal payAmount = null == marketPayDiscountEntity ? totalAmount : marketPayDiscountEntity.getPayPrice();
 
         AlipayTradePagePayRequest request = new AlipayTradePagePayRequest();
@@ -74,8 +76,6 @@ public class OrderService extends AbstractOrderService {
         payOrderEntity.setOrderId(orderId);
         payOrderEntity.setPayUrl(form);
         payOrderEntity.setOrderStatus(OrderStatusVO.PAY_WAIT);
-
-        // 营销信息
         payOrderEntity.setMarketType(null == marketPayDiscountEntity ? MarketTypeVO.NO_MARKET.getCode() : MarketTypeVO.GROUP_BUY_MARKET.getCode());
         payOrderEntity.setMarketDeductionAmount(null == marketPayDiscountEntity ? BigDecimal.ZERO : marketPayDiscountEntity.getDeductionPrice());
         payOrderEntity.setPayAmount(payAmount);
@@ -92,14 +92,10 @@ public class OrderService extends AbstractOrderService {
 
         if (MarketTypeVO.GROUP_BUY_MARKET.getCode().equals(orderEntity.getMarketType())) {
             repository.changeMarketOrderPaySuccess(orderId);
-            // 发起营销结算。这个过程可以是http/rpc直接调用，也可以发一个商城交易支付完成的消息，之后拼团系统自己接收做结算。
             port.settlementMarketPayOrder(orderEntity.getUserId(), orderId, payTime);
-            // 注意；在公司中，发起结算的http/rpc调用可能会失败，这个时候还会有增加job任务补偿。条件为，检查一笔走了拼团的订单，超过n分钟后，仍然没有做拼团结算状态变更。
-            // 我们这里失败了，会抛异常，借助支付宝回调/job来重试。你可以单独实现一个独立的job来处理。
         } else {
             repository.changeOrderPaySuccess(orderId, payTime);
         }
-
     }
 
     @Override
@@ -126,24 +122,71 @@ public class OrderService extends AbstractOrderService {
     public boolean refundOrder(String userId, String orderId) {
         OrderEntity orderEntity = repository.queryOrderByUserIdAndOrderId(userId, orderId);
         if (null == orderEntity) {
-            log.warn("退单失败，订单不存在或不属于该用户 userId:{} orderId:{}", userId, orderId);
+            log.warn("Refund failed, order missing or not owned by user userId:{} orderId:{}", userId, orderId);
             return false;
         }
 
         String status = orderEntity.getOrderStatusVO().getCode();
         if (OrderStatusVO.CLOSE.getCode().equals(status)) {
-            log.warn("退单失败，订单已关闭 userId:{} orderId:{} status:{}", userId, orderId, status);
+            log.warn("Refund failed, order already closed userId:{} orderId:{} status:{}", userId, orderId, status);
             return false;
         }
 
-        boolean result = repository.refundOrder(userId, orderId);
-        if (result) {
-            log.info("退单成功 userId:{} orderId:{}", userId, orderId);
-        } else {
-            log.warn("退单失败 userId:{} orderId:{}", userId, orderId);
+        return repository.refundOrder(userId, orderId);
+    }
+
+    @Override
+    public boolean refundMarketOrder(String userId, String orderId) {
+        OrderEntity orderEntity = repository.queryOrderByUserIdAndOrderId(userId, orderId);
+        if (null == orderEntity) {
+            log.warn("Refund failed, order missing or not owned by user userId:{} orderId:{}", userId, orderId);
+            return false;
         }
 
+        String status = orderEntity.getOrderStatusVO().getCode();
+        if (OrderStatusVO.CLOSE.getCode().equals(status)) {
+            log.warn("Refund failed, order already closed userId:{} orderId:{} status:{}", userId, orderId, status);
+            return false;
+        }
+
+        port.refundMarketPayOrder(userId, orderId);
+
+        if (OrderStatusVO.CREATE.getCode().equals(status) || OrderStatusVO.PAY_WAIT.getCode().equals(status)) {
+            return repository.refundOrder(userId, orderId);
+        }
+
+        boolean result = repository.refundMarketOrder(userId, orderId);
+        if (result) {
+            log.info("Refund accepted userId:{} orderId:{} status:{}", userId, orderId, status);
+        } else {
+            log.warn("Refund failed userId:{} orderId:{} status:{}", userId, orderId, status);
+        }
         return result;
+    }
+
+    @Override
+    public boolean refundPayOrder(String userId, String orderId) throws AlipayApiException {
+        OrderEntity orderEntity = repository.queryOrderByUserIdAndOrderId(userId, orderId);
+        if (null == orderEntity) {
+            log.warn("Pay refund failed, order missing or not owned by user userId:{} orderId:{}", userId, orderId);
+            return false;
+        }
+
+        AlipayTradeRefundRequest request = new AlipayTradeRefundRequest();
+        AlipayTradeRefundModel refundModel = new AlipayTradeRefundModel();
+        refundModel.setOutTradeNo(orderEntity.getOrderId());
+        refundModel.setRefundAmount(orderEntity.getPayAmount().toString());
+        refundModel.setRefundReason("交易退单");
+        request.setBizModel(refundModel);
+
+        AlipayTradeRefundResponse execute = alipayClient.execute(request);
+        if (!execute.isSuccess()) {
+            log.warn("Alipay refund failed userId:{} orderId:{} code:{} msg:{}", userId, orderId, execute.getCode(), execute.getMsg());
+            return false;
+        }
+
+        repository.refundOrder(userId, orderId);
+        return true;
     }
 
 }

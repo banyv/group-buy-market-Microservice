@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay Callback Test - S Pay Mall</title>
+    <link rel="stylesheet" href="css/test-callback.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Pay Callback Test</h1>
+        <p class="subtitle">Query Alipay trade status and update local order status</p>
+    </div>
+
+    <div class="test-form">
+        <div class="input-group">
+            <label for="outTradeNo">Out Trade No</label>
+            <input type="text" id="outTradeNo" placeholder="Enter outTradeNo" required>
+            <span class="input-hint">Example: 571486993823</span>
+        </div>
+
+        <button type="button" id="testBtn" class="test-btn">
+            <span class="btn-text">Run Callback Test</span>
+            <span class="loading" style="display: none;">Processing...</span>
+        </button>
+    </div>
+
+    <div class="result-section" id="resultSection" style="display: none;">
+        <h3>Result</h3>
+        <div class="result-content" id="resultContent"></div>
+    </div>
+
+    <div class="info-section">
+        <h3>Usage</h3>
+        <ul>
+            <li>Enter a valid merchant outTradeNo.</li>
+            <li>Click Run Callback Test.</li>
+            <li>The backend calls Alipay query API and updates order status when trade succeeds.</li>
+        </ul>
+    </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/test-callback.js"></script>
+</body>
+</html>

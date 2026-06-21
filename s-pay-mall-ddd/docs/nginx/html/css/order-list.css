@@ -115,6 +115,10 @@ body {
     background: #1677ff;
 }
 
+.status-wait-refund {
+    background: #fa8c16;
+}
+
 .status-deal-done,
 .status-market {
     background: #13c2c2;

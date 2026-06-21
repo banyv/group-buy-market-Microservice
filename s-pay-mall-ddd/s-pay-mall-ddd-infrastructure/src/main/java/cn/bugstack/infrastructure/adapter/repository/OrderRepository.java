@@ -64,6 +64,7 @@ public class OrderRepository implements IOrderRepository {
         PayOrder orderReq = new PayOrder();
         orderReq.setUserId(shopCartEntity.getUserId());
         orderReq.setProductId(shopCartEntity.getProductId());
+        orderReq.setMarketType(shopCartEntity.getMarketTypeVO().getCode());
 
         // 2. 查询到订单
         PayOrder order = orderDao.queryUnPayOrder(orderReq);
@@ -175,7 +176,7 @@ public class OrderRepository implements IOrderRepository {
     @Override
     public OrderEntity queryOrderByOrderId(String orderId) {
         PayOrder payOrder = orderDao.queryOrderByOrderId(orderId);
-        if (null == orderId) return null;
+        if (null == payOrder) return null;
 
         return OrderEntity.builder()
                 .id(payOrder.getId())
@@ -243,6 +244,11 @@ public class OrderRepository implements IOrderRepository {
     @Override
     public boolean refundOrder(String userId, String orderId) {
         return orderDao.refundOrder(userId, orderId);
+    }
+
+    @Override
+    public boolean refundMarketOrder(String userId, String orderId) {
+        return orderDao.refundMarketOrder(userId, orderId);
     }
 
 }

@@ -37,4 +37,6 @@ public interface IOrderRepository {
 
     boolean refundOrder(String userId, String orderId);
 
+    boolean refundMarketOrder(String userId, String orderId);
+
 }
