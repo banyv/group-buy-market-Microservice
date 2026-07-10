@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service;
 
+
+// 代码导读：这个接口定义首页营销试算能力，前端商品页通过它拿活动、价格和队伍信息。
 import cn.bugstack.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import cn.bugstack.domain.activity.model.entity.MarketProductEntity;
 import cn.bugstack.domain.activity.model.entity.TrialBalanceEntity;

@@ -1,5 +1,7 @@
 package cn.bugstack.test.domain.trade;
 
+
+// 代码导读：这个测试类用来验证项目里的某段业务链路，重点看测试方法准备了什么数据、调用了哪个服务、最后断言什么结果。
 import cn.bugstack.domain.trade.model.entity.TradePaySettlementEntity;
 import cn.bugstack.domain.trade.model.entity.TradePaySuccessEntity;
 import cn.bugstack.domain.trade.service.ITradeSettlementOrderService;

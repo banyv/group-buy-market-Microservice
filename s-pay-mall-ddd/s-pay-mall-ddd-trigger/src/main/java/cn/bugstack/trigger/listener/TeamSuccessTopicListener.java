@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.listener;
 
+
+// 代码导读：这个监听器消费拼团成团成功 MQ，把本地商城订单推进到营销结算完成状态。
 import cn.bugstack.api.dto.NotifyRequestDTO;
 import cn.bugstack.domain.order.service.IOrderService;
 import com.alibaba.fastjson.JSON;

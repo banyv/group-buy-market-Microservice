@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.port;
 
+
+// 代码导读：这个端口实现负责真正调用外部系统或中间件，把领域层的意图落到 HTTP、MQ、Redis 等技术细节上。
 import cn.bugstack.domain.trade.adapter.port.ITradePort;
 import cn.bugstack.domain.trade.model.entity.NotifyTaskEntity;
 import cn.bugstack.domain.trade.model.valobj.NotifyTypeEnumVO;
@@ -31,7 +33,9 @@ public class TradePort implements ITradePort {
 
     @Override
     public String groupBuyNotify(NotifyTaskEntity notifyTask) throws Exception {
+       // ═══ 分布式锁：防止多机同时执行同一通知 ═══
         RLock lock = redisService.getLock(notifyTask.lockKey());
+       // lockKey = "notify_job_lock_key_" + uuid
         try {
             // group-buy-market 拼团服务端会被部署到多台应用服务器上，那么就会有很多任务一起执行。这个时候要进行抢占，避免被多次执行
             if (lock.tryLock(3, 0, TimeUnit.SECONDS)) {
@@ -42,9 +46,12 @@ public class TradePort implements ITradePort {
                         if (StringUtils.isBlank(notifyTask.getNotifyUrl()) || "暂无".equals(notifyTask.getNotifyUrl())) {
                             return NotifyTaskHTTPEnumVO.SUCCESS.getCode();
                         }
+                        // 调 GroupBuyNotifyService 发 HTTP POST
                         return groupBuyNotifyService.groupBuyNotify(notifyTask.getNotifyUrl(), notifyTask.getParameterJson());
                     }
 
+
+                    // ═══ 情况 B：MQ 消息 ═══
                     // 回调方式 MQ
                     if (NotifyTypeEnumVO.MQ.getCode().equals(notifyTask.getNotifyType())) {
                         publisher.publish(notifyTask.getNotifyMQ(), notifyTask.getParameterJson());

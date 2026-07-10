@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置类创建商城侧线程池，订单通知、任务补偿等异步场景可以共用。
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

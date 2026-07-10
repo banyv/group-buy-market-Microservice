@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.service;
 
+
+// 代码导读：这个接口定义拼团锁单能力，外层只关心能否占坑成功和拿到锁单结果。
 import cn.bugstack.domain.trade.model.entity.MarketPayOrderEntity;
 import cn.bugstack.domain.trade.model.entity.PayActivityEntity;
 import cn.bugstack.domain.trade.model.entity.PayDiscountEntity;

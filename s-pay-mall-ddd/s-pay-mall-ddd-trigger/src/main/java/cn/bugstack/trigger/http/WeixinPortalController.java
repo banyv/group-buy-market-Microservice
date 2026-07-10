@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 接收微信服务器回调，处理扫码登录事件并把 openid 和 ticket 关联起来。
 import cn.bugstack.domain.auth.service.ILoginService;
 import cn.bugstack.types.sdk.weixin.MessageTextEntity;
 import cn.bugstack.types.sdk.weixin.SignatureUtil;

@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.job;
 
+
+// 代码导读：这个定时任务补偿发送成团通知，防止即时通知失败后任务一直卡在表里。
 import cn.bugstack.domain.trade.service.ITradeSettlementOrderService;
 import cn.bugstack.domain.trade.service.ITradeTaskService;
 import com.alibaba.fastjson.JSON;

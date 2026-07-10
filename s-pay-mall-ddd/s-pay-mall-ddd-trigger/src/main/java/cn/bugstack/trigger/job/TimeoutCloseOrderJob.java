@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.job;
 
+
+// 代码导读：这个定时任务关闭长时间未支付订单，避免待支付订单一直占着业务状态。
 import cn.bugstack.domain.order.service.IOrderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

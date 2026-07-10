@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.service.lock.factory;
 
+
+// 代码导读：这个类属于锁单链路，负责在支付前校验活动、限制参与次数、抢占队伍坑位并落库占坑。
 import cn.bugstack.domain.trade.model.entity.GroupBuyActivityEntity;
 import cn.bugstack.domain.trade.model.entity.TradeLockRuleCommandEntity;
 import cn.bugstack.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
@@ -35,6 +37,7 @@ public class TradeLockRuleFilterFactory {
             TeamStockOccupyRuleFilter teamStockOccupyRuleFilter) {
 
         // 组装链
+        // 把 3 个 Filter 按顺序放进去
         LinkArmory<TradeLockRuleCommandEntity, DynamicContext, TradeLockRuleFilterBackEntity> linkArmory =
                 new LinkArmory<>("交易规则过滤链",
                         activityUsabilityRuleFilter,

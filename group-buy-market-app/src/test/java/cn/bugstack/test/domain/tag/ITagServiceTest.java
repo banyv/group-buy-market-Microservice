@@ -1,5 +1,7 @@
 package cn.bugstack.test.domain.tag;
 
+
+// 代码导读：这个测试类用来验证项目里的某段业务链路，重点看测试方法准备了什么数据、调用了哪个服务、最后断言什么结果。
 import cn.bugstack.domain.Tag.service.TagService;
 import cn.bugstack.infrastructure.redis.IRedisService;
 import lombok.extern.slf4j.Slf4j;

@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.listener;
 
+
+// 代码导读：这个监听器消费成团成功 MQ，把营销侧成团结果通知到支付商城继续推进订单状态。
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.ExchangeTypes;
 import org.springframework.amqp.rabbit.annotation.Exchange;

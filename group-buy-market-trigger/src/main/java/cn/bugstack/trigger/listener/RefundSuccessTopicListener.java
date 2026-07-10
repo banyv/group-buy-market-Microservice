@@ -17,6 +17,10 @@ import javax.annotation.Resource;
  * @author Fuzhengwei bugstack.cn @小傅哥
  * @description 结算完成消息监听
  * @create 2025-03-08 13:49
+ * 
+ * 第 6 层：MQ 消息消费 → 恢复 Redis 库存（链路B专用）
+第 6.1 层：RefundSuccessTopicListener —— 消费退单消息
+ * 
  */
 @Slf4j
 @Component
@@ -42,10 +46,12 @@ public class RefundSuccessTopicListener {
         log.info("接收消息（退单成功）- 恢复拼团队伍锁单量:{}", message);
         TeamRefundSuccess teamRefundSuccess = JSON.parseObject(message, TeamRefundSuccess.class);
         try {
+             // ★ 调 Service 恢复库存
             tradeRefundOrderService.restoreTeamLockStock(teamRefundSuccess);
         } catch (Exception e) {
             log.info("接收消息（退单成功）- 恢复拼团队伍锁单量失败:{}", message, e);
             // 抛异常，mq消息会重试
+             // ★ 抛异常 → Spring AMQP 会重新投递此消息
             throw new RuntimeException(e);
         }
     }

@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.listener;
 
+
+// 代码导读：这个监听器消费拼团退单成功 MQ，已支付订单会在这里继续调用支付宝退款。
 import cn.bugstack.api.dto.TeamRefundSuccessRequestDTO;
 import cn.bugstack.domain.order.service.IOrderService;
 import com.alibaba.fastjson.JSON;
@@ -34,6 +36,7 @@ public class RefundSuccessTopicListener {
             TeamRefundSuccessRequestDTO requestDTO = JSON.parseObject(message, TeamRefundSuccessRequestDTO.class);
             String type = requestDTO.getType();
             if ("paid_unformed".equals(type) || "paid_formed".equals(type)) {
+                // 只有已支付类型才需要调支付宝退款；未支付释放坑位不涉及资金退回。
                 orderService.refundPayOrder(requestDTO.getUserId(), requestDTO.getOutTradeNo());
             }
         } catch (AlipayApiException ex) {

@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.redis;
 
+
+// 代码导读：这个 Redis 组件封装常用缓存、锁、计数、BitSet 等操作，业务层不用直接面对 Redisson API。
 import org.redisson.api.*;
 
 import java.math.BigInteger;
@@ -275,6 +277,11 @@ public interface IRedisService {
 
     default int getIndexFromUserId(String userId) {
         try {
+            // 把 userId 做 MD5
+            // 得到一个很大的数字
+            // 再对 Integer.MAX_VALUE 取模
+            // 得到一个正整数下标
+
             MessageDigest md = MessageDigest.getInstance("MD5");
             byte[] hashBytes = md.digest(userId.getBytes(StandardCharsets.UTF_8));
             // 将哈希字节数组转换为正整数

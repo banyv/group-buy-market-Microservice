@@ -1,5 +1,7 @@
 package cn.bugstack.test.trigger;
 
+
+// 代码导读：这个测试类用来验证项目里的某段业务链路，重点看测试方法准备了什么数据、调用了哪个服务、最后断言什么结果。
 import cn.bugstack.api.IMarketTradeService;
 import cn.bugstack.api.dto.LockMarketPayOrderRequestDTO;
 import cn.bugstack.api.dto.LockMarketPayOrderResponseDTO;

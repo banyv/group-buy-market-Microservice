@@ -1,5 +1,7 @@
 package cn.bugstack.types.event;
 
+
+// 代码导读：这个基础事件类统一拼团侧 MQ 事件结构，方便发布和消费消息时保持格式一致。
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

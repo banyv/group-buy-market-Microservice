@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.service;
 
+
+// 代码导读：这个接口定义支付成功后的结算能力，把占坑订单推进到成交或成团通知。
 import cn.bugstack.domain.trade.model.entity.NotifyTaskEntity;
 import cn.bugstack.domain.trade.model.entity.TradePaySettlementEntity;
 import cn.bugstack.domain.trade.model.entity.TradePaySuccessEntity;

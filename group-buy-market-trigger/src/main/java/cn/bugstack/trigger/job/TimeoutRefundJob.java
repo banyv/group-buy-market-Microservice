@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.job;
 
+
+// 代码导读：这个定时任务定期扫描超时未支付的拼团订单，并走退单链路释放占用的坑位。
 import cn.bugstack.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import cn.bugstack.domain.trade.model.entity.TradeRefundCommandEntity;
 import cn.bugstack.domain.trade.service.ITradeRefundOrderService;
@@ -35,6 +37,7 @@ public class TimeoutRefundJob {
     @Scheduled(cron = "0 */1 * * * ?")
     public void exec() {
         // 分布式锁，防止多实例重复执行
+         // 分布式锁：多台机器部署时，只有一台能执行
         RLock lock = redissonClient.getLock("group_buy_market_timeout_refund_job_exec");
         try {
             // waitTime：等待获取锁的最长时间
@@ -46,8 +49,9 @@ public class TimeoutRefundJob {
             }
 
             log.info("超时退单定时任务开始执行");
-            
+
             // 查询超时未支付订单列表
+            // 查超时未支付的订单
             List<UserGroupBuyOrderDetailEntity> timeoutOrderList = tradeRefundOrderService.queryTimeoutUnpaidOrderList();
             if (timeoutOrderList == null || timeoutOrderList.isEmpty()) {
                 log.info("超时退单定时任务，未发现超时未支付订单");
@@ -55,36 +59,37 @@ public class TimeoutRefundJob {
             }
 
             log.info("超时退单定时任务，发现超时未支付订单数量：{}", timeoutOrderList.size());
-            
+
             int successCount = 0;
             int failCount = 0;
-            
+
             // 遍历处理每个超时订单
             for (UserGroupBuyOrderDetailEntity orderDetail : timeoutOrderList) {
                 try {
                     // 构建退单命令
+                    // 每个超时订单，调同一个退款方法
                     TradeRefundCommandEntity refundCommand = TradeRefundCommandEntity.builder()
                             .userId(orderDetail.getUserId())
                             .outTradeNo(orderDetail.getOutTradeNo())
                             .source(orderDetail.getSource())
                             .channel(orderDetail.getChannel())
                             .build();
-                    
+
                     // 执行退单
                     tradeRefundOrderService.refundOrder(refundCommand);
                     successCount++;
-                    
+
                     log.info("超时订单退单成功，用户ID：{}，交易单号：{}", orderDetail.getUserId(), orderDetail.getOutTradeNo());
-                    
+
                 } catch (Exception e) {
                     failCount++;
-                    log.error("超时订单退单失败，用户ID：{}，交易单号：{}，错误信息：{}", 
+                    log.error("超时订单退单失败，用户ID：{}，交易单号：{}，错误信息：{}",
                             orderDetail.getUserId(), orderDetail.getOutTradeNo(), e.getMessage(), e);
                 }
             }
-            
+
             log.info("超时退单定时任务执行完成，成功：{}，失败：{}", successCount, failCount);
-            
+
         } catch (Exception e) {
             log.error("超时退单定时任务执行异常", e);
         } finally {

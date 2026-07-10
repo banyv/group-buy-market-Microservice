@@ -1,6 +1,8 @@
 package cn.bugstack.infrastructure.dcc;
 
 
+
+// 代码导读：这个 DCC 服务把动态配置包装成业务可读的方法，底层配置变更由扳手组件刷新。
 import cn.bugstack.types.common.Constants;
 import cn.bugstack.wrench.dynamic.config.center.types.annotations.DCCValue;
 import lombok.Data;

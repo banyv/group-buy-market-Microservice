@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置类创建 RedissonClient 和 DCC Topic，分布式锁、库存和动态配置都靠它。
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import io.netty.buffer.ByteBuf;
@@ -37,8 +39,9 @@ public class RedisClientConfig {
     public RedissonClient redissonClient(ConfigurableApplicationContext applicationContext, RedisClientConfigProperties properties) {
         Config config = new Config();
         // 根据需要可以设定编解码器；https://github.com/redisson/redisson/wiki/4.-%E6%95%B0%E6%8D%AE%E5%BA%8F%E5%88%97%E5%8C%96
+       // 设置序列化方式：用 Jackson 把 Java 对象转成 JSON 存到 Redis
         config.setCodec(JsonJacksonCodec.INSTANCE);
-
+      // 单机模式连接 Redis
         config.useSingleServer()
                 .setAddress("redis://" + properties.getHost() + ":" + properties.getPort())
 //                .setPassword(properties.getPassword())

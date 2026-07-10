@@ -1,5 +1,7 @@
 package cn.bugstack.domain.order.service;
 
+
+// 代码导读：这个订单服务承接商城下单、支付、查询、退单退款等核心业务流程。
 import cn.bugstack.domain.order.adapter.port.IProductPort;
 import cn.bugstack.domain.order.adapter.repository.IOrderRepository;
 import cn.bugstack.domain.order.model.aggregate.CreateOrderAggregate;
@@ -30,11 +32,13 @@ public abstract class AbstractOrderService implements IOrderService {
 
     @Override
     public PayOrderEntity createOrder(ShopCartEntity shopCartEntity) throws Exception {
+        // 先查是否已有同类型未支付订单，避免用户重复点击时反复创建新订单。
         OrderEntity unpaidOrderEntity = repository.queryUnPayOrder(shopCartEntity);
 
         if (null != unpaidOrderEntity && OrderStatusVO.PAY_WAIT.equals(unpaidOrderEntity.getOrderStatusVO())) {
             log.info("create order found existing PAY_WAIT order userId:{} productId:{} orderId:{}", shopCartEntity.getUserId(), shopCartEntity.getProductId(), unpaidOrderEntity.getOrderId());
             PayOrderEntity payOrderEntity = recreatePayOrder(shopCartEntity, unpaidOrderEntity);
+            // 已有待支付订单不能直接复用旧 payUrl，这里重新向支付宝生成表单，避免旧签名或旧时间戳失效。
             return PayOrderEntity.builder()
                     .orderId(payOrderEntity.getOrderId())
                     .payUrl(payOrderEntity.getPayUrl())

@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.listener;
 
+
+// 代码导读：这个监听器消费支付成功消息，用于异步触发后续订单状态流转或通知。
 import cn.bugstack.domain.goods.service.IGoodsService;
 import cn.bugstack.domain.order.adapter.event.PaySuccessMessageEvent;
 import com.alibaba.fastjson.JSON;

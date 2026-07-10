@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.event;
 
+
+// 代码导读：这个事件发布器负责把业务消息发到 MQ，让后续流程异步解耦处理。
 import cn.bugstack.types.event.BaseEvent;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +15,9 @@ import org.springframework.stereotype.Component;
  * @author Fuzhengwei bugstack.cn @小傅哥
  * @description 消息发送
  * @create 2024-03-30 12:40
+ *
+ *
+ * 路B：MQ 消息 —— EventPublisher → RabbitMQ
  */
 @Slf4j
 @Component

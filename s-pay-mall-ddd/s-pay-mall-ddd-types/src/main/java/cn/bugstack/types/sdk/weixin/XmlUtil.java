@@ -1,5 +1,7 @@
 package cn.bugstack.types.sdk.weixin;
 
+
+// 代码导读：这个微信 SDK 工具类负责微信消息签名、XML 解析或消息体封装，让登录回调处理更简单。
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.core.util.QuickWriter;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;

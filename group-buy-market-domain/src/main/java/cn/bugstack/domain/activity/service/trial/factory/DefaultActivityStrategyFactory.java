@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service.trial.factory;
 
+
+// 代码导读：这个工厂负责装配首页试算策略树，把开关、人群、活动、价格计算节点串起来。
 import cn.bugstack.domain.activity.model.entity.MarketProductEntity;
 import cn.bugstack.domain.activity.model.entity.TrialBalanceEntity;
 import cn.bugstack.domain.activity.model.valobj.GroupBuyActivityDiscountVO;
@@ -27,11 +29,15 @@ public class DefaultActivityStrategyFactory {
     public DefaultActivityStrategyFactory(RootNode rootNode) {
         this.rootNode = rootNode;
     }
-
+    // 外部只能通过这个方法拿到策略树的入口
     public StrategyHandler<MarketProductEntity, DynamicContext, TrialBalanceEntity> strategyHandler() {
+        // 返回根节点，策略树从这里开始往后流转。
         return rootNode;
     }
 
+
+    // ★ 这是策略树的"共享背包"——DynamicContext
+    // 工厂自己定义内部类，所有节点共用同一个对象
     @Data
     @Builder
     @AllArgsConstructor

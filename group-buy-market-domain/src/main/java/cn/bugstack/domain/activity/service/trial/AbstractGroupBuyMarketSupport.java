@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service.trial;
 
+
+// 代码导读：这个抽象类提供首页试算策略树的公共支撑，负责承接仓储、缓存和线程池等依赖。
 import cn.bugstack.domain.activity.adapter.repository.IActivityRepository;
 import cn.bugstack.domain.activity.service.trial.factory.DefaultActivityStrategyFactory;
 import cn.bugstack.wrench.design.framework.tree.AbstractMultiThreadStrategyRouter;

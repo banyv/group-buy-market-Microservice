@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.dao.po;
 
+
+// 代码导读：这个 PO 对应数据库表结构，主要给 MyBatis 做字段映射，不承载复杂业务判断。
 import cn.bugstack.infrastructure.dao.po.base.Page;
 import lombok.*;
 

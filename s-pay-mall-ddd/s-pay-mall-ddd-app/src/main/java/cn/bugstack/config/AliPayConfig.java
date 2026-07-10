@@ -1,6 +1,8 @@
 package cn.bugstack.config;
 
 
+
+// 代码导读：这个配置类创建支付宝客户端，把沙箱网关、应用密钥和公钥装配成可调用对象。
 import com.alipay.api.AlipayClient;
 import com.alipay.api.DefaultAlipayClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

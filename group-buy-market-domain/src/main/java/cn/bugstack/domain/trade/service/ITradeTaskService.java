@@ -1,12 +1,14 @@
 package cn.bugstack.domain.trade.service;
 
+
+// 代码导读：这个接口定义通知任务补偿能力，用于定时重发 HTTP/MQ 回调。
 import cn.bugstack.domain.trade.model.entity.NotifyTaskEntity;
 
 import java.util.Map;
 
 /**
  * 交易任务（MT/HTTP）服务接口
- * 
+ *
  * @author xiaofuge bugstack.cn @小傅哥
  * 2025/7/12 21:15
  */

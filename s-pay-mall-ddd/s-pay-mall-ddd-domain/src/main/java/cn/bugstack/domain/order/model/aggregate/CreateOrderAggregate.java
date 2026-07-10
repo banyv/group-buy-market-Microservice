@@ -1,6 +1,8 @@
 package cn.bugstack.domain.order.model.aggregate;
 
 
+
+// 代码导读：这个聚合对象把一次业务操作需要的多个实体打包在一起，方便领域服务和仓储层整体处理。
 import cn.bugstack.domain.order.model.entity.OrderEntity;
 import cn.bugstack.domain.order.model.entity.ProductEntity;
 import cn.bugstack.domain.order.model.valobj.OrderStatusVO;

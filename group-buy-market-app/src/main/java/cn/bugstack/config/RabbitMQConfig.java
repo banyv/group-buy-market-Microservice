@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置类声明拼团通知相关的交换机、队列和绑定，按需开启 MQ 拓扑装配。
 import org.springframework.amqp.core.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

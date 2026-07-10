@@ -1,5 +1,7 @@
 package cn.bugstack.types.exception;
 
+
+// 代码导读：这个业务异常用于把明确的错误码和错误信息抛到上层，方便 Controller 统一返回。
 import cn.bugstack.types.enums.ResponseCode;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

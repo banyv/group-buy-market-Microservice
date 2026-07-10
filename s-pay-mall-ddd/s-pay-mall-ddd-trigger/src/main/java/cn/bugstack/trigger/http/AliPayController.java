@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 是商城支付入口，负责下单、支付宝回调、订单列表和退单退款接口。
 import cn.bugstack.api.IPayService;
 import cn.bugstack.api.dto.CreatePayRequestDTO;
 import cn.bugstack.api.dto.NotifyRequestDTO;
@@ -73,6 +75,7 @@ public class AliPayController implements IPayService {
             String teamId = createPayRequestDTO.getTeamId();
             Integer marketType = createPayRequestDTO.getMarketType();
 
+            // Controller 不自己算价格，统一把购物车参数交给领域层重新试算和创建支付单。
             PayOrderEntity payOrderEntity = orderService.createOrder(ShopCartEntity.builder()
                     .userId(userId)
                     .productId(productId)
@@ -175,6 +178,7 @@ public class AliPayController implements IPayService {
             Long lastId = requestDTO.getLastId();
             Integer pageSize = requestDTO.getPageSize();
 
+            // 多查一条用于判断 hasMore，返回给前端时再裁掉多出来的那条。
             List<OrderEntity> orderList = orderService.queryUserOrderList(userId, lastId, pageSize + 1);
 
             boolean hasMore = orderList.size() > pageSize;
@@ -232,6 +236,7 @@ public class AliPayController implements IPayService {
             String userId = requestDTO.getUserId();
             String orderId = requestDTO.getOrderId();
 
+            // 退单入口只负责发起逆向流程，真实支付宝退款会等拼团退单 MQ 回来后再处理。
             boolean success = orderService.refundMarketOrder(userId, orderId);
 
             RefundOrderResponseDTO responseDTO = new RefundOrderResponseDTO();

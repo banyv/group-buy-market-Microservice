@@ -1,6 +1,8 @@
 package cn.bugstack.trigger.http;
 
 
+
+// 代码导读：这个测试 Controller 提供本地联调用的小入口，方便模拟外部服务调用当前拼团接口。
 import cn.bugstack.api.dto.NotifyRequestDTO;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;

@@ -1,5 +1,7 @@
 package cn.bugstack.types.sdk.weixin;
 
+
+// 代码导读：这个微信 SDK 工具类负责微信消息签名、XML 解析或消息体封装，让登录回调处理更简单。
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 

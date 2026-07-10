@@ -1,5 +1,7 @@
 package cn.bugstack.domain.goods.service;
 
+
+// 代码导读：这个商品服务负责查询商品信息，为下单和页面展示提供商品数据。
 import cn.bugstack.domain.goods.adapter.repository.IGoodsRepository;
 import org.springframework.stereotype.Service;
 

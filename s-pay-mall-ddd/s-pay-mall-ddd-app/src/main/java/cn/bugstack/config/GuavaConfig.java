@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置类创建本地缓存，登录票据和短期状态可以先放在内存里快速校验。
 import cn.bugstack.trigger.listener.OrderPaySuccessListener;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -33,5 +35,3 @@ public class GuavaConfig {
     }
 
 }
-
-

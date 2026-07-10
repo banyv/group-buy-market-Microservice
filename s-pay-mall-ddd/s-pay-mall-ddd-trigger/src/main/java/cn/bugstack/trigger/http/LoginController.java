@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 提供微信登录二维码和轮询登录接口，也支持浏览器指纹 sceneStr 校验。
 import cn.bugstack.api.IAuthService;
 import cn.bugstack.api.response.Response;
 import cn.bugstack.domain.auth.service.ILoginService;

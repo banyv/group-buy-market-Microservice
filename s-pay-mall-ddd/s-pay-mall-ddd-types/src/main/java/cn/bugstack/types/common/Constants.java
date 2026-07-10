@@ -1,5 +1,7 @@
 package cn.bugstack.types.common;
 
+
+// 代码导读：这个常量类集中放通用分隔符、缓存 key 或固定值，避免重复硬编码。
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

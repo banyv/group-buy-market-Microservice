@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置类创建 Retrofit 客户端，让商城能用接口方式调用拼团服务和微信服务。
 import cn.bugstack.infrastructure.gateway.IGroupBuyMarketService;
 import cn.bugstack.infrastructure.gateway.IWeixinApiService;
 import lombok.extern.slf4j.Slf4j;

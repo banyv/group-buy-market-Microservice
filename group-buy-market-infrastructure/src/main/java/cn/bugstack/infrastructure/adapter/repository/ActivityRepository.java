@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.repository;
 
+
+// 代码导读：这个仓储实现把领域对象转换成数据库/缓存操作，是领域层和基础设施之间的适配器。
 import cn.bugstack.domain.activity.adapter.repository.IActivityRepository;
 import cn.bugstack.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import cn.bugstack.domain.activity.model.valobj.*;
@@ -39,15 +41,18 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
     @Resource
     private IGroupBuyOrderListDao groupBuyOrderListDao;
 
+
+ // ===== 查活动 + 折扣（带缓存） =====
     @Override
     public GroupBuyActivityDiscountVO queryGroupBuyActivityDiscountVO(Long activityId) {
+       // 优先从缓存取（继承自 AbstractRepository 的模板方法）
         // 优先从缓存获取&写缓存，注意如果实现了后台配置，在更新时要更库，删缓存。
         GroupBuyActivity groupBuyActivityRes = getFromCacheOrDb(GroupBuyActivity.cacheRedisKey(activityId),
                 () -> groupBuyActivityDao.queryValidGroupBuyActivityId(activityId));
         if (null == groupBuyActivityRes) return null;
 
         String discountId = groupBuyActivityRes.getDiscountId();
-
+        // 同样缓存 + 降级查折扣
         // 优先从缓存获取&写缓存
         GroupBuyDiscount groupBuyDiscountRes = getFromCacheOrDb(GroupBuyDiscount.cacheRedisKey(discountId),
                 () -> groupBuyDiscountDao.queryGroupBuyActivityDiscountByDiscountId(discountId));
@@ -61,7 +66,7 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                 .marketExpr(groupBuyDiscountRes.getMarketExpr())
                 .tagId(groupBuyDiscountRes.getTagId())
                 .build();
-
+ // PO → VO 转换
         return GroupBuyActivityDiscountVO.builder()
                 .activityId(groupBuyActivityRes.getActivityId())
                 .activityName(groupBuyActivityRes.getActivityName())
@@ -78,6 +83,8 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                 .build();
     }
 
+
+ // ===== 查商品 =====
     @Override
     public SkuVO querySkuByGoodsId(String goodsId) {
         Sku sku = skuDao.querySkuByGoodsId(goodsId);
@@ -89,6 +96,9 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                 .build();
     }
 
+
+
+// ===== 渠道商品 → 活动映射 =====
     @Override
     public SCSkuActivityVO querySCSkuActivityBySCGoodsId(String source, String channel, String goodsId) {
         SCSkuActivity scSkuActivityReq = new SCSkuActivity();
@@ -99,6 +109,7 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
         SCSkuActivity scSkuActivity = skuActivityDao.querySCSkuActivityBySCGoodsId(scSkuActivityReq);
         if (null == scSkuActivity) return null;
 
+// PO → VO
         return SCSkuActivityVO.builder()
                 .source(scSkuActivity.getSource())
                 .chanel(scSkuActivity.getChannel())
@@ -107,6 +118,8 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                 .build();
     }
 
+
+ // ===== 人群标签判断（Redis BitSet） =====
     @Override
     public boolean isTagCrowdRange(String tagId, String userId) {
         RBitSet bitSet = redisService.getBitSet(tagId);

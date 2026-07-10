@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 提供首页营销试算接口，把商品、活动、人群标签结果组装给前端展示。
 import cn.bugstack.api.IMarketIndexService;
 import cn.bugstack.api.dto.GoodsMarketRequestDTO;
 import cn.bugstack.api.dto.GoodsMarketResponseDTO;
@@ -50,8 +52,11 @@ public class MarketIndexController implements IMarketIndexService {
                         .build();
             }
 
-            // 1. 营销优惠试算
+             // 1. 营销优惠试算
+            // ===== 第二步：试算价格（核心） =====
+           // DTO → Entity：把前端传来的 DTO 转成领域 Entity
             TrialBalanceEntity trialBalanceEntity = indexGroupBuyMarketService.indexMarketTrial(MarketProductEntity.builder()
+                   // ===== 第一步：参数校验 =====
                     .userId(requestDTO.getUserId())
                     .source(requestDTO.getSource())
                     .channel(requestDTO.getChannel())
@@ -60,12 +65,14 @@ public class MarketIndexController implements IMarketIndexService {
 
 
             GroupBuyActivityDiscountVO groupBuyActivityDiscountVO = trialBalanceEntity.getGroupBuyActivityDiscountVO();
+            // ===== 第三步：查队伍列表 =====
             Long activityId = groupBuyActivityDiscountVO.getActivityId();
 
             // 2. 查询拼团组队
             List<UserGroupBuyOrderDetailEntity> userGroupBuyOrderDetailEntities = indexGroupBuyMarketService.queryInProgressUserGroupBuyOrderDetailList(activityId, requestDTO.getUserId(), 1, 2);
 
             // 3. 统计拼团数据
+            // ===== 第四步：查活动统计 =====
             TeamStatisticVO teamStatisticVO = indexGroupBuyMarketService.queryTeamStatisticByActivityId(activityId);
 
             GoodsMarketResponseDTO.Goods goods = GoodsMarketResponseDTO.Goods.builder()
@@ -100,6 +107,8 @@ public class MarketIndexController implements IMarketIndexService {
                     .allTeamUserCount(teamStatisticVO.getAllTeamUserCount())
                     .build();
 
+
+                // ===== 第五步：Entity → DTO，组装响应 =====
             Response<GoodsMarketResponseDTO> response = Response.<GoodsMarketResponseDTO>builder()
                     .code(ResponseCode.SUCCESS.getCode())
                     .info(ResponseCode.SUCCESS.getInfo())

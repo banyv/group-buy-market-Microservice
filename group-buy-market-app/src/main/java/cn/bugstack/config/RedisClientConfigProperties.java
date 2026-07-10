@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置属性类承接 yml 里的 Redisson 参数，包括地址、密码和连接池配置。
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

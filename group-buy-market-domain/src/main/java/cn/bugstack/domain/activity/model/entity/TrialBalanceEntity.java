@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.model.entity;
 
+
+// 代码导读：这个实体对象表达领域里的业务概念，字段含义比普通 DTO 更贴近业务规则。
 import cn.bugstack.domain.activity.model.valobj.GroupBuyActivityDiscountVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

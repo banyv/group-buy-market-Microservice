@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.service.settlement.filter;
 
+
+// 代码导读：这个类属于结算链路，负责在支付成功后把占坑订单推进为成交，并在成团时触发通知。
 import cn.bugstack.domain.trade.model.entity.GroupBuyTeamEntity;
 import cn.bugstack.domain.trade.model.entity.TradeSettlementRuleCommandEntity;
 import cn.bugstack.domain.trade.model.entity.TradeSettlementRuleFilterBackEntity;

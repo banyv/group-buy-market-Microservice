@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 提供动态配置开关的操作入口，通过 Redis Topic 把配置变更广播到各实例。
 import cn.bugstack.api.IDCCService;
 import cn.bugstack.api.response.Response;
 import cn.bugstack.types.enums.ResponseCode;

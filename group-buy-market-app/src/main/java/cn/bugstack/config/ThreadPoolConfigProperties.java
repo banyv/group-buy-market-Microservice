@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置属性类承接 yml 里的线程池参数，让线程数、队列和拒绝策略不用写死。
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

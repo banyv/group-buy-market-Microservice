@@ -1,5 +1,7 @@
 package cn.bugstack.domain.order.service;
 
+
+// 代码导读：这个订单服务承接商城下单、支付、查询、退单退款等核心业务流程。
 import cn.bugstack.domain.order.adapter.port.IProductPort;
 import cn.bugstack.domain.order.adapter.repository.IOrderRepository;
 import cn.bugstack.domain.order.model.aggregate.CreateOrderAggregate;
@@ -42,6 +44,7 @@ public class OrderService extends AbstractOrderService {
 
     @Override
     protected void doSaveOrder(CreateOrderAggregate orderAggregate) {
+        // 本地订单保存的是支付商城自己的订单视图，后续支付回调、列表查询、退款都靠它推进状态。
         repository.doSaveOrder(orderAggregate);
     }
 
@@ -172,6 +175,7 @@ public class OrderService extends AbstractOrderService {
             return false;
         }
 
+        // 收到拼团退单成功 MQ 后，支付商城再调用支付宝退款，成功后才把本地订单最终关掉。
         AlipayTradeRefundRequest request = new AlipayTradeRefundRequest();
         AlipayTradeRefundModel refundModel = new AlipayTradeRefundModel();
         refundModel.setOutTradeNo(orderEntity.getOrderId());

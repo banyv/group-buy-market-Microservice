@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.http;
 
+
+// 代码导读：这个 Controller 是拼团交易入口，负责锁单、结算和退单这三条核心交易链路的 DTO 翻译。
 import cn.bugstack.api.IMarketTradeService;
 import cn.bugstack.api.dto.*;
 import cn.bugstack.api.response.Response;
@@ -51,12 +53,22 @@ public class MarketTradeController implements IMarketTradeService {
 
     /**
      * 拼团营销锁单
+     *
+        这一层干了什么：
+
+        JSON → LockMarketPayOrderRequestDTO
+        参数校验、幂等检查、满员拦截、重新试算、人群检查
+        DTO → 三个 Entity（UserEntity、PayActivityEntity、PayDiscountEntity）
+        调领域服务
+        返回值 Entity → LockMarketPayOrderResponseDTO → JSON 返回
+
+
      */
     @RequestMapping(value = "lock_market_pay_order", method = RequestMethod.POST)
     @Override
     public Response<LockMarketPayOrderResponseDTO> lockMarketPayOrder(@RequestBody LockMarketPayOrderRequestDTO requestDTO) {
         try {
-            // 参数
+            //  ===== 第一步：参数校验 =====
             String userId = requestDTO.getUserId();
             String source = requestDTO.getSource();
             String channel = requestDTO.getChannel();
@@ -72,6 +84,7 @@ public class MarketTradeController implements IMarketTradeService {
                 return Response.<LockMarketPayOrderResponseDTO>builder()
                         .code(ResponseCode.ILLEGAL_PARAMETER.getCode())
                         .info(ResponseCode.ILLEGAL_PARAMETER.getInfo())
+                        // 非法参数，直接返回，不走后续
                         .build();
             }
 
@@ -86,6 +99,8 @@ public class MarketTradeController implements IMarketTradeService {
                         .tradeOrderStatus(marketPayOrderEntity.getTradeOrderStatusEnumVO().getCode())
                         .build();
 
+
+                // 这笔外部单号已经锁过了，直接返回已有结果
                 log.info("交易锁单记录(存在):{} marketPayOrderEntity:{}", userId, JSON.toJSONString(marketPayOrderEntity));
                 return Response.<LockMarketPayOrderResponseDTO>builder()
                         .code(ResponseCode.SUCCESS.getCode())
@@ -94,6 +109,7 @@ public class MarketTradeController implements IMarketTradeService {
                         .build();
             }
 
+             // ===== 第三步：队伍满员快速拦截 =====
             // 判断拼团锁单是否完成了目标
             if (StringUtils.isNotBlank(teamId)) {
                 GroupBuyProgressVO groupBuyProgressVO = tradeOrderService.queryGroupBuyProgress(teamId);
@@ -106,7 +122,9 @@ public class MarketTradeController implements IMarketTradeService {
                 }
             }
 
-            // 营销优惠试算
+                // ===== 第四步：重新试算（不信前端价格） =====
+                // DTO → Entity 转换：把 DTO 拆开，组装成领域 Entity
+                 // 营销优惠试算
             TrialBalanceEntity trialBalanceEntity = indexGroupBuyMarketService.indexMarketTrial(MarketProductEntity.builder()
                     .userId(userId)
                     .source(source)
@@ -115,7 +133,7 @@ public class MarketTradeController implements IMarketTradeService {
                     .activityId(activityId)
                     .build());
 
-            // 人群限定
+            // ===== 第五步：人群资格检查 =====
             if (!trialBalanceEntity.getIsVisible() || !trialBalanceEntity.getIsEnable()) {
                 return Response.<LockMarketPayOrderResponseDTO>builder()
                         .code(ResponseCode.E0007.getCode())
@@ -125,6 +143,8 @@ public class MarketTradeController implements IMarketTradeService {
 
             GroupBuyActivityDiscountVO groupBuyActivityDiscountVO = trialBalanceEntity.getGroupBuyActivityDiscountVO();
 
+                // ===== 第六步：组装 Entity，调领域服务 =====
+                // DTO → 三个 Entity 的转换
             // 营销优惠锁单
             marketPayOrderEntity = tradeOrderService.lockMarketPayOrder(
                     UserEntity.builder().userId(userId).build(),
@@ -158,6 +178,7 @@ public class MarketTradeController implements IMarketTradeService {
             log.info("交易锁单记录(新):{} marketPayOrderEntity:{}", userId, JSON.toJSONString(marketPayOrderEntity));
 
             // 返回结果
+            // ===== 第七步：Entity → DTO，返回给前端 =====
             return Response.<LockMarketPayOrderResponseDTO>builder()
                     .code(ResponseCode.SUCCESS.getCode())
                     .info(ResponseCode.SUCCESS.getInfo())
@@ -199,6 +220,7 @@ public class MarketTradeController implements IMarketTradeService {
             }
 
             // 1. 结算服务
+                // 2. DTO → Entity：组装 TradePaySuccessEntity
             TradePaySettlementEntity tradePaySettlementEntity = tradeSettlementOrderService.settlementMarketPayOrder(TradePaySuccessEntity.builder()
                     .source(requestDTO.getSource())
                     .channel(requestDTO.getChannel())
@@ -207,6 +229,8 @@ public class MarketTradeController implements IMarketTradeService {
                     .outTradeTime(requestDTO.getOutTradeTime())
                     .build());
 
+
+                // 3. Entity → DTO：组装响应
             SettlementMarketPayOrderResponseDTO responseDTO = SettlementMarketPayOrderResponseDTO.builder()
                     .userId(tradePaySettlementEntity.getUserId())
                     .teamId(tradePaySettlementEntity.getTeamId())
@@ -244,7 +268,7 @@ public class MarketTradeController implements IMarketTradeService {
     public Response<RefundMarketPayOrderResponseDTO> refundMarketPayOrder(@RequestBody RefundMarketPayOrderRequestDTO requestDTO) {
         try {
             log.info("营销拼团退单开始:{} outTradeNo:{}", requestDTO.getUserId(), requestDTO.getOutTradeNo());
-
+                // 参数校验
             if (StringUtils.isBlank(requestDTO.getUserId()) || StringUtils.isBlank(requestDTO.getOutTradeNo()) || StringUtils.isBlank(requestDTO.getSource()) || StringUtils.isBlank(requestDTO.getChannel())) {
                 return Response.<RefundMarketPayOrderResponseDTO>builder()
                         .code(ResponseCode.ILLEGAL_PARAMETER.getCode())
@@ -252,7 +276,25 @@ public class MarketTradeController implements IMarketTradeService {
                         .build();
             }
 
+
+        // DTO → 退单命令 Entity
+        // Entity → 响应 DTO
+        //为什么要这么互转
+        //       "DTO 是接口层和外部约定的'合同'，
+        //       Entity 是领域层内部的'业务语言'。
+        //       Controller 在这两层之间做翻译——
+        //       请求进来时把 DTO 拆成 Entity 传给 Service，
+        //       Service 处理完返回 Entity，
+        //       Controller 再把 Entity 装成 DTO 还给调用方。
+        //       这个翻译的价值在于：
+        //       以后接口要加字段、改格式，
+        //       只动 DTO 不动 Entity；
+        //       数据库表结构变了、业务规则改了，
+        //       只动 Entity 不动 DTO；两边解耦，互不影响。"
+
             // 1. 退单服务
+            // DTO → 退单命令 Entity
+            //接着把 DTO 转成领域命令对象 TradeRefundCommandEntity
             TradeRefundBehaviorEntity tradeRefundBehaviorEntity = tradeRefundOrderService.refundOrder(TradeRefundCommandEntity.builder()
                     .userId(requestDTO.getUserId())
                     .outTradeNo(requestDTO.getOutTradeNo())
@@ -260,6 +302,7 @@ public class MarketTradeController implements IMarketTradeService {
                     .channel(requestDTO.getChannel())
                     .build());
 
+                // Entity → 响应 DTO
             RefundMarketPayOrderResponseDTO responseDTO = RefundMarketPayOrderResponseDTO.builder()
                     .userId(tradeRefundBehaviorEntity.getUserId())
                     .orderId(tradeRefundBehaviorEntity.getOrderId())

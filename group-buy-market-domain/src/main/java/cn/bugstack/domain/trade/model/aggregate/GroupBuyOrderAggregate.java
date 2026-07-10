@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.model.aggregate;
 
+
+// 代码导读：这个聚合对象把一次业务操作需要的多个实体打包在一起，方便领域服务和仓储层整体处理。
 import cn.bugstack.domain.trade.model.entity.PayActivityEntity;
 import cn.bugstack.domain.trade.model.entity.PayDiscountEntity;
 import cn.bugstack.domain.trade.model.entity.UserEntity;
@@ -11,9 +13,10 @@ import lombok.NoArgsConstructor;
 import java.util.Date;
 
 /**
- * @author Fuzhengwei bugstack.cn @小傅哥
+ * @author
  * @description 拼团订单聚合对象；聚合可以理解用各个四肢、身体、头等组装出来一个人
- * @create 2025-01-11 10:07
+ *
+ * 锁单聚合——打包要落库的锁单数据
  */
 @Data
 @Builder

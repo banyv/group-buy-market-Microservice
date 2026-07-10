@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.port;
 
+
+// 代码导读：这个端口实现负责真正调用外部系统或中间件，把领域层的意图落到 HTTP、MQ、Redis 等技术细节上。
 import cn.bugstack.domain.auth.adapter.port.ILoginPort;
 import cn.bugstack.infrastructure.gateway.IWeixinApiService;
 import cn.bugstack.infrastructure.gateway.dto.WeixinQrCodeRequestDTO;
@@ -35,6 +37,7 @@ public class LoginPort implements ILoginPort {
 
     @Override
     public String createQrCodeTicket() throws IOException {
+        // 兼容老流程：前端没传浏览器指纹时，后端自己生成一个唯一场景值。
         String sceneStr = IdUtil.getSnowflake().nextIdStr();
         return createQrCodeTicket(sceneStr);
     }
@@ -57,6 +60,7 @@ public class LoginPort implements ILoginPort {
                 .action_name(WeixinQrCodeRequestDTO.ActionNameTypeVO.QR_STR_SCENE.getCode())
                 .action_info(WeixinQrCodeRequestDTO.ActionInfo.builder()
                         .scene(WeixinQrCodeRequestDTO.ActionInfo.Scene.builder()
+                                // 微信二维码场景值使用浏览器指纹或后端生成 ID，扫码回调时能带回同一个标识。
                                 .scene_str(sceneStr)
                                 .build())
                         .build())

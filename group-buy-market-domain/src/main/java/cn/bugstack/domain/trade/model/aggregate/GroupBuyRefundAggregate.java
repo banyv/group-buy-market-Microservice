@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.model.aggregate;
 
+
+// 代码导读：这个聚合对象把一次业务操作需要的多个实体打包在一起，方便领域服务和仓储层整体处理。
 import cn.bugstack.domain.trade.model.entity.TradeRefundOrderEntity;
 import cn.bugstack.domain.trade.model.valobj.GroupBuyProgressVO;
 import cn.bugstack.types.enums.GroupBuyOrderEnumVO;
@@ -9,7 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 拼团退单聚合
+ * 拼退款聚合——打包退款时需要的数据
  *
  * @author xiaofuge bugstack.cn @小傅哥
  * 2025/7/11 19:30

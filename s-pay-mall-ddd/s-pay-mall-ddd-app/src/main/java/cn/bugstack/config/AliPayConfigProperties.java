@@ -1,6 +1,8 @@
 package cn.bugstack.config;
 
 
+
+// 代码导读：这个配置属性类承接 yml 里的支付宝参数，避免支付密钥和网关地址写死在代码里。
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service.trial.node;
 
+
+// 代码导读：这个节点属于首页试算策略树，负责试算链路中的一关，通过上下文把结果传给下一个节点。
 import cn.bugstack.domain.activity.model.entity.MarketProductEntity;
 import cn.bugstack.domain.activity.model.entity.TrialBalanceEntity;
 import cn.bugstack.domain.activity.service.trial.AbstractGroupBuyMarketSupport;

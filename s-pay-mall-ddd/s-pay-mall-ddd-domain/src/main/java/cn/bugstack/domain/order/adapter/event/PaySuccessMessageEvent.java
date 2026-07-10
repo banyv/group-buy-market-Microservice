@@ -1,5 +1,7 @@
 package cn.bugstack.domain.order.adapter.event;
 
+
+// 代码导读：这个事件对象描述支付成功消息，后续通过 MQ 通知其他模块继续处理订单。
 import cn.bugstack.types.event.BaseEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

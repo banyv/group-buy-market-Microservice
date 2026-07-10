@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service.trial.thread;
 
+
+// 代码导读：这个异步任务负责查询商品 SKU 信息，让首页试算能和活动信息并行加载。
 import cn.bugstack.domain.activity.adapter.repository.IActivityRepository;
 import cn.bugstack.domain.activity.model.valobj.SkuVO;
 

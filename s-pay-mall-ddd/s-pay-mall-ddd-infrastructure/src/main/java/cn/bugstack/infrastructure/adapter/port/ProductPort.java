@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.port;
 
+
+// 代码导读：这个端口实现负责真正调用外部系统或中间件，把领域层的意图落到 HTTP、MQ、Redis 等技术细节上。
 import cn.bugstack.domain.order.adapter.port.IProductPort;
 import cn.bugstack.domain.order.model.entity.MarketPayDiscountEntity;
 import cn.bugstack.domain.order.model.entity.ProductEntity;
@@ -64,6 +66,7 @@ public class ProductPort implements IProductPort {
 
         try {
             // 营销锁单
+            // 下单时先请求拼团服务锁定队伍坑位，返回的 payPrice 才是拼团真实支付金额。
             Call<Response<LockMarketPayOrderResponseDTO>> call = groupBuyMarketService.lockMarketPayOrder(requestDTO);
 
             // 获取结果
@@ -108,6 +111,7 @@ public class ProductPort implements IProductPort {
         requestDTO.setOutTradeTime(orderTime);
 
         try {
+            // 支付成功后通知拼团服务结算，把原来的占坑记录推进成已支付成交。
             Call<Response<SettlementMarketPayOrderResponseDTO>> call = groupBuyMarketService.settlementMarketPayOrder(requestDTO);
 
             // 获取结果
@@ -134,6 +138,7 @@ public class ProductPort implements IProductPort {
         requestDTO.setOutTradeNo(orderId);
 
         try {
+            // 用户退单时先让拼团服务回滚团队状态，再由支付商城等待 MQ 触发真实退款。
             Call<Response<RefundMarketPayOrderResponseDTO>> call = groupBuyMarketService.refundMarketPayOrder(requestDTO);
 
             Response<RefundMarketPayOrderResponseDTO> response = call.execute().body();

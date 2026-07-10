@@ -1,5 +1,7 @@
 package cn.bugstack.domain.order.service;
 
+
+// 代码导读：这个订单服务承接商城下单、支付、查询、退单退款等核心业务流程。
 import cn.bugstack.domain.order.model.entity.OrderEntity;
 import cn.bugstack.domain.order.model.entity.PayOrderEntity;
 import cn.bugstack.domain.order.model.entity.ShopCartEntity;

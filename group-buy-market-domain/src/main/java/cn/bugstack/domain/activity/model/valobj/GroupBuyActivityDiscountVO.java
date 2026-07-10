@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.model.valobj;
 
+
+// 代码导读：这个值对象用于表达状态、类型或不可拆分的业务值，让代码少用魔法字符串和裸数字。
 import cn.bugstack.types.common.Constants;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -85,6 +87,13 @@ public class GroupBuyActivityDiscountVO {
     /**
      * 可见限制
      * 只要存在这样一个值，那么首次获得的默认值就是 false
+     * 
+     * 它们根据 tagScope 判断默认值。
+        你可以把 tagScope 理解成：
+        这个人群标签限制的是可见性，还是参与性 
+
+        限制可见：不在人群里就看不到
+        限制参与：不在人群里能看到，但不能点
      */
     public boolean isVisible() {
         if(StringUtils.isBlank(this.tagScope)) return TagScopeEnumVO.VISIBLE.getAllow();
@@ -98,6 +107,8 @@ public class GroupBuyActivityDiscountVO {
     /**
      * 参与限制
      * 只要存在这样一个值，那么首次获得的默认值就是 false
+     * 
+     *
      */
     public boolean isEnable() {
         if(StringUtils.isBlank(this.tagScope)) return TagScopeEnumVO.VISIBLE.getAllow();

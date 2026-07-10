@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.repository;
 
+
+// 代码导读：这个仓储实现把领域对象转换成数据库/缓存操作，是领域层和基础设施之间的适配器。
 import cn.bugstack.domain.goods.adapter.repository.IGoodsRepository;
 import cn.bugstack.infrastructure.dao.IOrderDao;
 import org.springframework.stereotype.Repository;

@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.gateway.response;
 
+
+// 代码导读：这个网关类负责调用外部 HTTP/RPC 服务，把远程接口细节封装在基础设施层。
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

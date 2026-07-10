@@ -1,5 +1,7 @@
 package cn.bugstack.domain.trade.service;
 
+
+// 代码导读：这个接口定义拼团退单能力，负责把未支付、已支付、已成团等状态分流到不同策略。
 import cn.bugstack.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import cn.bugstack.domain.trade.model.entity.TradeRefundBehaviorEntity;
 import cn.bugstack.domain.trade.model.entity.TradeRefundCommandEntity;

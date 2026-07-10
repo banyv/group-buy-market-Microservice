@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.repository;
 
+
+// 代码导读：这个仓储实现把领域对象转换成数据库/缓存操作，是领域层和基础设施之间的适配器。
 import cn.bugstack.domain.order.adapter.event.PaySuccessMessageEvent;
 import cn.bugstack.domain.order.adapter.repository.IOrderRepository;
 import cn.bugstack.domain.order.model.aggregate.CreateOrderAggregate;
@@ -55,6 +57,7 @@ public class OrderRepository implements IOrderRepository {
         order.setPayAmount(productEntity.getPrice());
         order.setMarketType(orderEntity.getMarketType());
 
+        // 插入支付订单主记录，状态从这里开始进入本地订单状态机。
         orderDao.insert(order);
     }
 
@@ -115,6 +118,7 @@ public class OrderRepository implements IOrderRepository {
         payOrderReq.setOrderId(orderId);
         payOrderReq.setStatus(OrderStatusVO.PAY_SUCCESS.getCode());
         payOrderReq.setPayTime(payTime);
+        // 支付成功只推进待支付订单，避免重复回调把已关闭或异常订单误改成功。
         orderDao.changeOrderPaySuccess(payOrderReq);
 
         // 不走拼团营销的直接结算发货

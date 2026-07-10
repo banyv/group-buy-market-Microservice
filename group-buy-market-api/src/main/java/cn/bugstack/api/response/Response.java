@@ -1,5 +1,7 @@
 package cn.bugstack.api.response;
 
+
+// 代码导读：这个响应对象统一包装接口返回的 code、info 和 data，方便前后端按同一套格式沟通。
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

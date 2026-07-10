@@ -1,5 +1,7 @@
 package cn.bugstack.config;
 
+
+// 代码导读：这个配置属性类承接商城 yml 里的线程池参数，让异步任务线程配置可调。
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

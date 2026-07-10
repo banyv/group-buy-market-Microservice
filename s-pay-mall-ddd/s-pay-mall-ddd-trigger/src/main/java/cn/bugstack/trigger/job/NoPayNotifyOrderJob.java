@@ -1,5 +1,7 @@
 package cn.bugstack.trigger.job;
 
+
+// 代码导读：这个定时任务扫描未收到支付回调的订单，主动补偿查询支付状态并推进本地订单。
 import cn.bugstack.domain.order.service.IOrderService;
 import com.alipay.api.AlipayClient;
 import com.alipay.api.domain.AlipayTradeQueryModel;

@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.redis;
 
+
+// 代码导读：这个 Redis 组件封装常用缓存、锁、计数、BitSet 等操作，业务层不用直接面对 Redisson API。
 import org.redisson.api.*;
 import org.springframework.stereotype.Service;
 

@@ -1,5 +1,7 @@
 package cn.bugstack.infrastructure.adapter.repository;
 
+
+// 代码导读：这个仓储实现把领域对象转换成数据库/缓存操作，是领域层和基础设施之间的适配器。
 import cn.bugstack.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import cn.bugstack.domain.trade.adapter.repository.ITradeRepository;
 import cn.bugstack.domain.trade.model.aggregate.GroupBuyOrderAggregate;
@@ -43,6 +45,15 @@ import java.util.stream.Collectors;
  * @author Fuzhengwei bugstack.cn @小傅哥
  * @description 交易仓储服务
  * @create 2025-01-11 09:17
+ *
+ *
+ *  这一层干了什么：
+    Aggregate → PO 转换：把 GroupBuyOrderAggregate 拆成 GroupBuyOrder（主表 PO）和 GroupBuyOrderList（子表 PO）
+    新开团：插主表 PO
+    参老团：更新主表（传简单参数 teamId，不用 PO）
+    插子表 PO
+    PO → Entity 反向转换：查出的/生成的数据组装成 MarketPayOrderEntity 返回
+    @Transactional 包裹整个方法，保证原子性
  */
 @Slf4j
 @Repository
@@ -86,20 +97,25 @@ public class TradeRepository implements ITradeRepository {
                 .build();
     }
 
+    // 事务边界：里面所有数据库操作要么全成功，要么全失败。
     @Transactional(timeout = 500)
     @Override
     public MarketPayOrderEntity lockMarketPayOrder(GroupBuyOrderAggregate groupBuyOrderAggregate) {
         // 聚合对象信息
+         // ===== 第一步：从 Aggregate 里拆出各个 Entity =====
         UserEntity userEntity = groupBuyOrderAggregate.getUserEntity();
         PayActivityEntity payActivityEntity = groupBuyOrderAggregate.getPayActivityEntity();
         PayDiscountEntity payDiscountEntity = groupBuyOrderAggregate.getPayDiscountEntity();
         NotifyConfigVO notifyConfigVO = payDiscountEntity.getNotifyConfigVO();
         Integer userTakeOrderCount = groupBuyOrderAggregate.getUserTakeOrderCount();
 
+        // ===== 第二步：分两种情况——新开团 vs 参老团 =====
         // 判断是否有团 - teamId 为空 - 新团、为不空 - 老团
         String teamId = payActivityEntity.getTeamId();
         if (StringUtils.isBlank(teamId)) {
             // 使用 RandomStringUtils.randomNumeric 替代公司里使用的雪花算法UUID
+            // ===== 情况 A：新开团（teamId 为空）=====
+            // 生成新的 teamId（8 位随机数字）
             teamId = RandomStringUtils.randomNumeric(8);
             // 日期处理
             Date currentDate = new Date();
@@ -126,17 +142,23 @@ public class TradeRepository implements ITradeRepository {
                     .build();
 
             // 写入记录
+            // 调 DAO 写入主表
             groupBuyOrderDao.insert(groupBuyOrder);
         } else {
             // 更新记录 - 如果更新记录不等于1，则表示拼团已满，抛出异常
+            // ===== 情况 B：参老团（teamId 不为空）=====
+           // 更新老团的 lock_count + 1
             int updateAddTargetCount = groupBuyOrderDao.updateAddLockCount(teamId);
             if (1 != updateAddTargetCount) {
+                 // 影响行数不是 1 = 队伍满了（WHERE lock_count < target_count 不满足）
                 throw new AppException(ResponseCode.E0005);
             }
         }
 
+        // ===== 第三步：不管是新团还是老团，都要插入个人子单 =====
         // 使用 RandomStringUtils.randomNumeric 替代公司里使用的雪花算法UUID
         String orderId = RandomStringUtils.randomNumeric(12);
+        // Entity → PO 转换：把 User + Activity + Discount 转成 GroupBuyOrderList PO
         GroupBuyOrderList groupBuyOrderListReq = GroupBuyOrderList.builder()
                 .userId(userEntity.getUserId())
                 .teamId(teamId)
@@ -157,11 +179,14 @@ public class TradeRepository implements ITradeRepository {
                 .build();
         try {
             // 写入拼团记录
+            // 调 DAO 插入子表
             groupBuyOrderListDao.insert(groupBuyOrderListReq);
         } catch (DuplicateKeyException e) {
+            // 唯一索引冲突 → 用户已经超过限购次数
             throw new AppException(ResponseCode.INDEX_EXCEPTION);
         }
 
+        // ===== 第四步：组装返回值 Entity 返回给 Service =====
         return MarketPayOrderEntity.builder()
                 .orderId(orderId)
                 .originalPrice(payDiscountEntity.getOriginalPrice())
@@ -231,6 +256,10 @@ public class TradeRepository implements ITradeRepository {
                 .build();
     }
 
+
+
+
+//结算 + 写 notify_task —— 核心原子操作
     @Transactional(timeout = 5000)
     @Override
     public NotifyTaskEntity settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate) {
@@ -241,48 +270,61 @@ public class TradeRepository implements ITradeRepository {
         TradePaySuccessEntity tradePaySuccessEntity = groupBuyTeamSettlementAggregate.getTradePaySuccessEntity();
 
         // 1. 更新拼团订单明细状态
+         // ===== 第 1 步：更新子单状态（个人订单 CREATE → COMPLETE）=====
         GroupBuyOrderList groupBuyOrderListReq = new GroupBuyOrderList();
         groupBuyOrderListReq.setUserId(userEntity.getUserId());
         groupBuyOrderListReq.setOutTradeNo(tradePaySuccessEntity.getOutTradeNo());
         groupBuyOrderListReq.setOutTradeTime(tradePaySuccessEntity.getOutTradeTime());
 
+        // ===== 第 2 步：主单 completeCount + 1 =====
         int updateOrderListStatusCount = groupBuyOrderListDao.updateOrderStatus2COMPLETE(groupBuyOrderListReq);
         if (1 != updateOrderListStatusCount) {
             throw new AppException(ResponseCode.UPDATE_ZERO);
         }
 
         // 2. 更新拼团达成数量
+
         int updateAddCount = groupBuyOrderDao.updateAddCompleteCount(groupBuyTeamEntity.getTeamId());
         if (1 != updateAddCount) {
             throw new AppException(ResponseCode.UPDATE_ZERO);
         }
 
         // 3. 更新拼团完成状态
+        // ===== 第 3 步：判断是否成团 =====
+        // targetCount - completeCount == 1 → 这最后一人让队伍满了
         if (groupBuyTeamEntity.getTargetCount() - groupBuyTeamEntity.getCompleteCount() == 1) {
+           // 3.1 把主单状态更新为 COMPLETE
             int updateOrderStatusCount = groupBuyOrderDao.updateOrderStatus2COMPLETE(groupBuyTeamEntity.getTeamId());
             if (1 != updateOrderStatusCount) {
                 throw new AppException(ResponseCode.UPDATE_ZERO);
             }
 
             // 查询拼团交易完成外部单号列表
+            // 3.2 查出这支队伍里所有已完成订单的外部单号
             List<String> outTradeNoList = groupBuyOrderListDao.queryGroupBuyCompleteOrderOutTradeNoListByTeamId(groupBuyTeamEntity.getTeamId());
 
             // 拼团完成写入回调任务记录
+            // ===== 3.3 ★★★ 核心（在同一事务里！）：写 notify_task =====
             NotifyTask notifyTask = new NotifyTask();
             notifyTask.setActivityId(groupBuyTeamEntity.getActivityId());
             notifyTask.setTeamId(groupBuyTeamEntity.getTeamId());
             notifyTask.setNotifyCategory(TaskNotifyCategoryEnumVO.TRADE_SETTLEMENT.getCode());
             notifyTask.setNotifyType(notifyConfigVO.getNotifyType().getCode());
+            // MQ 模式：存 routing key
             notifyTask.setNotifyMQ(NotifyTypeEnumVO.MQ.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyMQ() : null);
+             // HTTP 模式：存 URL
             notifyTask.setNotifyUrl(NotifyTypeEnumVO.HTTP.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyUrl() : null);
             notifyTask.setNotifyCount(0);
             notifyTask.setNotifyStatus(0);
             notifyTask.setUuid(groupBuyTeamEntity.getTeamId() + Constants.UNDERLINE + TaskNotifyCategoryEnumVO.TRADE_SETTLEMENT.getCode() + Constants.UNDERLINE + tradePaySuccessEntity.getOutTradeNo());
-
+            // parameter_json 里放 teamId 和全部外部单号列表
             notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
                 put("teamId", groupBuyTeamEntity.getTeamId());
                 put("outTradeNoList", outTradeNoList);
             }}));
+
+            //关键设计：notify_task 的 INSERT 和子单/主单更新在同一个 @Transactional 里。
+            // 如果数据库操作失败回滚，notify_task 也不会存在。不存在"DB 更新成功但没写通知任务"的中间状态。
 
             notifyTaskDao.insert(notifyTask);
 
@@ -421,6 +463,7 @@ public class TradeRepository implements ITradeRepository {
         groupBuyOrderListReq.setUserId(tradeRefundOrderEntity.getUserId());
         groupBuyOrderListReq.setOrderId(tradeRefundOrderEntity.getOrderId());
 
+        // 1. 子单状态更新：0(CREATE) → 2(CLOSE)
         int updateUnpaid2RefundCount = groupBuyOrderListDao.unpaid2Refund(groupBuyOrderListReq);
         if (1 != updateUnpaid2RefundCount) {
             log.error("逆向流程-unpaid2Refund，更新订单状态(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
@@ -431,6 +474,7 @@ public class TradeRepository implements ITradeRepository {
         groupBuyOrderReq.setTeamId(tradeRefundOrderEntity.getTeamId());
         groupBuyOrderReq.setLockCount(groupBuyProgress.getLockCount());
 
+        // 2. 主单 lockCount - 1
         int updateTeamUnpaid2Refund = groupBuyOrderDao.unpaid2Refund(groupBuyOrderReq);
         if (1 != updateTeamUnpaid2Refund) {
             log.error("逆向流程-unpaid2Refund，更新组队记录(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
@@ -438,6 +482,7 @@ public class TradeRepository implements ITradeRepository {
         }
 
         // 本地消息任务表
+        // ===== 3. ★★★ 写本地消息任务表（同一事务！）=====
         NotifyTask notifyTask = new NotifyTask();
         notifyTask.setActivityId(tradeRefundOrderEntity.getActivityId());
         notifyTask.setTeamId(tradeRefundOrderEntity.getTeamId());
@@ -598,6 +643,26 @@ public class TradeRepository implements ITradeRepository {
                 .build();
     }
 
+
+
+// 为什么要通过 MQ，而不是在同一个事务里直接改 Redis？
+
+
+// 数据库操作在 @Transactional 事务里，Redis 操作不在事务里。
+// 如果数据库回滚了，Redis 已经改了，数据就不一致了。
+
+// 通过 MQ 的话：
+// 1. notify_task 是和数据库操作在同一个事务里写的
+// 2. 事务提交后，异步发 MQ
+// 3. MQ 消费后才恢复 Redis 库存
+// 4. 如果 MQ 消费失败，notify_task 还在，定时任务会补偿重发
+// 5. 如果 MQ 重复消费，setNx 幂等锁保证不会重复恢复
+
+// 这就是"本地消息表 + MQ 最终一致性"——数据库先稳住，Redis 慢慢恢复。
+
+
+
+
     @Override
     public void refund2AddRecovery(String recoveryTeamStockKey, String orderId) {
         // 如果恢复库存key为空，直接返回
@@ -618,6 +683,7 @@ public class TradeRepository implements ITradeRepository {
 
         try {
             // 在锁保护下执行库存恢复操作
+            // 恢复一个坑位
             redisService.incr(recoveryTeamStockKey);
             log.info("订单 {} 恢复库存成功，恢复库存key: {}", orderId, recoveryTeamStockKey);
         } catch (Exception e) {

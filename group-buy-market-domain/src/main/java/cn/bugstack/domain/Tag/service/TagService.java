@@ -1,6 +1,8 @@
 package cn.bugstack.domain.Tag.service;
 
 
+
+// 代码导读：这个服务负责人群标签任务，把用户标签明细写入 Redis BitSet 供营销试算快速判断。
 import cn.bugstack.domain.Tag.adapter.repository.ITagRepository;
 import cn.bugstack.domain.Tag.model.entity.CrowdTagsJobEntity;
 import lombok.extern.slf4j.Slf4j;

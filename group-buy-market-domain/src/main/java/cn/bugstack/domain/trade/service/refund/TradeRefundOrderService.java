@@ -19,6 +19,8 @@ import java.util.Map;
 /**
  * 退单，逆向流程服务
  *
+ * 第 6.2 层：TradeRefundOrderService.restoreTeamLockStock —— 策略分发
+ * 
  * @author xiaofuge bugstack.cn @小傅哥
  * 2025/7/8 07:27
  */
@@ -38,12 +40,15 @@ public class TradeRefundOrderService implements ITradeRefundOrderService {
         this.refundOrderStrategyMap = refundOrderStrategyMap;
     }
 
+    // 就一行：把命令扔进责任链，责任链做完所有事
+    //Service 自己不做任何判断——完全委托给责任链。
     @Override
     public TradeRefundBehaviorEntity refundOrder(TradeRefundCommandEntity tradeRefundCommandEntity) throws Exception {
         log.info("逆向流程，退单操作 userId:{} outTradeNo:{}", tradeRefundCommandEntity.getUserId(), tradeRefundCommandEntity.getOutTradeNo());
         return tradeRefundRuleFilter.apply(tradeRefundCommandEntity, new TradeRefundRuleFilterFactory.DynamicContext());
+    //退单不是直接 if else 处理，而是走一条责任链。
     }
-
+// 1. 根据消息里的 type 字段，反过来查出枚举值
     @Override
     public void restoreTeamLockStock(TeamRefundSuccess teamRefundSuccess) throws Exception {
         log.info("逆向流程，恢复锁单量 userId:{} activityId:{} teamId:{}", teamRefundSuccess.getUserId(), teamRefundSuccess.getActivityId(), teamRefundSuccess.getTeamId());

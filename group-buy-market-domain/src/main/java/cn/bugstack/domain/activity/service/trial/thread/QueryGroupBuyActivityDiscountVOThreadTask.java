@@ -1,5 +1,7 @@
 package cn.bugstack.domain.activity.service.trial.thread;
 
+
+// 代码导读：这个异步任务负责查询活动和优惠配置，让首页试算不用串行等所有数据。
 import cn.bugstack.domain.activity.adapter.repository.IActivityRepository;
 import cn.bugstack.domain.activity.model.valobj.GroupBuyActivityDiscountVO;
 import cn.bugstack.domain.activity.model.valobj.SCSkuActivityVO;
