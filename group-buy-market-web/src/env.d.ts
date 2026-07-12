@@ -13,6 +13,7 @@ interface ImportMetaEnv {
   readonly VITE_GOODS_ID: string
   readonly VITE_SOURCE: string
   readonly VITE_CHANNEL: string
+  readonly VITE_AGENT_CONSOLE_URL?: string
 }
 
 interface ImportMeta {

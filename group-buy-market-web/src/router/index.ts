@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
 import LoginView from '@/views/LoginView.vue'
 import OrdersView from '@/views/OrdersView.vue'
+import OpsAgentView from '@/views/OpsAgentView.vue'
 import PayCallbackTestView from '@/views/PayCallbackTestView.vue'
 
 const router = createRouter({
@@ -23,6 +24,11 @@ const router = createRouter({
       path: '/orders',
       name: 'orders',
       component: OrdersView,
+    },
+    {
+      path: '/ops',
+      name: 'ops-agent',
+      component: OpsAgentView,
     },
     {
       path: '/pay-callback-test',

@@ -32,4 +32,6 @@ public interface IOrderService {
 
     boolean refundPayOrder(String userId, String orderId) throws AlipayApiException;
 
+    boolean refundPayOrder(String userId, String orderId, String requestKey) throws AlipayApiException;
+
 }

@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
+import java.util.Map;
+
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥
  * @description 消息发送
@@ -30,10 +33,15 @@ public class EventPublisher {
     private String exchangeName;
 
     public void publish(String routingKey, String message) {
+        publish(routingKey, message, Collections.emptyMap());
+    }
+
+    public void publish(String routingKey, String message, Map<String, Object> headers) {
         try {
             rabbitTemplate.convertAndSend(exchangeName, routingKey, message, m -> {
                 // 持久化消息配置
                 m.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
+                headers.forEach(m.getMessageProperties()::setHeader);
                 return m;
             });
         } catch (Exception e) {

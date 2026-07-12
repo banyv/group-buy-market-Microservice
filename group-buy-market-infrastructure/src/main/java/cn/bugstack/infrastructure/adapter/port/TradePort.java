@@ -14,6 +14,8 @@ import org.redisson.api.RLock;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -54,7 +56,11 @@ public class TradePort implements ITradePort {
                     // ═══ 情况 B：MQ 消息 ═══
                     // 回调方式 MQ
                     if (NotifyTypeEnumVO.MQ.getCode().equals(notifyTask.getNotifyType())) {
-                        publisher.publish(notifyTask.getNotifyMQ(), notifyTask.getParameterJson());
+                        publisher.publish(
+                                notifyTask.getNotifyMQ(),
+                                notifyTask.getParameterJson(),
+                                messageHeaders(notifyTask)
+                        );
                         return NotifyTaskHTTPEnumVO.SUCCESS.getCode();
                     }
                 } finally {
@@ -68,6 +74,21 @@ public class TradePort implements ITradePort {
             Thread.currentThread().interrupt();
             return NotifyTaskHTTPEnumVO.NULL.getCode();
         }
+    }
+
+    private Map<String, Object> messageHeaders(NotifyTaskEntity notifyTask) {
+        Map<String, Object> headers = new HashMap<>();
+        headers.put("x-notify-task-uuid", notifyTask.getUuid());
+        headers.put("x-team-id", notifyTask.getTeamId());
+        headers.put("x-notify-category", eventType(notifyTask));
+        return headers;
+    }
+
+    private String eventType(NotifyTaskEntity notifyTask) {
+        String routingKey = notifyTask.getNotifyMQ();
+        return routingKey != null && routingKey.contains("refund")
+                ? "TEAM_REFUND"
+                : "TEAM_SUCCESS";
     }
 
 }

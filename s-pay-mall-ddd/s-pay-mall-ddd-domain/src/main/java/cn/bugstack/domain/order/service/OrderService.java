@@ -23,8 +23,10 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -169,6 +171,11 @@ public class OrderService extends AbstractOrderService {
 
     @Override
     public boolean refundPayOrder(String userId, String orderId) throws AlipayApiException {
+        return refundPayOrder(userId, orderId, null);
+    }
+
+    @Override
+    public boolean refundPayOrder(String userId, String orderId, String requestKey) throws AlipayApiException {
         OrderEntity orderEntity = repository.queryOrderByUserIdAndOrderId(userId, orderId);
         if (null == orderEntity) {
             log.warn("Pay refund failed, order missing or not owned by user userId:{} orderId:{}", userId, orderId);
@@ -180,6 +187,9 @@ public class OrderService extends AbstractOrderService {
         AlipayTradeRefundModel refundModel = new AlipayTradeRefundModel();
         refundModel.setOutTradeNo(orderEntity.getOrderId());
         refundModel.setRefundAmount(orderEntity.getPayAmount().toString());
+        if (requestKey != null && !requestKey.trim().isEmpty()) {
+            refundModel.setOutRequestNo(refundRequestNo(requestKey));
+        }
         refundModel.setRefundReason("交易退单");
         request.setBizModel(refundModel);
 
@@ -191,6 +201,12 @@ public class OrderService extends AbstractOrderService {
 
         repository.refundOrder(userId, orderId);
         return true;
+    }
+
+    static String refundRequestNo(String requestKey) {
+        return "mq" + UUID.nameUUIDFromBytes(requestKey.getBytes(StandardCharsets.UTF_8))
+                .toString()
+                .replace("-", "");
     }
 
 }

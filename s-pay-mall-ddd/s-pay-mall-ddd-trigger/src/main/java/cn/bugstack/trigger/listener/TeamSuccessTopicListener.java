@@ -1,52 +1,57 @@
 package cn.bugstack.trigger.listener;
 
-
-// 代码导读：这个监听器消费拼团成团成功 MQ，把本地商城订单推进到营销结算完成状态。
 import cn.bugstack.api.dto.NotifyRequestDTO;
-import cn.bugstack.domain.order.service.IOrderService;
+import cn.bugstack.domain.order.adapter.repository.INotifyConsumeAuditRepository;
+import cn.bugstack.domain.order.service.OrderNotificationConsumeService;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.core.ExchangeTypes;
-import org.springframework.amqp.rabbit.annotation.Exchange;
-import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.List;
 
-/**
- * @author Fuzhengwei bugstack.cn @小傅哥
- * @description 结算完成消息监听
- * @create 2025-03-08 13:49
- */
 @Slf4j
 @Component
 public class TeamSuccessTopicListener {
 
-    @Resource
-    private IOrderService orderService;
+    private static final String EVENT_TYPE = "TEAM_SUCCESS";
 
-    /**
-     * 指定消费队列
-     */
+    @Resource
+    private OrderNotificationConsumeService notificationConsumeService;
+    @Resource
+    private INotifyConsumeAuditRepository consumeAuditRepository;
+
     @RabbitListener(
-            bindings = @QueueBinding(
-                    value = @Queue(value = "${spring.rabbitmq.config.consumer.topic_team_success.queue}"),
-                    exchange = @Exchange(value = "${spring.rabbitmq.config.consumer.topic_team_success.exchange}", type = ExchangeTypes.TOPIC),
-                    key = "${spring.rabbitmq.config.consumer.topic_team_success.routing_key}"
-            )
+            queues = "${spring.rabbitmq.config.consumer.topic_team_success.queue}",
+            containerFactory = "teamNotificationRabbitListenerContainerFactory"
     )
-    public void listener(String message) {
+    public void listener(
+            String message,
+            @Header(value = "x-notify-task-uuid", required = false) String taskUuid,
+            @Header(value = "x-team-id", required = false) String headerTeamId
+    ) {
+        NotifyRequestDTO request = JSON.parseObject(message, NotifyRequestDTO.class);
+        List<String> outTradeNoList = request == null ? null : request.getOutTradeNoList();
+        String teamId = headerTeamId != null ? headerTeamId : request == null ? null : request.getTeamId();
+        if (taskUuid == null || taskUuid.trim().isEmpty() || outTradeNoList == null || outTradeNoList.isEmpty()) {
+            throw new IllegalArgumentException("team-success message is missing audit correlation data");
+        }
+
+        for (String outTradeNo : outTradeNoList) {
+            consumeAuditRepository.markProcessing(taskUuid, EVENT_TYPE, teamId, outTradeNo);
+        }
         try {
-            NotifyRequestDTO requestDTO = JSON.parseObject(message, NotifyRequestDTO.class);
-            log.info("拼团回调，组队完成，结算开始 {}", JSON.toJSONString(requestDTO));
-            // 营销结算
-            orderService.changeOrderMarketSettlement(requestDTO.getOutTradeNoList());
-        } catch (Exception e) {
-            log.error("拼团回调，组队完成，结算失败 {}", message, e);
-            throw e;
+            notificationConsumeService.consumeTeamSuccess(taskUuid, teamId, outTradeNoList);
+        } catch (Exception ex) {
+            for (String outTradeNo : outTradeNoList) {
+                consumeAuditRepository.markFailed(
+                        taskUuid, EVENT_TYPE, teamId, outTradeNo, ex.getClass().getSimpleName()
+                );
+            }
+            log.error("team-success consumption failed taskUuid:{}", taskUuid, ex);
+            throw new IllegalStateException("team-success consumption failed", ex);
         }
     }
-
 }

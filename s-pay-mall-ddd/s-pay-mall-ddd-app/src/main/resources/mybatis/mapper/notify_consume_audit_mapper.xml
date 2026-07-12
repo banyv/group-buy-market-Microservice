@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.bugstack.infrastructure.dao.INotifyConsumeAuditDao">
+
+    <select id="queryByNotifyTaskAndOrder" resultType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
+        SELECT id, source_notify_task_uuid AS sourceNotifyTaskUuid, event_type AS eventType,
+               team_id AS teamId, out_trade_no AS outTradeNo, status, attempt_count AS attemptCount,
+               last_error AS lastError, processed_at AS processedAt, create_time AS createTime,
+               update_time AS updateTime
+        FROM mall_notify_consume_audit
+        WHERE source_notify_task_uuid = #{sourceNotifyTaskUuid}
+          AND out_trade_no = #{outTradeNo}
+        LIMIT 1
+    </select>
+
+    <insert id="upsertProcessing" parameterType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
+        INSERT INTO mall_notify_consume_audit (
+            source_notify_task_uuid, event_type, team_id, out_trade_no, status, attempt_count, create_time, update_time
+        ) VALUES (
+            #{sourceNotifyTaskUuid}, #{eventType}, #{teamId}, #{outTradeNo}, 'PROCESSING', 1, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            event_type = VALUES(event_type),
+            team_id = VALUES(team_id),
+            status = IF(status = 'SUCCEEDED', 'SUCCEEDED', 'PROCESSING'),
+            attempt_count = IF(status = 'SUCCEEDED', attempt_count, attempt_count + 1),
+            last_error = IF(status = 'SUCCEEDED', last_error, NULL),
+            update_time = NOW()
+    </insert>
+
+    <insert id="upsertSucceeded" parameterType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
+        INSERT INTO mall_notify_consume_audit (
+            source_notify_task_uuid, event_type, team_id, out_trade_no, status, attempt_count, processed_at, create_time, update_time
+        ) VALUES (
+            #{sourceNotifyTaskUuid}, #{eventType}, #{teamId}, #{outTradeNo}, 'SUCCEEDED', 1, NOW(), NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            event_type = VALUES(event_type),
+            team_id = VALUES(team_id),
+            status = 'SUCCEEDED',
+            last_error = NULL,
+            processed_at = NOW(),
+            update_time = NOW()
+    </insert>
+
+    <insert id="upsertFailed" parameterType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
+        INSERT INTO mall_notify_consume_audit (
+            source_notify_task_uuid, event_type, team_id, out_trade_no, status, attempt_count, last_error, create_time, update_time
+        ) VALUES (
+            #{sourceNotifyTaskUuid}, #{eventType}, #{teamId}, #{outTradeNo}, 'FAILED', 1, #{lastError}, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            event_type = VALUES(event_type),
+            team_id = VALUES(team_id),
+            status = 'FAILED',
+            attempt_count = IF(attempt_count = 0, 1, attempt_count),
+            last_error = VALUES(last_error),
+            update_time = NOW()
+    </insert>
+</mapper>

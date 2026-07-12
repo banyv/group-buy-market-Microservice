@@ -61,6 +61,13 @@ spring:
     password: admin
     listener:
       simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2
+          max-interval: 10000
         prefetch: 1 # 每次投递n个消息，消费完在投递n个
     template:
       delivery-mode: persistent # 确保全局默认设置为持久化（可选）
@@ -105,12 +112,21 @@ mybatis:
 
 
 # 支付宝支付 - 沙箱 https://opendocs.alipay.com/common/02kkv7
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
 alipay:
   enabled: true
   app_id: 9021000157642474
   merchant_private_key: MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCsHDC1Z+f3eo5msFG+ujgA5uoqofv3pvZ5EY0ofD+K61AIoCkXqRbrf79EDxeUggsYSwvGh6+UYU8i6jB1zn9a7RGDF+cU+LzVWK0uXVwgGC/q7ZVeBpDAv7UgFgUq4Mw1usy/kQ49Q/xQ6BqsYnIPUyGtBDqCSigamFfD4VRuZbZs7iJ4QrqesuZXFkDYGeOZ+H2kIxbP5K1vRB3zmvfX7mlRiWp4FVktd2AVQuQFd69vK+jbzjr30Fd3OMfOhkkXW39CygyB/Nqs56prGMw/X1N2PaguNX9eljusEFh6vs3gcIhM9pCBQwzO1+uRQuBdAmvfIirCbEFduj6z5LolAgMBAAECggEAItH1PM5PzO7bnoTvlOHB8NTG7WcmPf1mgin94AH7LRTcdVJJ3gKUo4KN5KwU/jOtIPYV5M2QxTlGtG6i7UKg23l5AIe2dbS5J4SwTOAQgmHCWApHHOXBJW3jrCEoXHtsdTZctCkZs2Vsx8Wdl+C26MjN2F4xpChyoqbNotCUr1zJpKpZq0tofsQPzbdIhio7Fr3qJssUMljdDwAngehrQVNC+gHiuwCb7tUQhqbgDGdtT4bs6xS+O2akUz5HH1WqssFaLJfw7Kg+lv+SRW+vnnu9ctmw6BuwgwzmlprBQvA5wCDPmSWc936wD4MMmFhMwisRocAEvJniu4BuFUGD4QKBgQDZwuUUXUjk9DIcDe1+bp6s4BekxDHOS+z0UXvWCPTafIK9SidiQRSArApLL4YPzSLQx71utk2UtQe1DZjJQkWJWZvhgXYf1/8vdptL4kY5/q0FfIOY2FVXRte6hX3vdhWzsfpvRDum61RLBSWyQAv350T1OLFnJn6u48lMCXOU+QKBgQDKVR7Y0rmo/BsRCIP7v0AllNifyag0O/fjmIRT2Pbp/AL1+M7up1kQRt23Kg9CU3z6KxX2WjgL85EhV96fClrt9J6twyP5PbXb4ckhSlz3pzaQMHYVF88xScgWix6WFpGSf/ejVeYQFUD/LqxLXL5AquDH8FZrSLM30cmvJy1VjQKBgQC0c1Cpw3O4ZrNvlAsODlTnJPvyybIMJdbBzxQzlVByDWO5wE1KmmuHBQmyrDsHtRH4uMw9hkxbwngUjKPjg0tkOiF2iXV9hdwtVLfz9hoDzQtL1JaoffyaSlZSdnSZjt0E/6NruLtF4xUC5c0LHQ/N6pO2MbiwpbGs843HuL1S4QKBgG1lPHpq5OsS8+dvvTyeGSa4pa8vLvye99Zcnh9fjZDRKyCm1+t9G9CLIFFqMjngPhBcv1ElUmxT0sI+aiV/Sc6iljDI82hND0jFeSPAuydDh2LKcO3So7m4dLCLo4vuw+J7wf7T8MH9W9kc+Rb+G/eG7GXt8iurcQrbKLrE6eP5AoGBAI1Ndvr7Haxqw7GjJayWM+dvCNj1L1wffyetb/mxgAOKCEhlQuFkkrlxRujj4rtX2QbA/mXzE98z+c57u+7kFMXWvCHzwYaTdtSxdnMVxV8d9MhdBzhz9glpo8VFCFPWc1t1Y9GbdZSRyI0VVNWPXk6EOKErqDvsiehmirBRBBsQ
   alipay_public_key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnTRnmrn74ajsSzbprBcGh71gmN1JF5lu5dEWWOlHRrO/T4i+ymgWNZiwSfaaEZnVTI1exoJJDqP9sd0qKnO5z7E1CxKzvHCw3XYI2zrSf78wmIDp2ltoFDxFI8SU2OV2fAuwKklKR/PWETYwedBp3XTxbZhs8LdG0gvkoTkYN3ynhVaBJV70psewSp3ip5BomrTbNLTDLQmWN84/3zoc3szkzn22slLajSr3mFyKuhsqr4QwjXGcyRSOmCMTLX1MUYgORM45iNW25ba5qc1kpLDA+E1o/eCwJkZHeQ96fv0o7r7yJCAPpEyYpmJpFVi1fatXhBNCAexkUemRYQ7BCwIDAQAB
-  notify_url: http://m9fe538c.natappfree.cc/api/v1/alipay/alipay_notify_url
+  notify_url: http://uaa774e5.natappfree.cc/api/v1/alipay/alipay_notify_url
   return_url: http://localhost:63342/s-pay-mall-ddd-market/docs/dev-ops/nginx/html/index.html
   gatewayUrl: https://openapi-sandbox.dl.alipaydev.com/gateway.do
 

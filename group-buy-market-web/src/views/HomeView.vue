@@ -24,7 +24,10 @@
           <span>{{ promotionText }}</span>
         </div>
       </div>
-      <button class="text-btn" type="button" @click="router.push('/orders')">我的订单</button>
+      <div class="summary-actions">
+        <button class="text-btn ops-entry-btn" type="button" @click="router.push('/ops')">运维诊断</button>
+        <button class="text-btn" type="button" @click="router.push('/orders')">我的订单</button>
+      </div>
     </section>
 
     <AppNotice :message="marketStore.error || pageError" type="error" />
@@ -197,3 +200,26 @@ function cancelPayment() {
   clearInsertedAlipayForm()
 }
 </script>
+
+<style scoped>
+.summary-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.ops-entry-btn {
+  background: #20272d;
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .summary-actions {
+    width: 100%;
+  }
+
+  .summary-actions button {
+    flex: 1;
+  }
+}
+</style>

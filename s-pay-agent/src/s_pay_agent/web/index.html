@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>S Pay 交易诊断</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header standalone-header">
+        <div>
+          <p class="brand-mark">S PAY OPS</p>
+          <h1>拼团交易诊断</h1>
+        </div>
+        <div class="header-actions">
+          <span id="agent-name" class="agent-name">order_ops_agent</span>
+          <a class="button button-muted" href="/docs" target="_blank" rel="noreferrer">接口文档</a>
+          <button id="access-button" class="button button-muted" type="button">访问设置</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="dependency-bar" aria-labelledby="dependency-title">
+          <div class="dependency-heading">
+            <div>
+              <span id="readiness-indicator" class="status-dot status-unknown" aria-hidden="true"></span>
+              <strong id="dependency-title">依赖状态</strong>
+              <span id="readiness-label" class="readiness-label">检查中</span>
+            </div>
+            <div class="dependency-actions">
+              <time id="readiness-time">--</time>
+              <button id="refresh-readiness" class="button button-quiet" type="button">刷新状态</button>
+              <button id="access-button-compact" class="button button-muted embedded-only" type="button">访问设置</button>
+            </div>
+          </div>
+          <div id="dependency-list" class="dependency-list" aria-live="polite"></div>
+        </section>
+
+        <div class="workspace">
+          <aside class="query-pane" aria-labelledby="query-title">
+            <div class="pane-heading">
+              <p class="section-index">01 / QUERY</p>
+              <h2 id="query-title">订单诊断</h2>
+            </div>
+
+            <form id="diagnosis-form" novalidate>
+              <label class="field field-wide" for="message">
+                <span>问题描述</span>
+                <textarea
+                  id="message"
+                  name="message"
+                  maxlength="2000"
+                  rows="4"
+                  placeholder="订单 202607100001 付款后为什么还没成团？"
+                ></textarea>
+              </label>
+
+              <details id="precise-conditions" class="precise-conditions">
+                <summary>精确查询条件（可选）</summary>
+                <fieldset>
+                  <legend class="visually-hidden">精确查询条件</legend>
+                  <div class="identifier-grid">
+                    <label class="field" for="order-id">
+                      <span>orderId</span>
+                      <input id="order-id" name="order_id" maxlength="128" autocomplete="off" />
+                    </label>
+                    <label class="field" for="out-trade-no">
+                      <span>outTradeNo</span>
+                      <input id="out-trade-no" name="out_trade_no" maxlength="128" autocomplete="off" />
+                    </label>
+                    <label class="field" for="team-id">
+                      <span>teamId</span>
+                      <input id="team-id" name="team_id" maxlength="128" autocomplete="off" />
+                    </label>
+                    <label class="field" for="user-id">
+                      <span>userId</span>
+                      <input id="user-id" name="user_id" maxlength="128" autocomplete="off" />
+                    </label>
+                  </div>
+                </fieldset>
+              </details>
+
+              <div id="form-error" class="inline-error" role="alert" hidden></div>
+              <div class="form-actions">
+                <button id="diagnose-button" class="button button-primary" type="submit">开始诊断</button>
+                <button id="reset-button" class="button button-muted" type="reset">重置</button>
+              </div>
+            </form>
+
+            <div class="safety-note">
+              <strong>READ ONLY</strong>
+              <span>只查询证据，不执行退款、关单、重发消息或数据修改。</span>
+            </div>
+          </aside>
+
+          <section class="result-pane" aria-labelledby="result-title">
+            <div class="pane-heading result-heading">
+              <div>
+                <p class="section-index">02 / DIAGNOSIS</p>
+                <h2 id="result-title">诊断结果</h2>
+              </div>
+              <button id="copy-result" class="button button-quiet" type="button" hidden>复制结论</button>
+            </div>
+
+            <div id="result-empty" class="state-panel">
+              <span class="state-code">WAITING</span>
+              <strong>等待诊断请求</strong>
+            </div>
+
+            <div id="result-loading" class="state-panel" aria-live="polite" hidden>
+              <span class="loading-mark" aria-hidden="true"></span>
+              <strong>正在采集订单证据</strong>
+            </div>
+
+            <div id="result-error" class="state-panel state-error" role="alert" hidden>
+              <span class="state-code">ERROR</span>
+              <strong id="result-error-title">诊断失败</strong>
+              <p id="result-error-detail"></p>
+              <button id="error-access-button" class="button button-muted" type="button" hidden>设置访问令牌</button>
+            </div>
+
+            <article id="result-content" hidden>
+              <header class="diagnosis-summary">
+                <div class="summary-meta">
+                  <span id="outcome-badge" class="badge">--</span>
+                  <span id="confidence-badge" class="badge badge-neutral">--</span>
+                  <code id="diagnosis-code">--</code>
+                </div>
+                <h3 id="conclusion">--</h3>
+                <p id="direct-cause">--</p>
+              </header>
+
+              <nav class="stage-track" aria-label="订单处理阶段">
+                <span data-stage="IDENTITY">身份</span>
+                <span data-stage="PAYMENT">支付</span>
+                <span data-stage="GROUP_BUY">拼团</span>
+                <span data-stage="NOTIFICATION">通知</span>
+                <span data-stage="REFUND">退款</span>
+                <span data-stage="COMPLETED">完成</span>
+              </nav>
+
+              <section class="result-section" aria-labelledby="identity-title">
+                <div class="section-title-row">
+                  <h4 id="identity-title">关联身份</h4>
+                  <span id="diagnosed-at">--</span>
+                </div>
+                <dl id="identity-list" class="identity-list"></dl>
+              </section>
+
+              <section id="order-path-section" class="result-section" aria-labelledby="order-path-title" hidden>
+                <h4 id="order-path-title">订单链路采集</h4>
+                <p id="order-path-state" class="section-empty"></p>
+                <ul id="order-path-list" class="order-path-list"></ul>
+              </section>
+
+              <section id="shadow-comparison-section" class="result-section missing-section" aria-labelledby="shadow-comparison-title" hidden>
+                <h4 id="shadow-comparison-title">规则基准比较</h4>
+                <p id="shadow-comparison-text" class="section-empty"></p>
+              </section>
+
+              <section id="candidate-section" class="result-section" aria-labelledby="candidate-title" hidden>
+                <h4 id="candidate-title">候选订单</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>订单号</th>
+                        <th>商品</th>
+                        <th>状态</th>
+                        <th>金额</th>
+                        <th>下单时间</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="candidate-body"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="result-section" aria-labelledby="evidence-title">
+                <h4 id="evidence-title">证据快照</h4>
+                <div id="evidence-empty" class="section-empty">当前结果没有可展示的字段证据</div>
+                <div id="evidence-table" class="table-wrap" hidden>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>来源</th>
+                        <th>记录</th>
+                        <th>字段</th>
+                        <th>值</th>
+                        <th>含义</th>
+                      </tr>
+                    </thead>
+                    <tbody id="evidence-body"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="result-section" aria-labelledby="recommendation-title">
+                <h4 id="recommendation-title">人工建议</h4>
+                <ol id="recommendation-list" class="recommendation-list"></ol>
+              </section>
+
+              <section id="missing-section" class="result-section missing-section" aria-labelledby="missing-title" hidden>
+                <h4 id="missing-title">缺失证据</h4>
+                <ul id="missing-list"></ul>
+              </section>
+
+              <details class="raw-result">
+                <summary>Agent 原文与结构化结果</summary>
+                <pre id="rendered-message"></pre>
+                <pre id="raw-json"></pre>
+              </details>
+
+              <footer class="request-footer">
+                <span>request_id</span>
+                <code id="request-id">--</code>
+              </footer>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="access-dialog" aria-labelledby="access-title">
+      <form id="access-form" method="dialog">
+        <div class="dialog-heading">
+          <p class="section-index">ACCESS</p>
+          <h2 id="access-title">访问设置</h2>
+        </div>
+        <label class="field" for="operator-id">
+          <span>操作员编号</span>
+          <input id="operator-id" maxlength="128" autocomplete="username" />
+        </label>
+        <label class="field" for="bearer-token">
+          <span>Bearer Token</span>
+          <input id="bearer-token" type="password" autocomplete="current-password" />
+        </label>
+        <div class="dialog-actions">
+          <button id="cancel-access" class="button button-muted" type="button">取消</button>
+          <button class="button button-primary" type="submit">应用设置</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
