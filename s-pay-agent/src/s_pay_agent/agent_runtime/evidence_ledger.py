@@ -85,9 +85,15 @@ class EvidenceLedger:
         return candidates
 
     def resolve_identity(self, request: DiagnosisRequest) -> tuple[ResolvedIdentity, str | None]:
+        # A caller may label a group-buy internal id as order_id. Only reclassify
+        # it after the parameterized internal-id lookup proves the relationship;
+        # otherwise keep the supplied id as the mall order_id and preserve conflict
+        # detection for genuinely unrelated payment records.
+        request_is_internal_order_id = self._request_matches_internal_order_id(request)
         identity = ResolvedIdentity(
-            order_id=request.order_id,
+            order_id=None if request_is_internal_order_id else request.order_id,
             out_trade_no=request.out_trade_no,
+            internal_order_id=request.order_id if request_is_internal_order_id else None,
             team_id=request.team_id,
             user_id=request.user_id,
         )
@@ -123,6 +129,26 @@ class EvidenceLedger:
             elif item.tool in {"query_group_buy_order", "query_notify_tasks"}:
                 assign("team_id", item.arguments.get("team_id"))
         return identity, conflict
+
+    def _request_matches_internal_order_id(self, request: DiagnosisRequest) -> bool:
+        if not request.order_id:
+            return False
+        for observation in self.observations:
+            if (
+                observation.tool != "query_group_buy_order_items"
+                or observation.status != ToolObservationStatus.SUCCESS
+                or observation.arguments.get("internal_order_id") != request.order_id
+                or not isinstance(observation.data, list)
+            ):
+                continue
+            if any(
+                isinstance(item, dict)
+                and str(item.get("order_id")) == request.order_id
+                and item.get("out_trade_no")
+                for item in observation.data
+            ):
+                return True
+        return False
 
     @staticmethod
     def _select_group_item(

@@ -270,6 +270,29 @@ def test_group_waiting_for_members_is_not_reported_as_failure() -> None:
     assert result.diagnosis_code == "GROUP_WAITING_MEMBERS"
 
 
+def test_expired_group_has_priority_over_closed_mall_order() -> None:
+    tools = complete_tools(
+        pay_status="CLOSE",
+        item_status=0,
+        team_status=0,
+        target=1,
+        lock=1,
+        complete=0,
+    )
+    tools.teams["T-1"] = group_order(
+        0,
+        target=1,
+        lock=1,
+        complete=0,
+        expired=True,
+    )
+
+    result = diagnose(tools, DiagnosisRequest(order_id="O-10001"))
+
+    assert result.diagnosis_code == "GROUP_EXPIRED"
+    assert result.current_stage == "GROUP_BUY"
+
+
 def test_group_count_inconsistency_has_priority() -> None:
     tools = complete_tools(target=3, lock=2, complete=1)
 

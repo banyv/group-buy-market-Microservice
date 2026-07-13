@@ -56,6 +56,28 @@ class OrderPathCollector:
         item_records = self._item_records(by_out_trade_no)
         if by_internal_order_id is not None:
             item_records += self._item_records(by_internal_order_id)
+
+        # A group-buy internal order id is different from the mall payment order id.
+        # Once the relationship lookup resolves exactly one external id, load its mall
+        # payment record so downstream status is based on the actual order.
+        if pay_record is None:
+            out_trade_nos = {
+                str(item["out_trade_no"])
+                for item in item_records
+                if item.get("out_trade_no")
+            }
+            if len(out_trade_nos) == 1:
+                resolved_out_trade_no = next(iter(out_trade_nos))
+                if resolved_out_trade_no != order_id:
+                    pay = await self._execute(
+                        ledger,
+                        steps,
+                        missing,
+                        "query_pay_order",
+                        {"order_id": resolved_out_trade_no},
+                    )
+                    pay_record = self._record(pay)
+
         team_ids = {str(item["team_id"]) for item in item_records if item.get("team_id")}
         if len(team_ids) > 1:
             missing.append("order path resolved to multiple group-buy team ids")
@@ -145,14 +167,11 @@ class OrderPathCollector:
             task for task in tasks if self._task_matches(task, request, pay_record, item_records)
         ]
         sent_tasks = [task for task in matching_tasks if task.get("notify_status") == 1]
-        terminal = bool(pay_record and pay_record.get("status") in {"MARKET", "DEAL_DONE", "CLOSE"})
         if not sent_tasks:
-            if not terminal:
-                return DownstreamVerification(status=DownstreamVerificationStatus.NOT_APPLICABLE)
-            status = self._missing_audit_status(matching_tasks)
-            detail = "no matching sent notification task"
-            missing.append(f"downstream verification: {status.value.lower()} ({detail})")
-            return DownstreamVerification(status=status, detail=detail)
+            # Consumer audit proves an already-published MQ event. It is not
+            # applicable when no matching notification was ever sent; the
+            # group/payment state machine remains responsible for that case.
+            return DownstreamVerification(status=DownstreamVerificationStatus.NOT_APPLICABLE)
 
         task = sent_tasks[-1]
         task_uuid = task.get("uuid")
@@ -167,6 +186,20 @@ class OrderPathCollector:
                 detail=detail,
             )
 
+        base = {
+            "event_type": event_type,
+            "source_notify_task_uuid": str(task_uuid),
+            "out_trade_no": out_trade_no,
+        }
+        historical_detail = self._historical_detail(task)
+        if historical_detail:
+            missing.append(f"downstream verification: {historical_detail}")
+            return DownstreamVerification(
+                status=DownstreamVerificationStatus.HISTORICAL_UNVERIFIED,
+                detail=historical_detail,
+                **base,
+            )
+
         audit = await self._execute(
             ledger,
             steps,
@@ -177,26 +210,14 @@ class OrderPathCollector:
                 "event_type": event_type,
                 "out_trade_no": out_trade_no,
             },
+            required=False,
         )
-        base = {
-            "event_type": event_type,
-            "source_notify_task_uuid": str(task_uuid),
-            "out_trade_no": out_trade_no,
-            "evidence_refs": [audit.observation_id],
-        }
-        historical_detail = self._historical_detail(task)
+        base["evidence_refs"] = [audit.observation_id]
         if audit.status == ToolObservationStatus.UNAVAILABLE:
             detail = audit.error_message or "consume audit is unavailable"
             missing.append(f"downstream verification: {detail}")
             return DownstreamVerification(
                 status=DownstreamVerificationStatus.UNAVAILABLE, detail=detail, **base
-            )
-        if historical_detail:
-            missing.append(f"downstream verification: {historical_detail}")
-            return DownstreamVerification(
-                status=DownstreamVerificationStatus.HISTORICAL_UNVERIFIED,
-                detail=historical_detail,
-                **base,
             )
         if audit.status == ToolObservationStatus.NOT_FOUND:
             status = self._missing_audit_status([task])

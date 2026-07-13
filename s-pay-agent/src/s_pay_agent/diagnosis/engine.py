@@ -579,7 +579,7 @@ class DiagnosisService:
                 snapshot, refund_tasks, request_id, now, evidence, outcome, confidence
             )
 
-        if pay and pay.status == "CLOSE":
+        if pay and pay.status == "CLOSE" and not self._team_is_expired(team, now):
             return self._result(
                 request_id=request_id,
                 now=now,
@@ -692,7 +692,7 @@ class DiagnosisService:
             )
 
         if team and team.status == 0:
-            expired = bool(team.valid_end_time and self._age_seconds(team.valid_end_time, now) >= 0)
+            expired = self._team_is_expired(team, now)
             if expired:
                 code = "GROUP_EXPIRED"
                 conclusion = "拼团已过有效期，等待或缺少退单处理"
@@ -1013,6 +1013,15 @@ class DiagnosisService:
             local_timezone = datetime.now().astimezone().tzinfo
             timestamp = timestamp.replace(tzinfo=local_timezone)
         return (now - timestamp.astimezone(timezone.utc)).total_seconds()
+
+    @staticmethod
+    def _team_is_expired(team: GroupBuyOrderRecord | None, now: datetime) -> bool:
+        return bool(
+            team
+            and team.status == 0
+            and team.valid_end_time
+            and DiagnosisService._age_seconds(team.valid_end_time, now) >= 0
+        )
 
     @staticmethod
     def _action(
