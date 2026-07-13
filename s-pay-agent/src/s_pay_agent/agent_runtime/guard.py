@@ -8,8 +8,10 @@ from s_pay_agent.agent_runtime.tool_registry import AgentToolRegistry
 from s_pay_agent.core import Settings
 from s_pay_agent.canonical_codes import CANONICAL_DIAGNOSIS_CODES
 from s_pay_agent.schema import (
+    CollectOrderPathAction,
     Confidence,
     CurrentStage,
+    DiagnosisRequest,
     DownstreamVerificationStatus,
     ModelDiagnosis,
     OrderPathStatus,
@@ -69,13 +71,35 @@ class DiagnosisGuard:
             raise GuardViolation(errors)
         return arguments
 
+    @staticmethod
+    def validate_collect_order_path_action(
+        action: CollectOrderPathAction,
+        request: DiagnosisRequest,
+        order_path: OrderPathStatus,
+    ) -> None:
+        errors: list[str] = []
+        if not request.order_id:
+            errors.append("没有 order_id 时不允许调用 collect_order_path")
+        elif action.order_id != request.order_id:
+            errors.append("collect_order_path 的 order_id 必须与请求中的 order_id 完全一致")
+        if order_path.state != "not_requested":
+            errors.append("固定订单链已经采集，不允许重复调用 collect_order_path")
+        if errors:
+            raise GuardViolation(errors)
+
     def validate_diagnosis(
         self,
         diagnosis: ModelDiagnosis,
         ledger: EvidenceLedger,
         order_path: OrderPathStatus | None = None,
+        *,
+        requires_order_path: bool = False,
     ) -> None:
         errors: list[str] = []
+        if requires_order_path and (
+            order_path is None or order_path.state == "not_requested"
+        ):
+            errors.append("带 order_id 的请求必须先执行 collect_order_path，不能直接 finish")
         if diagnosis.diagnosis_code not in CANONICAL_DIAGNOSIS_CODES:
             errors.append(f"diagnosis_code is not canonical: {diagnosis.diagnosis_code}")
         refs = list(dict.fromkeys(diagnosis.evidence_refs))
@@ -109,7 +133,7 @@ class DiagnosisGuard:
                 errors.append("订单链路未完整采集时必须说明缺失证据")
 
         verification = order_path.downstream_verification if order_path else None
-        required = self.required_diagnosis(ledger)
+        required = self.required_diagnosis(ledger, order_path)
         if required:
             required_stage, required_code = required
             if diagnosis.diagnosis_code != required_code:
@@ -181,9 +205,34 @@ class DiagnosisGuard:
         if errors:
             raise GuardViolation(errors)
 
-    def required_diagnosis(self, ledger: EvidenceLedger) -> tuple[CurrentStage, str] | None:
+    def required_diagnosis(
+        self,
+        ledger: EvidenceLedger,
+        order_path: OrderPathStatus | None = None,
+    ) -> tuple[CurrentStage, str] | None:
+        path_requirement = self.required_order_path_diagnosis(order_path)
+        if path_requirement is not None:
+            return path_requirement
         if self._group_order_is_expired(ledger):
             return CurrentStage.GROUP_BUY, "GROUP_EXPIRED"
+        return None
+
+    @staticmethod
+    def required_order_path_diagnosis(
+        order_path: OrderPathStatus | None,
+    ) -> tuple[CurrentStage, str] | None:
+        if order_path is None:
+            return None
+        if order_path.state == "conflict":
+            return CurrentStage.IDENTITY, "IDENTITY_CONFLICT"
+        if order_path.state == "not_found":
+            return CurrentStage.IDENTITY, "ORDER_NOT_FOUND"
+        if any(
+            step.required
+            and step.status in {ToolObservationStatus.UNAVAILABLE, ToolObservationStatus.INVALID}
+            for step in order_path.steps
+        ):
+            return CurrentStage.UNKNOWN, "DATA_SOURCE_UNAVAILABLE"
         return None
 
     @staticmethod

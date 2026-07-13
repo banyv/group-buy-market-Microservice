@@ -2,7 +2,7 @@ package cn.bugstack.domain.order.adapter.repository;
 
 public interface INotifyConsumeAuditRepository {
 
-    boolean isSucceeded(String sourceNotifyTaskUuid, String outTradeNo);
+    boolean isSucceeded(String sourceNotifyTaskUuid, String eventType, String outTradeNo);
 
     void markProcessing(String sourceNotifyTaskUuid, String eventType, String teamId, String outTradeNo);
 

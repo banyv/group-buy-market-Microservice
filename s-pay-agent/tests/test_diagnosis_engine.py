@@ -2,6 +2,7 @@ import asyncio
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -424,3 +425,56 @@ def test_queue_name_must_be_allowlisted() -> None:
 
     with pytest.raises(ToolUnavailable):
         asyncio.run(tools.query_queue_health("arbitrary_queue"))
+
+
+def test_consume_audit_query_uses_uuid_event_type_and_trade_number() -> None:
+    tools = LiveDiagnosticTools(make_settings())
+    fetch_one = AsyncMock(
+        return_value={
+            "source_notify_task_uuid": "task-1",
+            "event_type": "TEAM_SUCCESS",
+            "out_trade_no": "O-10001",
+            "status": "SUCCEEDED",
+        }
+    )
+    tools.mall_db.fetch_one = fetch_one  # type: ignore[method-assign]
+
+    record = asyncio.run(
+        tools.query_consume_audit("task-1", "TEAM_SUCCESS", "O-10001")
+    )
+
+    assert record is not None
+    sql, params = fetch_one.await_args.args
+    assert "AND event_type = %s" in sql
+    assert params == ("task-1", "TEAM_SUCCESS", "O-10001")
+
+
+def test_readiness_reports_core_mall_schema_separately_from_consume_audit() -> None:
+    tools = LiveDiagnosticTools(
+        Settings(
+            _env_file=None,
+            ENVIRONMENT=Environment.TEST,
+            MALL_MYSQL_HOST="db.test",
+            MALL_MYSQL_USER="readonly",
+            MALL_MYSQL_PASSWORD="readonly",
+            MARKET_MYSQL_HOST="db.test",
+            MARKET_MYSQL_USER="readonly",
+            MARKET_MYSQL_PASSWORD="readonly",
+            GROUP_BUY_HEALTH_URL=None,
+            MALL_HEALTH_URL=None,
+        )
+    )
+
+    async def schema_status(name: str, *_: object) -> DependencyStatus:
+        return DependencyStatus(
+            name=name,
+            status="down" if name == "mall_consume_audit" else "up",
+            detail="audit table is missing" if name == "mall_consume_audit" else None,
+        )
+
+    tools._mysql_dependency = schema_status  # type: ignore[method-assign]
+    readiness = asyncio.run(tools.readiness())
+    dependencies = {item.name: item for item in readiness.dependencies}
+
+    assert dependencies["mall_mysql"].status == "up"
+    assert dependencies["mall_consume_audit"].status == "down"

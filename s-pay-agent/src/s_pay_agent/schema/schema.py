@@ -146,6 +146,15 @@ class OrderPathStatus(BaseModel):
     downstream_verification: "DownstreamVerification | None" = None
 
 
+class ExecutionSummary(BaseModel):
+    """Auditable, non-sensitive summary of the controlled Agent execution."""
+
+    model_backend: str | None = None
+    first_plan_action: Literal["collect_order_path", "call_tool", "finish"] | None = None
+    first_plan_reason: str | None = None
+    order_path_state: str | None = None
+
+
 class ConsumerAuditRecord(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -203,6 +212,7 @@ class DiagnosisResult(BaseModel):
     order_path: OrderPathStatus | None = None
     downstream_verification: DownstreamVerification | None = None
     shadow_comparison: ShadowComparison | None = None
+    execution_summary: ExecutionSummary | None = None
     rendered_message: str = ""
 
 
@@ -330,6 +340,14 @@ class ToolCallAction(StrictModel):
     reason: str = Field(min_length=1, max_length=300)
 
 
+class CollectOrderPathAction(StrictModel):
+    """The only model action allowed to trigger the fixed order evidence workflow."""
+
+    action: Literal["collect_order_path"]
+    order_id: str = Field(pattern=IDENTIFIER_PATTERN)
+    reason: str = Field(min_length=1, max_length=300)
+
+
 class ModelDiagnosis(StrictModel):
     current_stage: CurrentStage
     diagnosis_code: str = Field(pattern=r"^[A-Z][A-Z0-9_]{2,63}$")
@@ -346,7 +364,10 @@ class FinishAction(StrictModel):
     diagnosis: ModelDiagnosis
 
 
-AgentAction = Annotated[ToolCallAction | FinishAction, Field(discriminator="action")]
+AgentAction = Annotated[
+    ToolCallAction | CollectOrderPathAction | FinishAction,
+    Field(discriminator="action"),
+]
 AGENT_ACTION_ADAPTER: TypeAdapter[AgentAction] = TypeAdapter(AgentAction)
 
 

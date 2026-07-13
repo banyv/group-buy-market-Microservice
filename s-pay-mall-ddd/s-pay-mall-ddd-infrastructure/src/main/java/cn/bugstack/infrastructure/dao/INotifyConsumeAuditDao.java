@@ -7,8 +7,9 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface INotifyConsumeAuditDao {
 
-    NotifyConsumeAudit queryByNotifyTaskAndOrder(
+    NotifyConsumeAudit queryByNotifyTaskEventAndOrder(
             @Param("sourceNotifyTaskUuid") String sourceNotifyTaskUuid,
+            @Param("eventType") String eventType,
             @Param("outTradeNo") String outTradeNo
     );
 

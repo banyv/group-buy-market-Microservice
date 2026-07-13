@@ -46,6 +46,7 @@ const elements = {
   diagnosedAt: document.querySelector('#diagnosed-at'),
   identityList: document.querySelector('#identity-list'),
   orderPathSection: document.querySelector('#order-path-section'),
+  executionSummary: document.querySelector('#execution-summary'),
   orderPathState: document.querySelector('#order-path-state'),
   orderPathList: document.querySelector('#order-path-list'),
   shadowComparisonSection: document.querySelector('#shadow-comparison-section'),
@@ -71,10 +72,26 @@ const elements = {
 
 const dependencyNames = {
   mall_mysql: '商城 MySQL',
+  mall_consume_audit: '商城消费审计表',
   market_mysql: '拼团 MySQL',
   rabbitmq: 'RabbitMQ',
+  consume_audit_enforcement: '消费审计启用时间',
+  'model-api': 'GPT 诊断模型配置',
+  'model-finetuned': 'Qwen 兜底模型配置',
+  'internal-tool-http': '内部只读工具通道',
   'group-buy-market': '拼团服务',
   's-pay-mall': '商城服务',
+}
+
+const toolNames = {
+  query_pay_order: '查询商城支付单',
+  query_pay_orders_by_user: '按用户查询商城订单',
+  query_group_buy_order_items: '查询拼团子单',
+  query_group_buy_order: '查询拼团主单',
+  query_notify_tasks: '查询通知任务',
+  query_consume_audit: '查询商城消费审计',
+  query_queue_health: '检查 RabbitMQ 队列',
+  query_service_health: '检查 Java 服务健康',
 }
 
 const identityNames = {
@@ -179,7 +196,7 @@ async function runDiagnosis(payload) {
     renderResult(result)
   } catch (error) {
     if (error.name === 'AbortError') {
-      renderRequestError('请求超时', '诊断超过 30 秒未完成，请检查依赖状态后重试。', false)
+      renderRequestError('请求超时', '诊断超过 180 秒未完成，请检查依赖状态后重试。', false)
     } else if (error instanceof ApiError) {
       renderApiError(error)
     } else {
@@ -267,7 +284,7 @@ function renderResult(result) {
 
   renderStage(result.current_stage)
   renderIdentity(result.resolved_identity || {})
-  renderOrderPath(result.order_path)
+  renderOrderPath(result.order_path, result.execution_summary)
   renderShadowComparison(result.shadow_comparison)
   renderCandidates(result.candidate_orders || [])
   renderEvidence(result.evidence || [])
@@ -308,11 +325,19 @@ function renderIdentity(identity) {
   }
 }
 
-function renderOrderPath(orderPath) {
-  const visible = orderPath && orderPath.state && orderPath.state !== 'not_requested'
+function renderOrderPath(orderPath, executionSummary) {
+  const visible = Boolean(
+    (orderPath && orderPath.state && orderPath.state !== 'not_requested') || executionSummary,
+  )
   elements.orderPathSection.hidden = !visible
   clearElement(elements.orderPathList)
   if (!visible) return
+
+  renderExecutionSummary(executionSummary)
+  if (!orderPath || !orderPath.state || orderPath.state === 'not_requested') {
+    elements.orderPathState.textContent = '模型尚未完成固定订单链采集。'
+    return
+  }
 
   const stateText = {
     complete: '订单关联证据已完整采集',
@@ -320,15 +345,35 @@ function renderOrderPath(orderPath) {
     not_found: '未找到可关联的订单记录',
     conflict: '订单关联到多个拼团对象，已停止合并诊断',
   }
-  elements.orderPathState.textContent = stateText[orderPath.state] || orderPath.state
+  const verification = orderPath.downstream_verification
+  const verificationText = verification
+    ? `；下游验证：${downstreamStatusLabel(verification.status)}${verification.detail ? `（${verification.detail}）` : ''}`
+    : ''
+  elements.orderPathState.textContent = `${stateText[orderPath.state] || orderPath.state}${verificationText}`
   for (const step of orderPath.steps || []) {
     const item = document.createElement('li')
     item.className = `order-path-step status-${toClassName(step.status)}`
     const requirement = step.required ? '必需' : '辅助'
     const detail = step.detail ? `：${step.detail}` : ''
-    item.textContent = `${step.tool} (${requirement}) - ${step.status}${detail}`
+    item.textContent = `${toolNames[step.tool] || step.tool}（${requirement}）- ${toolStatusLabel(step.status)}${detail}`
     elements.orderPathList.append(item)
   }
+}
+
+function renderExecutionSummary(summary) {
+  if (!summary || !summary.first_plan_action) {
+    elements.executionSummary.hidden = true
+    elements.executionSummary.textContent = ''
+    return
+  }
+  const action = summary.first_plan_action === 'collect_order_path'
+    ? '模型已下发固定订单链采集任务'
+    : `模型首个动作：${summary.first_plan_action}`
+  const backend = summary.model_backend ? `；模型后端：${summary.model_backend}` : ''
+  const reason = summary.first_plan_reason ? `；任务原因：${summary.first_plan_reason}` : ''
+  const pathState = summary.order_path_state ? `；工作流状态：${orderPathStateLabel(summary.order_path_state)}` : ''
+  elements.executionSummary.textContent = `${action}${backend}${reason}${pathState}`
+  elements.executionSummary.hidden = false
 }
 
 function renderShadowComparison(comparison) {
@@ -588,6 +633,37 @@ function dependencyStatusLabel(status) {
   if (status === 'down') return '异常'
   if (status === 'not_configured') return '未配置'
   return status || '未知'
+}
+
+function toolStatusLabel(status) {
+  if (status === 'success') return '成功'
+  if (status === 'not_found') return '未找到记录'
+  if (status === 'unavailable') return '不可用'
+  if (status === 'invalid') return '结果无效'
+  return status || '未知'
+}
+
+function orderPathStateLabel(state) {
+  const labels = {
+    complete: '已完整采集',
+    partial: '证据不完整',
+    not_found: '未找到订单',
+    conflict: '身份冲突',
+    not_requested: '未采集',
+  }
+  return labels[state] || state || '未知'
+}
+
+function downstreamStatusLabel(status) {
+  const labels = {
+    CONFIRMED: '已确认闭环',
+    PENDING: '等待下游处理',
+    FAILED: '下游处理失败',
+    UNAVAILABLE: '下游证据不可用',
+    HISTORICAL_UNVERIFIED: '历史订单无法证明',
+    NOT_APPLICABLE: '当前无需下游验证',
+  }
+  return labels[status] || status || '未知'
 }
 
 function outcomeClass(outcome) {

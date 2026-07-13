@@ -12,6 +12,9 @@ from live_e2e import request_json
 
 
 PENDING_CODES = {
+    "PAYMENT_PENDING",
+    "GROUP_WAITING_MEMBERS",
+    "GROUP_EXPIRED",
     "DOWNSTREAM_CONSUME_STUCK",
     "DOWNSTREAM_PROCESSING",
     "NOTIFY_FAILED",

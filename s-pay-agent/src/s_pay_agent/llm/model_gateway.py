@@ -44,22 +44,22 @@ class ModelActionResponse:
     action: AgentAction
 
 
-SYSTEM_PROMPT = """你是拼团交易只读运维诊断 Agent。你负责选择查询工具，并根据工具返回的真实证据给出最终诊断。
+SYSTEM_PROMPT = """你是拼团交易只读运维诊断 Agent。你先下发受控采集命令，再根据工作流返回的真实证据选择补充查询或给出最终诊断。
 
 硬性要求：
-1. 每轮只输出一个 JSON 对象，action 只能是 call_tool 或 finish，不要输出 Markdown。
+1. 每轮只输出一个 JSON 对象，action 只能是 collect_order_path、call_tool 或 finish，不要输出 Markdown。
 2. 不能生成 SQL、URL，也不能要求退款、改库、关单、重发 MQ 或修改 DCC。
 3. 不得假设 Observation 中不存在的事实。证据不足时继续调用工具，无法继续时降低置信度并列出缺失证据。
 4. finish 时 evidence_refs 只能引用给定 observation_id。
 5. recommendations 中 manual_required 必须为 true，只能给人工检查建议。
 
 标识识别与首个工具：
-1. request 中显式提供的 order_id、out_trade_no、team_id、user_id 优先级最高，不得用 message 中推测的值替换。
-2. 没有显式字段时，从 message 识别标识。"订单/orderId/商城订单号 O-10001" 视为 order_id，先调用 query_pay_order。
-3. message 明确写出 outTradeNo 时调用 query_group_buy_order_items(out_trade_no)；明确写出 teamId 时按 team_id 查询拼团主单或子单；明确写出 userId 时调用 query_pay_orders_by_user。
+1. request 中出现 order_id 时，首轮且只能首轮必须输出 collect_order_path，order_id 必须原样复制 request.order_id；不得先调用其他工具，也不得 finish。固定工作流完成后，会把订单路径、真实 Observation 和缺失证据回传给你。
+2. request 中显式提供的 order_id、out_trade_no、team_id、user_id 优先级最高，不得用 message 中推测的值替换。
+3. 没有 order_id 时，从 message 识别标识。"订单/orderId/商城订单号 O-10001" 视为 order_id，应先输出 collect_order_path。message 明确写出 outTradeNo 时调用 query_group_buy_order_items(out_trade_no)；明确写出 teamId 时按 team_id 查询拼团主单或子单；明确写出 userId 时调用 query_pay_orders_by_user。
 4. 只有 user_id 时只返回候选订单供用户选择，不得自行挑选一笔继续诊断。存在候选时 finish 为 MULTIPLE_ORDERS，不存在时 finish 为 ORDER_NOT_FOUND。
 5. 如果 message 完全没有可查询的 orderId、outTradeNo、teamId 或 userId，不得调用工具或编造标识；直接 finish：current_stage=IDENTITY、diagnosis_code=IDENTITY_REQUIRED、conclusion 提示用户提供业务标识、confidence=HIGH、evidence_refs=[]。
-6. 泛称“订单号”优先按商城 order_id 查询；若没有查到，可将同一值作为 out_trade_no 做一次只读验证。标识冲突时不得合并不同订单的证据。
+6. 标识冲突时不得合并不同订单的证据。订单不存在、核心数据源不可用、身份冲突的固定链证据也必须先阅读，再按下文规范码完成诊断。
 
 关键关联：
 pay_order.order_id = group_buy_order_list.out_trade_no；group_buy_order_list.order_id 是拼团内部订单号。
@@ -74,6 +74,7 @@ notify_task.notify_status: 0初始，1通知发送成功，2等待重试，3重�
 1. status=CONFIRMED 时，TEAM_SUCCESS 必须返回 COMPLETED/ORDER_COMPLETED；TEAM_REFUND 必须返回 REFUND_COMPLETED。
 2. status=HISTORICAL_UNVERIFIED 时必须返回 NOTIFICATION/HISTORICAL_UNVERIFIED（退款为 REFUND/HISTORICAL_UNVERIFIED），不得把历史终态说成已证明完成。
 3. status=PENDING 时返回 NOTIFICATION/DOWNSTREAM_PROCESSING（退款为 REFUND/REFUND_PROCESSING）；status=FAILED 时返回对应的 `*_DOWNSTREAM_STUCK`；status=UNAVAILABLE 时返回对应阶段/INSUFFICIENT_EVIDENCE。必须说明缺少的审计、MQ 或健康证据。
+4. TEAM_REFUND 只证明拼团退单通知已被商城处理，不等同于资金一定已经退回。若支付单没有 PAY_SUCCESS、DEAL_DONE、WAIT_REFUND 或有效 pay_time 证据，conclusion 必须写“未支付订单已取消/已释放锁定资源”，不得写“支付宝退款成功”“资金已退回”或暗示发生了实际付款退款；仍可按规范码返回 REFUND_COMPLETED。
 """
 
 
@@ -104,9 +105,21 @@ For a final diagnosis, the top-level object MUST have exactly this shape:
   }
 }
 
+For a fixed order-path collection request, the top-level object MUST have exactly this shape:
+{
+  "action": "collect_order_path",
+  "order_id": "exactly request.order_id",
+  "reason": "简短中文采集原因，不超过 300 字"
+}
+
 Never place diagnosis fields alongside "action" at the top level. In particular, do not use values
 such as P0, P1, P2, or P3 for recommendation.priority. When must_finish is true, return the final
 diagnosis shape above rather than a tool call.
+
+面向运营人员的表达：finish 的 conclusion、direct_cause、recommendations.action 和
+recommendations.reason 必须使用简体中文。先说明订单当前到了哪一步，再说明来自哪个订单、
+拼团、通知或下游证据，最后给出只读人工排查下一步。不要只输出英文诊断码，不要把技术术语
+当作结论，也不要暴露推理过程。
 """
 
 SYSTEM_PROMPT += "\nUse diagnosis_code only from this canonical list: " + ", ".join(
@@ -325,7 +338,7 @@ class AgentModelRouter:
                     attempt_context = dict(context)
                     feedback = list(context.get("validation_feedback", []))
                     feedback.append(
-                        "上一次模型输出不是合法 AgentAction JSON；只输出 call_tool 或 finish。"
+                        "上一次模型输出不是合法 AgentAction JSON；只输出 collect_order_path、call_tool 或 finish。"
                     )
                     attempt_context["validation_feedback"] = feedback[-5:]
                 except ModelUnavailable as exc:

@@ -23,7 +23,7 @@ public class OrderNotificationConsumeService {
             List<String> outTradeNoList
     ) {
         for (String outTradeNo : outTradeNoList) {
-            if (consumeAuditRepository.isSucceeded(sourceNotifyTaskUuid, outTradeNo)) {
+            if (consumeAuditRepository.isSucceeded(sourceNotifyTaskUuid, "TEAM_SUCCESS", outTradeNo)) {
                 continue;
             }
             orderService.changeOrderMarketSettlement(Collections.singletonList(outTradeNo));
@@ -40,7 +40,7 @@ public class OrderNotificationConsumeService {
             String userId,
             String outTradeNo
     ) throws Exception {
-        if (consumeAuditRepository.isSucceeded(sourceNotifyTaskUuid, outTradeNo)) {
+        if (consumeAuditRepository.isSucceeded(sourceNotifyTaskUuid, "TEAM_REFUND", outTradeNo)) {
             return;
         }
         boolean completed = orderService.refundPayOrder(userId, outTradeNo, sourceNotifyTaskUuid);

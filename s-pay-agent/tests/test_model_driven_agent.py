@@ -155,6 +155,20 @@ def action(payload: dict[str, Any]) -> AgentAction:
     return AGENT_ACTION_ADAPTER.validate_python(payload)
 
 
+def collect_order_path(order_id: str = "O-10001") -> AgentAction:
+    return action(
+        {
+            "action": "collect_order_path",
+            "order_id": order_id,
+            "reason": "先按订单号采集支付、拼团、通知和下游证据",
+        }
+    )
+
+
+def order_path_not_collected(context: dict[str, Any]) -> bool:
+    return context["order_path"]["state"] == "not_requested"
+
+
 def make_service(
     settings: Settings,
     models: dict[ModelBackend, Any],
@@ -176,22 +190,11 @@ def make_service(
 def test_model_drives_multi_step_notification_diagnosis() -> None:
     def script(context: dict[str, Any]) -> AgentAction:
         observations = context["observations"]
-        tool_steps = [
-            ("query_pay_order", {"order_id": "O-10001"}),
-            ("query_group_buy_order_items", {"out_trade_no": "O-10001"}),
-            ("query_group_buy_order", {"team_id": "T-1"}),
-            ("query_notify_tasks", {"team_id": "T-1"}),
-        ]
-        if len(observations) < len(tool_steps):
-            tool, arguments = tool_steps[len(observations)]
-            return action(
-                {
-                    "action": "call_tool",
-                    "tool": tool,
-                    "arguments": arguments,
-                    "reason": "继续收集订单链路证据",
-                }
-            )
+        if order_path_not_collected(context):
+            return collect_order_path()
+        assert context["controlled_workflow"]["required_before_finish"] is True
+        assert context["order_path"]["state"] == "complete"
+        assert len(observations) == 5
         return action(
             {
                 "action": "finish",
@@ -223,13 +226,57 @@ def test_model_drives_multi_step_notification_diagnosis() -> None:
 
     assert result.diagnosis_code == "NOTIFY_RETRYING"
     assert result.current_stage == "NOTIFICATION"
-    assert len(result.evidence) == 4
+    assert result.execution_summary is not None
+    assert result.execution_summary.first_plan_action == "collect_order_path"
+    assert result.execution_summary.order_path_state == "complete"
+    assert len(result.evidence) == 5
     assert [name for name, _ in executor.calls] == [
         "query_pay_order",
         "query_group_buy_order_items",
         "query_group_buy_order",
+        "query_group_buy_order_items",
         "query_notify_tasks",
     ]
+
+
+def test_unpaid_refund_uses_cancellation_wording() -> None:
+    ledger = EvidenceLedger()
+    ledger.add(
+        ToolObservation(
+            observation_id="obs-unpaid01",
+            tool="query_pay_order",
+            arguments={"order_id": "O-10001"},
+            status=ToolObservationStatus.SUCCESS,
+            data={"order_id": "O-10001", "status": "CLOSE", "pay_time": None},
+            observed_at=datetime.now(timezone.utc),
+            elapsed_ms=1,
+        )
+    )
+    diagnosis = ModelDiagnosis(
+        current_stage="REFUND",
+        diagnosis_code="REFUND_COMPLETED",
+        conclusion="订单退款完成",
+        direct_cause="模型的泛化描述",
+        evidence_refs=["obs-unpaid01"],
+        recommendations=[],
+        confidence="HIGH",
+        missing_evidence=[],
+    )
+    order_path = OrderPathStatus(
+        state="complete",
+        downstream_verification=DownstreamVerification(
+            status=DownstreamVerificationStatus.CONFIRMED,
+            event_type="TEAM_REFUND",
+        ),
+    )
+
+    normalized = ModelDrivenDiagnosisService._clarify_unpaid_refund_diagnosis(
+        diagnosis, ledger, order_path
+    )
+
+    assert normalized.diagnosis_code == "REFUND_COMPLETED"
+    assert normalized.conclusion.startswith("订单未完成支付，现已取消")
+    assert "不表示发生了资金退款" in normalized.direct_cause
 
 
 @pytest.mark.parametrize("backend", [ModelBackend.API, ModelBackend.FINETUNED])
@@ -242,15 +289,8 @@ def test_message_only_identifier_drives_the_same_tool_workflow(
         assert context["request"]["message"] == message
         assert context["request"]["order_id"] == "O-10001"
         observations = context["observations"]
-        if not observations:
-            return action(
-                {
-                    "action": "call_tool",
-                    "tool": "query_pay_order",
-                    "arguments": {"order_id": "O-10001"},
-                    "reason": "从问题描述识别商城订单号并确认支付状态",
-                }
-            )
+        if order_path_not_collected(context):
+            return collect_order_path()
         return action(
             {
                 "action": "finish",
@@ -275,7 +315,8 @@ def test_message_only_identifier_drives_the_same_tool_workflow(
 
     assert result.diagnosis_code == "PAY_ORDER_FOUND"
     assert result.resolved_identity.order_id == "O-10001"
-    assert executor.calls == [("query_pay_order", {"order_id": "O-10001"})]
+    assert executor.calls[0] == ("query_pay_order", {"order_id": "O-10001"})
+    assert len(executor.calls) == 5
 
 
 def test_message_without_identifier_requests_input_without_calling_tools() -> None:
@@ -297,13 +338,98 @@ def test_message_without_identifier_requests_input_without_calling_tools() -> No
             }
         ),
     )
-    service, executor = make_service(make_settings(), {ModelBackend.API: model})
+    service, executor = make_service(
+        make_settings(MODEL_MAX_RETRIES=3), {ModelBackend.API: model}
+    )
 
     result = asyncio.run(service.diagnose(DiagnosisRequest(message="为什么我的订单没有成团？")))
 
     assert result.diagnosis_code == "IDENTITY_REQUIRED"
     assert result.outcome == "NEEDS_INPUT"
     assert executor.calls == []
+
+
+def test_early_finish_is_rejected_then_fixed_order_evidence_reaches_the_model() -> None:
+    def script(context: dict[str, Any]) -> AgentAction:
+        if not context["validation_feedback"]:
+            return action(
+                {
+                    "action": "finish",
+                    "diagnosis": {
+                        "current_stage": "PAYMENT",
+                        "diagnosis_code": "PAY_ORDER_FOUND",
+                        "conclusion": "已找到支付订单",
+                        "direct_cause": "支付单存在",
+                        "evidence_refs": [],
+                        "recommendations": [],
+                        "confidence": "HIGH",
+                        "missing_evidence": [],
+                    },
+                }
+            )
+        if order_path_not_collected(context):
+            return collect_order_path()
+        assert len(context["observations"]) == 5
+        return action(
+            {
+                "action": "finish",
+                "diagnosis": {
+                    "current_stage": "PAYMENT",
+                    "diagnosis_code": "PAY_ORDER_FOUND",
+                    "conclusion": "商城支付订单已找到，仍需结合拼团证据判断后续状态。",
+                    "direct_cause": "固定订单链已返回支付单和关联拼团记录。",
+                    "evidence_refs": [context["observations"][0]["observation_id"]],
+                    "recommendations": [],
+                    "confidence": "HIGH",
+                    "missing_evidence": [],
+                },
+            }
+        )
+
+    model = ScriptModel(ModelBackend.API, script)
+    service, executor = make_service(make_settings(), {ModelBackend.API: model})
+
+    result = asyncio.run(service.diagnose(DiagnosisRequest(order_id="O-10001")))
+
+    assert result.diagnosis_code == "PAY_ORDER_FOUND"
+    assert model.calls == 3
+    assert len(executor.calls) == 5
+
+
+def test_wrong_or_duplicate_collect_order_path_is_rejected_without_an_extra_workflow() -> None:
+    def script(context: dict[str, Any]) -> AgentAction:
+        if not context["validation_feedback"]:
+            return collect_order_path("O-WRONG")
+        if order_path_not_collected(context):
+            return collect_order_path()
+        if len(context["validation_feedback"]) == 1:
+            return collect_order_path()
+        return action(
+            {
+                "action": "finish",
+                "diagnosis": {
+                    "current_stage": "PAYMENT",
+                    "diagnosis_code": "PAY_ORDER_FOUND",
+                    "conclusion": "商城支付订单已找到。",
+                    "direct_cause": "固定订单链已返回支付单。",
+                    "evidence_refs": [context["observations"][0]["observation_id"]],
+                    "recommendations": [],
+                    "confidence": "HIGH",
+                    "missing_evidence": [],
+                },
+            }
+        )
+
+    model = ScriptModel(ModelBackend.API, script)
+    service, executor = make_service(
+        make_settings(MODEL_MAX_RETRIES=3), {ModelBackend.API: model}
+    )
+
+    result = asyncio.run(service.diagnose(DiagnosisRequest(order_id="O-10001")))
+
+    assert result.diagnosis_code == "PAY_ORDER_FOUND"
+    assert model.calls == 4
+    assert len(executor.calls) == 5
 
 
 def test_primary_model_failure_uses_finetuned_fallback() -> None:
@@ -357,16 +483,21 @@ def test_all_models_unavailable_returns_partial_evidence() -> None:
 
 
 def test_duplicate_tool_call_is_not_executed_twice() -> None:
-    repeated = ScriptModel(
-        ModelBackend.API,
-        lambda _: action(
+    def repeated_script(context: dict[str, Any]) -> AgentAction:
+        if order_path_not_collected(context):
+            return collect_order_path()
+        return action(
             {
                 "action": "call_tool",
                 "tool": "query_pay_order",
                 "arguments": {"order_id": "O-10001"},
                 "reason": "重复查询测试",
             }
-        ),
+        )
+
+    repeated = ScriptModel(
+        ModelBackend.API,
+        repeated_script,
     )
     settings = make_settings(MODEL_MAX_RETRIES=2)
     service, executor = make_service(settings, {ModelBackend.API: repeated})
@@ -374,7 +505,9 @@ def test_duplicate_tool_call_is_not_executed_twice() -> None:
     result = asyncio.run(service.diagnose(DiagnosisRequest(order_id="O-10001")))
 
     assert result.diagnosis_code == "MODEL_UNAVAILABLE"
-    assert len(executor.calls) == 1
+    assert [call for call in executor.calls if call[0] == "query_pay_order"] == [
+        ("query_pay_order", {"order_id": "O-10001"})
+    ]
 
 
 def test_invalid_evidence_reference_is_returned_to_model_for_correction() -> None:
@@ -461,17 +594,20 @@ def test_finetuned_primary_failure_uses_api_fallback() -> None:
 
 def test_max_tool_calls_returns_explicit_partial_code() -> None:
     def script(context: dict[str, Any]) -> AgentAction:
-        count = len(context["observations"])
-        tool, arguments = (
-            ("query_pay_order", {"order_id": "O-10001"})
-            if count == 0
-            else (
-                "query_group_buy_order_items",
-                {"out_trade_no": "O-10001"},
-            )
-            if count == 1
-            else ("query_group_buy_order", {"team_id": "T-1"})
+        if order_path_not_collected(context):
+            return collect_order_path()
+        supplemental_count = len(
+            [
+                observation
+                for observation in context["observations"]
+                if observation["tool"] in {"query_pay_orders_by_user", "query_queue_health"}
+            ]
         )
+        tool, arguments = [
+            ("query_pay_orders_by_user", {"user_id": "U-1"}),
+            ("query_queue_health", {"queue_name": "s_pay_mall_queue_2_topic_team_success"}),
+            ("query_queue_health", {"queue_name": "s_pay_mall_queue_2_topic_team_refund"}),
+        ][supplemental_count]
         return action(
             {
                 "action": "call_tool",
@@ -490,7 +626,7 @@ def test_max_tool_calls_returns_explicit_partial_code() -> None:
     result = asyncio.run(service.diagnose(DiagnosisRequest(order_id="O-10001")))
 
     assert result.diagnosis_code == "AGENT_MAX_STEPS_EXCEEDED"
-    assert len(executor.calls) == 2
+    assert len(executor.calls) == 7
 
 
 def test_guard_rejects_write_recommendation() -> None:
@@ -557,6 +693,8 @@ def test_guard_rejects_waiting_code_when_group_deadline_has_passed() -> None:
 
 def test_complete_order_path_stays_diagnosed_when_model_lists_optional_gaps() -> None:
     def script(context: dict[str, Any]) -> AgentAction:
+        if order_path_not_collected(context):
+            return collect_order_path()
         return action(
             {
                 "action": "finish",
@@ -582,23 +720,28 @@ def test_complete_order_path_stays_diagnosed_when_model_lists_optional_gaps() ->
 
 
 def test_expired_group_evidence_overrides_an_incorrect_model_code() -> None:
-    model = ScriptModel(
-        ModelBackend.API,
-        lambda _: action(
+    def wrong_code_after_collection(context: dict[str, Any]) -> AgentAction:
+        if order_path_not_collected(context):
+            return collect_order_path()
+        return action(
             {
                 "action": "finish",
                 "diagnosis": {
                     "current_stage": "GROUP_BUY",
                     "diagnosis_code": "GROUP_WAITING_MEMBERS",
-                    "conclusion": "group is still waiting",
-                    "direct_cause": "member count is below target",
+                    "conclusion": "拼团仍在等待成员",
+                    "direct_cause": "成员数尚未达到目标",
                     "evidence_refs": [],
                     "recommendations": [],
                     "confidence": "LOW",
                     "missing_evidence": [],
                 },
             }
-        ),
+        )
+
+    model = ScriptModel(
+        ModelBackend.API,
+        wrong_code_after_collection,
     )
     settings = make_settings(ORDER_CHAIN_PREFETCH_ENABLED=True, MODEL_MAX_RETRIES=1)
     service, _ = make_service(settings, {ModelBackend.API: model}, ExpiredGroupExecutor())

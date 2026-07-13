@@ -28,6 +28,33 @@ def render_diagnosis_template(result: DiagnosisResult) -> str:
         lines.extend(f"- {item.action}（{item.reason}）" for item in result.recommendations)
     if result.missing_evidence:
         lines.append("缺失证据：" + "；".join(result.missing_evidence))
+    if result.downstream_verification:
+        verification = result.downstream_verification
+        detail = f"；{verification.detail}" if verification.detail else ""
+        event_type = verification.event_type or "未识别通知类型"
+        lines.append(f"下游验证：{verification.status.value}（{event_type}{detail}）")
+    if result.shadow_comparison:
+        comparison = result.shadow_comparison
+        if comparison.matches_model:
+            lines.append("模型与规则基准：一致")
+        else:
+            lines.append(
+                "模型与规则基准：不一致，需人工复核"
+                f"（规则={comparison.reference_diagnosis_code}/{comparison.reference_current_stage.value}）"
+            )
+    if result.execution_summary:
+        summary = result.execution_summary
+        items = []
+        if summary.model_backend:
+            items.append(f"模型={summary.model_backend}")
+        if summary.first_plan_action:
+            items.append(f"首个计划={summary.first_plan_action}")
+        if summary.first_plan_reason:
+            items.append(f"原因={summary.first_plan_reason}")
+        if summary.order_path_state:
+            items.append(f"订单链={summary.order_path_state}")
+        if items:
+            lines.append("执行摘要：" + "；".join(items))
     if result.candidate_orders:
         lines.append("候选订单：")
         lines.extend(

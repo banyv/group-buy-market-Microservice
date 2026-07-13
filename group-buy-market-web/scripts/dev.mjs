@@ -12,8 +12,8 @@ const startupTimeoutMs = 8_000
 const pythonCandidates = process.env.S_PAY_AGENT_PYTHON
   ? [process.env.S_PAY_AGENT_PYTHON]
   : [
-      'E:\\ANACONDA\\python.exe',
       'C:\\Users\\Administrator\\miniconda3\\python.exe',
+      'E:\\ANACONDA\\python.exe',
       process.env.PYTHON || 'python',
     ].filter((candidate, index, values) =>
       (candidate === 'python' || existsSync(candidate)) && values.indexOf(candidate) === index,

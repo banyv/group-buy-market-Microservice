@@ -2,13 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.bugstack.infrastructure.dao.INotifyConsumeAuditDao">
 
-    <select id="queryByNotifyTaskAndOrder" resultType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
+    <select id="queryByNotifyTaskEventAndOrder" resultType="cn.bugstack.infrastructure.dao.po.NotifyConsumeAudit">
         SELECT id, source_notify_task_uuid AS sourceNotifyTaskUuid, event_type AS eventType,
                team_id AS teamId, out_trade_no AS outTradeNo, status, attempt_count AS attemptCount,
                last_error AS lastError, processed_at AS processedAt, create_time AS createTime,
                update_time AS updateTime
         FROM mall_notify_consume_audit
         WHERE source_notify_task_uuid = #{sourceNotifyTaskUuid}
+          AND event_type = #{eventType}
           AND out_trade_no = #{outTradeNo}
         LIMIT 1
     </select>

@@ -191,8 +191,10 @@ CONSUME_AUDIT_COLUMNS = """
     last_error, processed_at, create_time, update_time
 """
 
-MALL_SCHEMA_PROBES = (
+MALL_CORE_SCHEMA_PROBES = (
     f"SELECT {PAY_ORDER_COLUMNS} FROM pay_order LIMIT 0",
+)
+MALL_CONSUME_AUDIT_SCHEMA_PROBES = (
     f"SELECT {CONSUME_AUDIT_COLUMNS} FROM mall_notify_consume_audit LIMIT 0",
 )
 MARKET_SCHEMA_PROBES = (
@@ -334,9 +336,10 @@ class LiveDiagnosticTools:
             f"""SELECT {CONSUME_AUDIT_COLUMNS}
                 FROM mall_notify_consume_audit
                 WHERE source_notify_task_uuid = %s
+                  AND event_type = %s
                   AND out_trade_no = %s
                 LIMIT 1""",
-            (source_notify_task_uuid, out_trade_no),
+            (source_notify_task_uuid, event_type, out_trade_no),
         )
         return ConsumerAuditRecord.model_validate(row) if row else None
 
@@ -468,7 +471,13 @@ class LiveDiagnosticTools:
                 "mall_mysql",
                 self.settings.mall_mysql_configured,
                 self.mall_db,
-                MALL_SCHEMA_PROBES,
+                MALL_CORE_SCHEMA_PROBES,
+            ),
+            await self._mysql_dependency(
+                "mall_consume_audit",
+                self.settings.mall_mysql_configured,
+                self.mall_db,
+                MALL_CONSUME_AUDIT_SCHEMA_PROBES,
             ),
             await self._mysql_dependency(
                 "market_mysql",

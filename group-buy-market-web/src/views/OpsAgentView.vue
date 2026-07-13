@@ -8,7 +8,13 @@
       </div>
       <div class="ops-actions">
         <button class="ops-button" type="button" @click="reloadConsole">重新加载</button>
-        <button class="ops-button ops-button-primary" type="button" @click="openStandalone">
+        <button
+          class="ops-button ops-button-primary"
+          type="button"
+          :disabled="!agentUrlConfigured"
+          title="生产环境需先配置 VITE_AGENT_CONSOLE_URL"
+          @click="openStandalone"
+        >
           新窗口打开
         </button>
       </div>
@@ -21,8 +27,8 @@
       </div>
       <div v-else-if="loadFailed" class="frame-state frame-state-error" role="alert">
         <strong>Agent 工作台暂时无法访问</strong>
-        <span>{{ standaloneUrl }}</span>
-        <button class="ops-button" type="button" @click="reloadConsole">重新连接</button>
+        <span>{{ failureDetail }}</span>
+        <button v-if="agentUrlConfigured" class="ops-button" type="button" @click="reloadConsole">重新连接</button>
       </div>
       <iframe
         v-if="agentReady"
@@ -56,14 +62,23 @@ let loadTimer: number | undefined
 let healthTimer: number | undefined
 let healthCheckInFlight = false
 
-const standaloneUrl = computed(() => normalizeAgentUrl(import.meta.env.VITE_AGENT_CONSOLE_URL))
+const configuredAgentUrl = String(import.meta.env.VITE_AGENT_CONSOLE_URL || '').trim()
+const agentUrlConfigured = computed(() => import.meta.env.DEV || Boolean(configuredAgentUrl))
+const standaloneUrl = computed(() => normalizeAgentUrl(configuredAgentUrl))
+const failureDetail = computed(() =>
+  agentUrlConfigured.value
+    ? standaloneUrl.value
+    : '生产环境必须配置 VITE_AGENT_CONSOLE_URL，不能使用浏览器本机的 127.0.0.1:8808。',
+)
 const embeddedUrl = computed(() => {
+  if (!standaloneUrl.value) return ''
   const url = new URL(standaloneUrl.value)
   url.searchParams.set('embed', '1')
   return url.toString()
 })
 const healthUrl = computed(() => {
   if (import.meta.env.DEV) return '/agent-health/health'
+  if (!standaloneUrl.value) return ''
   return new URL('health', standaloneUrl.value).toString()
 })
 
@@ -78,6 +93,7 @@ onBeforeUnmount(() => {
 })
 
 function normalizeAgentUrl(configuredUrl?: string) {
+  if (!configuredUrl && !import.meta.env.DEV) return ''
   try {
     return new URL(configuredUrl || DEFAULT_AGENT_URL, window.location.origin).toString()
   } catch {
@@ -120,6 +136,7 @@ async function refreshAgentHealth() {
 }
 
 async function requestAgentHealth() {
+  if (!agentUrlConfigured.value || !healthUrl.value) return false
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS)
   try {
@@ -161,6 +178,7 @@ function reloadConsole() {
 }
 
 function openStandalone() {
+  if (!standaloneUrl.value) return
   window.open(standaloneUrl.value, '_blank', 'noopener,noreferrer')
 }
 </script>
@@ -227,6 +245,11 @@ function openStandalone() {
 
 .ops-button:hover {
   background: #3a454e;
+}
+
+.ops-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .ops-button-primary {

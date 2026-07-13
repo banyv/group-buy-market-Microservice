@@ -19,6 +19,8 @@ def test_model_gateway_reads_responses_api_output_text() -> None:
 
 
 def test_model_system_prompt_specifies_nested_finish_action_contract() -> None:
+    assert '"action": "collect_order_path"' in SYSTEM_PROMPT
     assert '"action": "finish"' in SYSTEM_PROMPT
     assert '"diagnosis": {' in SYSTEM_PROMPT
     assert '"priority": "HIGH|MEDIUM|LOW"' in SYSTEM_PROMPT
+    assert "未支付订单已取消/已释放锁定资源" in SYSTEM_PROMPT

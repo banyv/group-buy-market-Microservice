@@ -25,7 +25,7 @@ public class TeamSuccessTopicListener {
 
     @RabbitListener(
             queues = "${spring.rabbitmq.config.consumer.topic_team_success.queue}",
-            containerFactory = "teamNotificationRabbitListenerContainerFactory"
+            containerFactory = "teamSuccessNotificationRabbitListenerContainerFactory"
     )
     public void listener(
             String message,

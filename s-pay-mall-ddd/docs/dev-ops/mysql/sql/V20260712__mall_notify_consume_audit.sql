@@ -11,7 +11,7 @@ CREATE TABLE mall_notify_consume_audit (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_notify_order (source_notify_task_uuid, out_trade_no),
+    UNIQUE KEY uk_notify_event_order (source_notify_task_uuid, event_type, out_trade_no),
     KEY idx_order_event (out_trade_no, event_type),
     KEY idx_team_status (team_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Mall MQ consumer audit';

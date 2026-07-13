@@ -310,6 +310,7 @@ class OrderPathCollector:
                     missing,
                     "query_queue_health",
                     {"queue_name": queue_name},
+                    required=False,
                 )
                 queue = self._record(observation) or {}
                 if observation.status != ToolObservationStatus.SUCCESS:
@@ -331,6 +332,7 @@ class OrderPathCollector:
                 missing,
                 "query_service_health",
                 {"service_name": service_name},
+                required=False,
             )
             health = self._record(observation) or {}
             if observation.status != ToolObservationStatus.SUCCESS:

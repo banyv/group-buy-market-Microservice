@@ -5,6 +5,7 @@ from typing import Protocol
 from s_pay_agent.agent_runtime import ModelDrivenDiagnosisService
 from s_pay_agent.core import DiagnosisMode, Settings
 from s_pay_agent.diagnosis.engine import DiagnosisService
+from s_pay_agent.llm import render_diagnosis_template
 from s_pay_agent.schema import (
     CurrentStage,
     DiagnosisRequest,
@@ -43,13 +44,20 @@ class RoutedDiagnosisService:
             result.downstream_verification = result.order_path.downstream_verification
         if self.settings.DIAGNOSIS_MODE == DiagnosisMode.SHADOW:
             await self._compare_legacy(request, result)
+        # Downstream verification and the shadow reference are appended here,
+        # after the model service creates its base result. Re-render so /invoke
+        # and the structured API describe the same final outcome.
+        result.rendered_message = render_diagnosis_template(result)
         return result
 
     async def _compare_legacy(
         self, request: DiagnosisRequest, model_result: DiagnosisResult
     ) -> None:
         try:
-            legacy_result = await self.legacy.diagnose(request)
+            reference = getattr(self.legacy, "diagnose_reference", None)
+            legacy_result = (
+                await reference(request) if reference is not None else await self.legacy.diagnose(request)
+            )
             reference_code, reference_stage = self._normalized_reference(
                 legacy_result, model_result
             )

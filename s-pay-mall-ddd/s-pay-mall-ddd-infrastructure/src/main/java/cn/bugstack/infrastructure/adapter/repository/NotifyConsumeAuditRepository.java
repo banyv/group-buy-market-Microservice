@@ -16,8 +16,10 @@ public class NotifyConsumeAuditRepository implements INotifyConsumeAuditReposito
     private INotifyConsumeAuditDao auditDao;
 
     @Override
-    public boolean isSucceeded(String sourceNotifyTaskUuid, String outTradeNo) {
-        NotifyConsumeAudit audit = auditDao.queryByNotifyTaskAndOrder(sourceNotifyTaskUuid, outTradeNo);
+    public boolean isSucceeded(String sourceNotifyTaskUuid, String eventType, String outTradeNo) {
+        NotifyConsumeAudit audit = auditDao.queryByNotifyTaskEventAndOrder(
+                sourceNotifyTaskUuid, eventType, outTradeNo
+        );
         return audit != null && SUCCEEDED.equals(audit.getStatus());
     }
 

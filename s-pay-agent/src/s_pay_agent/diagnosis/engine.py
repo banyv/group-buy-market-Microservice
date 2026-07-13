@@ -1,11 +1,12 @@
 import re
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Awaitable, TypeVar
 from uuid import uuid4
 
 from s_pay_agent.core import Settings
-from s_pay_agent.llm import OpenAICompatibleLLM
+from s_pay_agent.llm import OpenAICompatibleLLM, render_diagnosis_template
 from s_pay_agent.schema import (
     CandidateOrder,
     Confidence,
@@ -27,6 +28,9 @@ from s_pay_agent.schema import (
 from s_pay_agent.tools import DiagnosticTools, ToolUnavailable
 
 T = TypeVar("T")
+_LEGACY_EXPLANATION_ENABLED: ContextVar[bool] = ContextVar(
+    "legacy_explanation_enabled", default=True
+)
 
 
 LABEL_PATTERNS = {
@@ -172,6 +176,14 @@ class DiagnosisService:
             )
 
         return await self._finish(self._evaluate(snapshot, request_id, now))
+
+    async def diagnose_reference(self, request: DiagnosisRequest) -> DiagnosisResult:
+        """Return the deterministic legacy baseline without an extra model rewrite."""
+        token = _LEGACY_EXPLANATION_ENABLED.set(False)
+        try:
+            return await self.diagnose(request)
+        finally:
+            _LEGACY_EXPLANATION_ENABLED.reset(token)
 
     async def _parse_identifiers(self, request: DiagnosisRequest) -> IdentifierCandidates:
         candidates = IdentifierCandidates(
@@ -1168,5 +1180,9 @@ class DiagnosisService:
         )
 
     async def _finish(self, result: DiagnosisResult) -> DiagnosisResult:
-        result.rendered_message = await self.llm.explain(result)
+        result.rendered_message = (
+            await self.llm.explain(result)
+            if _LEGACY_EXPLANATION_ENABLED.get()
+            else render_diagnosis_template(result)
+        )
         return result

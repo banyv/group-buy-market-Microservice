@@ -38,6 +38,7 @@ Vite 代理：
 /                   商品拼团首页
 /orders             我的订单、分页、退单
 /pay-callback-test  支付回查测试
+/ops                只读 Agent 运维诊断 iframe（不影响商城业务路由）
 ```
 
 ## 检查
@@ -46,3 +47,7 @@ Vite 代理：
 npm run type-check
 npm run build
 ```
+
+部署 `/ops` 前必须配置 `VITE_AGENT_CONSOLE_URL` 为可从浏览器访问的 Agent 工作台地址。
+开发模式才允许回退到本机 `http://127.0.0.1:8808/`；生产构建不会把浏览器本机地址当成
+Agent 服务。

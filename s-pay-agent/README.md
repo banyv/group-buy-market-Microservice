@@ -6,11 +6,11 @@ reads their observations, and produces an evidence-backed diagnosis. A fine-tune
 endpoint is optional and disabled by default.
 
 ```text
-operator question
-  -> model selects a tool
-  -> protected internal POST executes a read-only query
-  -> observation returns to the model
-  -> model continues or finishes
+operator question with order_id
+  -> GPT emits collect_order_path
+  -> protected fixed workflow executes read-only order-chain queries
+  -> evidence observations return to GPT
+  -> GPT optionally selects an allowlisted supplemental tool or finishes
   -> evidence and safety guard
   -> structured DiagnosisResult
 ```
@@ -88,12 +88,13 @@ Both applications must use HTTPS in production to avoid mixed-content blocking.
 - `POST /invoke`: backward-compatible text response.
 - `POST /{agent_id}/invoke`: explicit Agent text response.
 
-The seven `/internal/tools/*` endpoints are intentionally omitted from OpenAPI and
+The eight `/internal/tools/*` endpoints are intentionally omitted from OpenAPI and
 require their own internal secret. Models never receive these URLs or credentials.
 
 ## Real Order Path
 
-When a request contains `order_id`, the Agent first uses only allowlisted internal
+When a request contains `order_id`, GPT must first emit the controlled
+`collect_order_path` action. Only then does the Agent use allowlisted internal
 read-only tools to collect the payment order, matching group-buy records, team,
 notification tasks, matching mall consumer audit, RabbitMQ Management state, and
 both Java health checks. The model receives this evidence before making its final
@@ -106,8 +107,9 @@ Use `S_PAY_AGENT_DIAGNOSIS_MODE=shadow` during rollout to return the model resul
 with an additional legacy-reference comparison. A mismatch is for manual review;
 the Agent never performs a compensating action.
 
-`GET /ready` verifies configured database connectivity and the exact tables and
-columns needed by the read-only tools, including `mall_notify_consume_audit`. It
+`GET /ready` reports the core mall payment schema and the optional-but-required-for-
+closure `mall_notify_consume_audit` schema separately. It verifies configured database
+connectivity and the exact columns needed by the read-only tools. It
 probes RabbitMQ Management `/api/overview`, both allowlisted queues, both Java health
 URLs, the post-migration audit timestamp, and the configured model profile. Give each
 MySQL account `SELECT` permission only.
@@ -157,5 +159,6 @@ python -m pytest
 The legacy deterministic implementation and evidence limits are documented in
 `docs/拼团交易智能运维Agent实现流程.md`.
 
-The Qwen3-driven tool-planning workflow and future fine-tuning contract are
-documented in `docs/Qwen3模型驱动运维Agent执行步骤.md`.
+The current GPT model-first workflow is documented in `讲解/讲解.md`. The older
+`docs/Qwen3模型驱动运维Agent执行步骤.md` describes a previous proposal and is not the
+runtime source of truth.

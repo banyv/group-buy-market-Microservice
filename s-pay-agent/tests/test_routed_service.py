@@ -75,6 +75,7 @@ def test_shadow_mode_marks_stage_difference_for_review() -> None:
     assert response.shadow_comparison is not None
     assert response.shadow_comparison.matches_model is False
     assert response.shadow_comparison.mismatch_reason == "current_stage differs"
+    assert "模型与规则基准：不一致，需人工复核" in response.rendered_message
 
 
 def test_shadow_normalizes_historical_downstream_evidence_before_comparison() -> None:

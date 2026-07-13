@@ -22,7 +22,7 @@ public class OrderNotificationConsumeServiceTest {
     public void teamSuccessIsIdempotentAfterAuditSucceeds() {
         IOrderService orderService = mock(IOrderService.class);
         INotifyConsumeAuditRepository auditRepository = mock(INotifyConsumeAuditRepository.class);
-        when(auditRepository.isSucceeded("task-1", "O-1")).thenReturn(true);
+        when(auditRepository.isSucceeded("task-1", "TEAM_SUCCESS", "O-1")).thenReturn(true);
 
         OrderNotificationConsumeService service = service(orderService, auditRepository);
         service.consumeTeamSuccess("task-1", "TEAM-1", Collections.singletonList("O-1"));
@@ -35,7 +35,7 @@ public class OrderNotificationConsumeServiceTest {
     public void teamSuccessWritesAuditAfterOrderSettlement() {
         IOrderService orderService = mock(IOrderService.class);
         INotifyConsumeAuditRepository auditRepository = mock(INotifyConsumeAuditRepository.class);
-        when(auditRepository.isSucceeded("task-2", "O-2")).thenReturn(false);
+        when(auditRepository.isSucceeded("task-2", "TEAM_SUCCESS", "O-2")).thenReturn(false);
         doNothing().when(orderService).changeOrderMarketSettlement(Collections.singletonList("O-2"));
 
         OrderNotificationConsumeService service = service(orderService, auditRepository);
@@ -49,7 +49,7 @@ public class OrderNotificationConsumeServiceTest {
     public void refundFailureIsPropagatedForRetryAndAuditFailure() throws Exception {
         IOrderService orderService = mock(IOrderService.class);
         INotifyConsumeAuditRepository auditRepository = mock(INotifyConsumeAuditRepository.class);
-        when(auditRepository.isSucceeded("task-3", "O-3")).thenReturn(false);
+        when(auditRepository.isSucceeded("task-3", "TEAM_REFUND", "O-3")).thenReturn(false);
         when(orderService.refundPayOrder("user-3", "O-3", "task-3")).thenReturn(false);
 
         OrderNotificationConsumeService service = service(orderService, auditRepository);

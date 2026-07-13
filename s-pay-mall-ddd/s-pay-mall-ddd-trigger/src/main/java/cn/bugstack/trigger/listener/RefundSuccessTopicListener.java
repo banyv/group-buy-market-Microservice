@@ -51,7 +51,7 @@ public class RefundSuccessTopicListener {
 
     @RabbitListener(
             queues = "${spring.rabbitmq.config.consumer.topic_team_refund.queue}",
-            containerFactory = "teamNotificationRabbitListenerContainerFactory"
+            containerFactory = "teamRefundNotificationRabbitListenerContainerFactory"
     )
     public void listener(
             String message,
