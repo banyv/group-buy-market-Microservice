@@ -20,6 +20,10 @@ npm install
 npm run dev
 ```
 
+`npm run dev` 会先检查 `s-pay-agent` 的 `8808` 健康端点；未运行时会依次尝试本机
+Anaconda、Miniconda 和 PATH 中的 Python，健康检查通过后才启动 Vite。需要指定环境时，
+设置 `S_PAY_AGENT_PYTHON` 环境变量即可。仅启动 Vue 时使用 `npm run dev:ui`。
+
 Vite 代理：
 
 ```text

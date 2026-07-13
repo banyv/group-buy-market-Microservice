@@ -22,6 +22,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/market-api/, ''),
       },
+      '/agent-health': {
+        target: 'http://127.0.0.1:8808',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/agent-health/, ''),
+      },
     },
   },
 })

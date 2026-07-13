@@ -25,6 +25,7 @@
         <button class="ops-button" type="button" @click="reloadConsole">重新连接</button>
       </div>
       <iframe
+        v-if="agentReady"
         :key="reloadKey"
         :src="embeddedUrl"
         title="S Pay 拼团交易诊断工作台"
@@ -32,24 +33,28 @@
         allow="clipboard-write"
         referrerpolicy="no-referrer"
         @load="handleLoad"
-        @error="handleError"
       />
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const DEFAULT_AGENT_URL = 'http://127.0.0.1:8808/'
 const LOAD_TIMEOUT_MS = 10000
+const HEALTH_TIMEOUT_MS = 3000
+const HEALTH_CHECK_INTERVAL_MS = 5000
 
 const router = useRouter()
 const reloadKey = ref(0)
 const loading = ref(true)
 const loadFailed = ref(false)
+const agentReady = ref(false)
 let loadTimer: number | undefined
+let healthTimer: number | undefined
+let healthCheckInFlight = false
 
 const standaloneUrl = computed(() => normalizeAgentUrl(import.meta.env.VITE_AGENT_CONSOLE_URL))
 const embeddedUrl = computed(() => {
@@ -57,16 +62,76 @@ const embeddedUrl = computed(() => {
   url.searchParams.set('embed', '1')
   return url.toString()
 })
+const healthUrl = computed(() => {
+  if (import.meta.env.DEV) return '/agent-health/health'
+  return new URL('health', standaloneUrl.value).toString()
+})
 
-startLoadTimer()
+onMounted(() => {
+  void connectAgent()
+  healthTimer = window.setInterval(() => void refreshAgentHealth(), HEALTH_CHECK_INTERVAL_MS)
+})
 
-onBeforeUnmount(clearLoadTimer)
+onBeforeUnmount(() => {
+  clearLoadTimer()
+  if (healthTimer !== undefined) window.clearInterval(healthTimer)
+})
 
 function normalizeAgentUrl(configuredUrl?: string) {
   try {
     return new URL(configuredUrl || DEFAULT_AGENT_URL, window.location.origin).toString()
   } catch {
     return DEFAULT_AGENT_URL
+  }
+}
+
+async function connectAgent() {
+  loading.value = true
+  loadFailed.value = false
+  agentReady.value = false
+
+  if (!(await requestAgentHealth())) {
+    loading.value = false
+    loadFailed.value = true
+    return
+  }
+
+  reloadKey.value += 1
+  agentReady.value = true
+  startLoadTimer()
+}
+
+async function refreshAgentHealth() {
+  if (healthCheckInFlight) return
+  healthCheckInFlight = true
+  try {
+    const healthy = await requestAgentHealth()
+    if (!healthy && agentReady.value) {
+      clearLoadTimer()
+      agentReady.value = false
+      loading.value = false
+      loadFailed.value = true
+    } else if (healthy && !agentReady.value) {
+      await connectAgent()
+    }
+  } finally {
+    healthCheckInFlight = false
+  }
+}
+
+async function requestAgentHealth() {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS)
+  try {
+    const response = await fetch(healthUrl.value, {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+    return response.ok
+  } catch {
+    return false
+  } finally {
+    window.clearTimeout(timeout)
   }
 }
 
@@ -91,17 +156,8 @@ function handleLoad() {
   loadFailed.value = false
 }
 
-function handleError() {
-  clearLoadTimer()
-  loading.value = false
-  loadFailed.value = true
-}
-
 function reloadConsole() {
-  loading.value = true
-  loadFailed.value = false
-  reloadKey.value += 1
-  startLoadTimer()
+  void connectAgent()
 }
 
 function openStandalone() {
